@@ -261,3 +261,4 @@ C:\Users\46763\source\repos\ProjectKakel\ProjectKakel\obj\Debug\net7.0\refint\Pr
 C:\Users\46763\source\repos\ProjectKakel\ProjectKakel\obj\Debug\net7.0\ProjectKakel.pdb
 C:\Users\46763\source\repos\ProjectKakel\ProjectKakel\obj\Debug\net7.0\ProjectKakel.genruntimeconfig.cache
 C:\Users\46763\source\repos\ProjectKakel\ProjectKakel\obj\Debug\net7.0\ref\ProjectKakel.dll
+C:\Users\46763\source\repos\ProjectKakel\ProjectKakel\obj\Debug\net7.0\ProjectKakel.sourcelink.json

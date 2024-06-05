@@ -13,6 +13,30 @@
       "PackagePath": "staticwebassets\\favicon.ico"
     },
     {
+      "Id": "C:\\Users\\46763\\source\\repos\\ProjectKakel\\ProjectKakel\\wwwroot\\img\\CoopTre.jpg",
+      "PackagePath": "staticwebassets\\img\\CoopTre.jpg"
+    },
+    {
+      "Id": "C:\\Users\\46763\\source\\repos\\ProjectKakel\\ProjectKakel\\wwwroot\\img\\Coopett.jpg",
+      "PackagePath": "staticwebassets\\img\\Coopett.jpg"
+    },
+    {
+      "Id": "C:\\Users\\46763\\source\\repos\\ProjectKakel\\ProjectKakel\\wwwroot\\img\\Coopfem.jpg",
+      "PackagePath": "staticwebassets\\img\\Coopfem.jpg"
+    },
+    {
+      "Id": "C:\\Users\\46763\\source\\repos\\ProjectKakel\\ProjectKakel\\wwwroot\\img\\Coopfyra.jpg",
+      "PackagePath": "staticwebassets\\img\\Coopfyra.jpg"
+    },
+    {
+      "Id": "C:\\Users\\46763\\source\\repos\\ProjectKakel\\ProjectKakel\\wwwroot\\img\\Cooptva.jpg",
+      "PackagePath": "staticwebassets\\img\\Cooptva.jpg"
+    },
+    {
+      "Id": "C:\\Users\\46763\\source\\repos\\ProjectKakel\\ProjectKakel\\wwwroot\\img\\frimarkte.jpg",
+      "PackagePath": "staticwebassets\\img\\frimarkte.jpg"
+    },
+    {
       "Id": "C:\\Users\\46763\\source\\repos\\ProjectKakel\\ProjectKakel\\wwwroot\\js\\site.js",
       "PackagePath": "staticwebassets\\js\\site.js"
     },
