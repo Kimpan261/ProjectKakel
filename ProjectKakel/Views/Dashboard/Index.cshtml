@@ -1,0 +1,33 @@
+﻿@model IEnumerable<ProjectKakel.Models.ApplicationUser>
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<h1>Dashboard</h1>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>UserName</th>
+            <th>Available Balance</th>
+            <th>Invested Balance</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model)
+        {
+            <tr>
+                <td>@user.Email</td>
+                <td>@user.UserName</td>
+                <td>@user.AvailableBalance</td>
+                <td>@user.InvestedBalance</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@user.Id" class="btn btn-primary">Details</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

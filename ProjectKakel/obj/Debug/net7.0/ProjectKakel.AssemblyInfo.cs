@@ -16,7 +16,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ProjectKakel")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+12a21c58a38d3e1313e1310470fe349d96576381")]
 [assembly: System.Reflection.AssemblyProductAttribute("ProjectKakel")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ProjectKakel")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

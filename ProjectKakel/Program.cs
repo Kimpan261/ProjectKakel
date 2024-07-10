@@ -1,46 +1,49 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using ProjectKakel.Service;
 using ProjectKakel.Data;
+using ProjectKakel.Services;
+using ProjectKakel.Models;
+using ProjectKakel.Service;
 
 namespace ProjectKakel
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
-            var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseSqlServer(connectionString));
-            builder.Services.AddDatabaseDeveloperPageExceptionFilter();
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-            builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
-			    .AddRoles<IdentityRole>()
-				.AddEntityFrameworkStores<ApplicationDbContext>();
+            builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true)
+                .AddRoles<IdentityRole>()
+                .AddEntityFrameworkStores<ApplicationDbContext>();
+
+            builder.Services.AddScoped<IDashboardService, DashboardService>();
 
             builder.Services.AddControllersWithViews();
 
             var app = builder.Build();
 
-			using (var scope = app.Services.CreateScope())
-			{
-				var services = scope.ServiceProvider;
-				var logger = services.GetRequiredService<ILogger<Program>>();
-				try
-				{
-					SeedRoles.Initialize(services).Wait();
-				}
-				catch (Exception ex)
-				{
-					logger.LogError(ex, "An error occurred while seeding the database.");
-				}
-			}
+            using (var scope = app.Services.CreateScope())
+            {
+                var services = scope.ServiceProvider;
+                var logger = services.GetRequiredService<ILogger<Program>>();
+                try
+                {
+                    // Seed the database with test data and roles
+                    await DatabaseSeeder.SeedDatabase(services);
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(ex, "An error occurred while seeding the database.");
+                }
+            }
 
-			// Configure the HTTP request pipeline.
-			if (app.Environment.IsDevelopment())
+            // Configure the HTTP request pipeline.
+            if (app.Environment.IsDevelopment())
             {
                 app.UseMigrationsEndPoint();
             }
@@ -56,6 +59,7 @@ namespace ProjectKakel
 
             app.UseRouting();
 
+            app.UseAuthentication(); // Ensure authentication middleware is added
             app.UseAuthorization();
 
             app.MapControllerRoute(
@@ -63,7 +67,7 @@ namespace ProjectKakel
                 pattern: "{controller=Home}/{action=Index}/{id?}");
             app.MapRazorPages();
 
-            app.Run();
+            await app.RunAsync(); // Ensure the application runs asynchronously
         }
     }
 }
