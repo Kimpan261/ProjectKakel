@@ -55,17 +55,17 @@ namespace ProjectKakel.Areas.Identity.Pages.Account
         /// Gets or sets the input model for registration.
         /// </summary>
         [BindProperty]
-        public InputModel Input { get; set; }
+        public InputModel? Input { get; set; }
 
         /// <summary>
         /// Gets or sets the return URL.
         /// </summary>
-        public string ReturnUrl { get; set; }
+        public string? ReturnUrl { get; set; }
 
         /// <summary>
         /// Gets or sets the external login providers.
         /// </summary>
-        public IList<AuthenticationScheme> ExternalLogins { get; set; }
+        public IList<AuthenticationScheme>? ExternalLogins { get; set; }
 
         /// <summary>
         /// Input model for user registration.
@@ -78,7 +78,7 @@ namespace ProjectKakel.Areas.Identity.Pages.Account
             [Required]
             [EmailAddress]
             [Display(Name = "Email")]
-            public string Email { get; set; }
+            public string Email { get; set; } = string.Empty;
 
             /// <summary>
             /// Gets or sets the password.
@@ -87,7 +87,7 @@ namespace ProjectKakel.Areas.Identity.Pages.Account
             [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
             [DataType(DataType.Password)]
             [Display(Name = "Password")]
-            public string Password { get; set; }
+            public string Password { get; set; } = string.Empty;
 
             /// <summary>
             /// Gets or sets the confirm password.
@@ -95,7 +95,7 @@ namespace ProjectKakel.Areas.Identity.Pages.Account
             [DataType(DataType.Password)]
             [Display(Name = "Confirm password")]
             [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
-            public string ConfirmPassword { get; set; }
+            public string ConfirmPassword { get; set; } = string.Empty;
         }
 
         /// <summary>
@@ -103,7 +103,7 @@ namespace ProjectKakel.Areas.Identity.Pages.Account
         /// </summary>
         /// <param name="returnUrl">The return URL.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
-        public async Task OnGetAsync(string returnUrl = null)
+        public async Task OnGetAsync(string? returnUrl = null)
         {
             ReturnUrl = returnUrl;
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
@@ -114,8 +114,14 @@ namespace ProjectKakel.Areas.Identity.Pages.Account
         /// </summary>
         /// <param name="returnUrl">The return URL.</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains an IActionResult.</returns>
-        public async Task<IActionResult> OnPostAsync(string returnUrl = null)
+        public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
         {
+            if (Input == null)
+            {
+                ModelState.AddModelError(string.Empty, "Invalid registration attempt.");
+                return Page();
+            }
+
             returnUrl ??= Url.Content("~/");
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
             if (ModelState.IsValid)
@@ -140,7 +146,7 @@ namespace ProjectKakel.Areas.Identity.Pages.Account
                         protocol: Request.Scheme);
 
                     await _emailSender.SendEmailAsync(Input.Email, "Confirm your email",
-                        $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
+                        $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl ?? string.Empty)}'>clicking here</a>.");
 
                     if (_userManager.Options.SignIn.RequireConfirmedAccount)
                     {

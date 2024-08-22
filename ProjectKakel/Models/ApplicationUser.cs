@@ -1,11 +1,15 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using System.Collections.Generic;
 
 namespace ProjectKakel.Models
 {
 
     public class ApplicationUser : IdentityUser
     {
-        public decimal? AvailableBalance { get; set; }
-        public decimal? InvestedBalance { get; set; }
+        public decimal? AvailableBalance { get; set; } = 0.0m;
+        public decimal? InvestedBalance { get; set; } = 0.0m;
+
+        // Navigation property for transactions
+        public ICollection<Transaction>? Transactions { get; set; } = new List<Transaction>();
     }
 }

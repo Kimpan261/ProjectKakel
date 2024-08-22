@@ -16,35 +16,37 @@ namespace ProjectKakel.Data
         {
             base.OnModelCreating(modelBuilder);
 
+            // Configure ApplicationUser properties
             modelBuilder.Entity<ApplicationUser>(entity =>
             {
-                entity.Property(e => e.AvailableBalance).HasColumnType("decimal(18,2)").IsRequired(false);
-                entity.Property(e => e.InvestedBalance).HasColumnType("decimal(18,2)").IsRequired(false);
-            });
+                entity.Property(e => e.AvailableBalance)
+                      .HasColumnType("decimal(18,2)")
+                      .IsRequired(false); // Allow null values for AvailableBalance
+                entity.Property(e => e.InvestedBalance)
+                      .HasColumnType("decimal(18,2)")
+                      .IsRequired(false); // Allow null values for InvestedBalance
 
-            modelBuilder.Entity<IdentityUser>(entity =>
-            {
+                // Optionally configure the IdentityUser properties like Id if needed directly on ApplicationUser
                 entity.Property(e => e.Id).HasMaxLength(225);
             });
 
-            modelBuilder.Entity<IdentityRole>(entity =>
+            // Configure Transaction properties
+            modelBuilder.Entity<Transaction>(entity =>
             {
-                entity.Property(e => e.Id).HasMaxLength(225);
-            });
+                entity.HasKey(t => t.Id); // Set Id as the primary key
+                entity.Property(t => t.Amount)
+                      .HasColumnType("decimal(18,2)"); // Specify the column type for Amount
+                entity.Property(t => t.Date)
+                      .IsRequired(); // Make Date property required
 
-            modelBuilder.Entity<IdentityUserLogin<string>>(entity =>
-            {
-                entity.Property(e => e.ProviderKey).HasMaxLength(225);
-                entity.Property(e => e.LoginProvider).HasMaxLength(225);
-            });
-
-            modelBuilder.Entity<IdentityUserToken<string>>(entity =>
-            {
-                entity.Property(e => e.Name).HasMaxLength(128);
-                entity.Property(e => e.LoginProvider).HasMaxLength(128);
+                // Define the relationship between Transaction and ApplicationUser
+                entity.HasOne(t => t.User)
+                      .WithMany(u => u.Transactions)
+                      .HasForeignKey(t => t.UserId);
             });
         }
 
-        public DbSet<ApplicationUser> ApplicationUsers { get; set; }
+        // Define DbSet properties for custom entities like Transaction
+        public DbSet<Transaction> Transactions { get; set; }
     }
 }
