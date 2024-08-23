@@ -102,3 +102,8 @@ Temporary Items
 
 # DotNetSdk user-specific files
 .dotnet/
+/.vs/ProjectEvaluation/projectkakel.projects.v7.bin
+/.vs/ProjectEvaluation/projectkakel.metadata.v7.bin
+/.vs/ProjectKakel/DesignTimeBuild/.dtbcache.v2
+/.vs/ProjectKakel/v17/.futdcache.v2
+/.vs/ProjectKakel/v17/.suo
