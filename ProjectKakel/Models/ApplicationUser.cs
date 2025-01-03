@@ -10,6 +10,6 @@ namespace ProjectKakel.Models
         public decimal? InvestedBalance { get; set; } = 0.0m;
 
         // Navigation property for transactions
-        public ICollection<Transaction>? Transactions { get; set; } = new List<Transaction>();
+        public ICollection<Transactions>? Transactions { get; set; } = new List<Transactions>();
     }
 }

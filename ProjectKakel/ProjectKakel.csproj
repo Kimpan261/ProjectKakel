@@ -11,7 +11,6 @@
     <Compile Remove="Models\Area.cs" />
     <Compile Remove="Models\Attachment.cs" />
     <Compile Remove="Models\Company.cs" />
-    <Compile Remove="Models\Financials.cs" />
     <Compile Remove="Models\Interest.cs" />
     <Compile Remove="Models\LoanInformation.cs" />
     <Compile Remove="Models\Project.cs" />
@@ -28,7 +27,7 @@
     </PackageReference>
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="7.0.2" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="6.0.31" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="8.0.7" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="8.0.11" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="7.0.10">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>

@@ -31,7 +31,7 @@ namespace ProjectKakel.Data
             });
 
             // Configure Transaction properties
-            modelBuilder.Entity<Transaction>(entity =>
+            modelBuilder.Entity<Transactions>(entity =>
             {
                 entity.HasKey(t => t.Id); // Set Id as the primary key
                 entity.Property(t => t.Amount)
@@ -47,6 +47,17 @@ namespace ProjectKakel.Data
         }
 
         // Define DbSet properties for custom entities like Transaction
-        public DbSet<Transaction> Transactions { get; set; }
+        public DbSet<Transactions> Transactions { get; set; }
+        public DbSet<Financials> Financials { get; set; }
+        public DbSet<Transactions> TransactionCategories { get; set; }
+
+        public DbSet<Transactions> TransactionStatuses { get; set; }
+
+        public DbSet<Transactions> AssetImpacts { get; set; }
+        public DbSet<Transactions> Name { get; set; }
+        public DbSet<Transactions> Impact { get; set; }
+
+
+
     }
 }

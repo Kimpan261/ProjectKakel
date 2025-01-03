@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using ProjectKakel.Models;
+using ProjectKakel.Service;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,25 +12,16 @@ namespace ProjectKakel.Data
 {
     public static class DatabaseSeeder
     {
-        /// <summary>
-        /// Seeds the database with initial data if the database is empty.
-        /// </summary>
-        /// <param name="serviceProvider">The service provider.</param>
         public static async Task SeedDatabase(IServiceProvider serviceProvider)
         {
             using var scope = serviceProvider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var storedProcedureService = scope.ServiceProvider.GetRequiredService<IStoredProcedureService>();
             var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
             var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
             // Ensure the database is created and apply migrations
             await context.Database.MigrateAsync();
-
-            // Check if there are any users in the database
-            if (context.Users.Any())
-            {
-                return; // Database is not empty, no need to seed
-            }
 
             // Seed roles
             await SeedRoles(roleManager);
@@ -37,17 +29,26 @@ namespace ProjectKakel.Data
             // Seed users and get the list of created users
             var (adminUser, kimUser, otherUsers) = await SeedUsers(userManager);
 
-            // Seed transactions
-            await SeedTransactions(context, adminUser, kimUser, otherUsers);
+            // Seed transaction, categories, statuses, and impacts
+            await SeedTransactionCategories(context, storedProcedureService);
+            await SeedTransactionStatuses(context, storedProcedureService);
+            await SeedAssetImpacts(context, storedProcedureService);
+            await SeedTransactions(context, storedProcedureService);
+
 
             // Save any changes to the database
             await context.SaveChangesAsync();
         }
 
-        /// <summary>
-        /// Seeds roles into the database.
-        /// </summary>
-        /// <param name="roleManager">The role manager.</param>
+        private static async Task SeedTransactions(ApplicationDbContext context, IStoredProcedureService storedProcedureService)
+        {
+            // Check if the Transactions table is empty
+            if (!await context.Transactions.AnyAsync())
+            {
+                // Execute the stored procedure to seed transactions
+                await storedProcedureService.ExecuteStoredProcedureAsync("SeedTransactionData");
+            }
+        }
         private static async Task SeedRoles(RoleManager<IdentityRole> roleManager)
         {
             string[] roles = new string[] { "Admin", "User", "Employee", "Owner" };
@@ -61,11 +62,6 @@ namespace ProjectKakel.Data
             }
         }
 
-        /// <summary>
-        /// Seeds users into the database.
-        /// </summary>
-        /// <param name="userManager">The user manager.</param>
-        /// <returns>A tuple containing the admin user, Kim user, and a list of other users.</returns>
         private static async Task<(ApplicationUser? adminUser, ApplicationUser? kimUser, List<ApplicationUser> otherUsers)> SeedUsers(UserManager<ApplicationUser> userManager)
         {
             var otherUsers = new List<ApplicationUser>();
@@ -143,62 +139,39 @@ namespace ProjectKakel.Data
             return (adminUser, kimUser, otherUsers);
         }
 
-        /// <summary>
-        /// Seeds transactions into the database.
-        /// </summary>
-        /// <param name="context">The database context.</param>
-        /// <param name="adminUser">The admin user.</param>
-        /// <param name="kimUser">The Kim user.</param>
-        /// <param name="otherUsers">The list of other users.</param>
-        private static async Task SeedTransactions(ApplicationDbContext context, ApplicationUser? adminUser, ApplicationUser? kimUser, List<ApplicationUser> otherUsers)
+
+        private static async Task SeedTransactionCategories(ApplicationDbContext context, IStoredProcedureService storedProcedureService)
         {
-            var random = new Random();
-
-            // Seed transactions for the admin user
-            if (adminUser != null)
+            // Check if the TransactionCategories table is empty before calling the stored procedure
+            if (!await context.TransactionCategories.AnyAsync())
             {
-                var adminTransactions = GenerateTransactions(adminUser.Id, random);
-                await context.Transactions.AddRangeAsync(adminTransactions);
-            }
-
-            // Seed transactions for the Kim user
-            if (kimUser != null)
-            {
-                var kimTransactions = GenerateTransactions(kimUser.Id, random);
-                await context.Transactions.AddRangeAsync(kimTransactions);
-            }
-
-            // Seed transactions for other users
-            foreach (var user in otherUsers)
-            {
-                var userTransactions = GenerateTransactions(user.Id, random);
-                await context.Transactions.AddRangeAsync(userTransactions);
+                // Execute the stored procedure to seed TransactionCategories
+                await storedProcedureService.ExecuteStoredProcedureAsync("SeedTransactionCategories");
             }
         }
 
-        /// <summary>
-        /// Generates a list of transactions for a user.
-        /// </summary>
-        /// <param name="userId">The user's ID.</param>
-        /// <param name="random">The random number generator.</param>
-        /// <returns>A list of transactions.</returns>
-        private static List<Transaction> GenerateTransactions(string userId, Random random)
+        private static async Task SeedTransactionStatuses(ApplicationDbContext context, IStoredProcedureService storedProcedureService)
         {
-            var transactions = new List<Transaction>();
-            int transactionCount = random.Next(10, 21); // Generate between 10 and 20 transactions
-
-            for (int i = 0; i < transactionCount; i++)
+            // Check if the TransactionStatuses table is empty before calling the stored procedure
+            if (!await context.TransactionStatuses.AnyAsync())
             {
-                transactions.Add(new Transaction
-                {
-                    UserId = userId,
-                    Amount = (decimal)(random.Next(1, 50000) / 100.0), // Random amount between 0.01 and 500.00
-                    Date = DateTime.UtcNow.AddDays(-random.Next(0, 365)), // Random date within the last year
-                    Type = "Transaction " + (i + 1)
-                });
+                // Execute the stored procedure to seed TransactionStatuses
+                await storedProcedureService.ExecuteStoredProcedureAsync("SeedTransactionStatuses");
             }
-
-            return transactions;
         }
+
+
+        private static async Task SeedAssetImpacts(ApplicationDbContext context, IStoredProcedureService storedProcedureService)
+        {
+            // Check if the AssetImpacts table is empty before calling the stored procedure
+            if (!await context.AssetImpacts.AnyAsync())
+            {
+                // Execute the stored procedure to seed AssetImpacts
+                await storedProcedureService.ExecuteStoredProcedureAsync("SeedAssetImpacts");
+            }
+        }
+
+
+
     }
 }

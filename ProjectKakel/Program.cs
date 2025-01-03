@@ -5,6 +5,7 @@ using ProjectKakel.Services;
 using ProjectKakel.Models;
 using ProjectKakel.Service;
 
+
 namespace ProjectKakel
 {
     public class Program
@@ -15,15 +16,21 @@ namespace ProjectKakel
 
             // Add services to the container.
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+            options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true)
                 .AddRoles<IdentityRole>()
                 .AddEntityFrameworkStores<ApplicationDbContext>();
 
             builder.Services.AddScoped<IDashboardService, DashboardService>();
+            builder.Services.AddScoped<IStoredProcedureService, StoredProcedureService>();
+
+            builder.Services.AddMemoryCache();
+
+            builder.Services.AddHealthChecks();
 
             builder.Services.AddControllersWithViews();
+
 
             var app = builder.Build();
 
@@ -54,6 +61,7 @@ namespace ProjectKakel
                 app.UseHsts();
             }
 
+
             app.UseHttpsRedirection();
             app.UseStaticFiles();
 
@@ -61,6 +69,8 @@ namespace ProjectKakel
 
             app.UseAuthentication(); // Ensure authentication middleware is added
             app.UseAuthorization();
+            app.MapHealthChecks("/health");
+
 
             app.MapControllerRoute(
                 name: "default",
