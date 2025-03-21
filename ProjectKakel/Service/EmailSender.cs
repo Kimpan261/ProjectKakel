@@ -28,12 +28,17 @@ public class EmailSender : IEmailSender
 
         var mailMessage = new MailMessage()
         {
-            From = new MailAddress("admin@yourdomain.com"),
+            From = new MailAddress("hello@demomailtrap.com"),
             Subject = subject,
             Body = htmlMessage,
             IsBodyHtml = true
         };
         mailMessage.To.Add(email);
+
+
+        client.Send("from@example.com", "to@example.com", mailMessage.Body, "testbody" );
+        System.Console.WriteLine("Sent");
+
 
         await client.SendMailAsync(mailMessage);
     }

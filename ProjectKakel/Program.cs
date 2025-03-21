@@ -4,6 +4,7 @@ using ProjectKakel.Data;
 using ProjectKakel.Services;
 using ProjectKakel.Models;
 using ProjectKakel.Service;
+using Microsoft.AspNetCore.Identity.UI.Services;
 
 
 namespace ProjectKakel
@@ -22,6 +23,7 @@ namespace ProjectKakel
                 .AddRoles<IdentityRole>()
                 .AddEntityFrameworkStores<ApplicationDbContext>();
 
+            builder.Services.AddTransient<IEmailSender, EmailSender>();
             builder.Services.AddScoped<IDashboardService, DashboardService>();
             builder.Services.AddScoped<IStoredProcedureService, StoredProcedureService>();
 
