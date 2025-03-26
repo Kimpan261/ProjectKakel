@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\46763\\source\\repos\\ProjectKakel\\TestProjectKakel\\ProjectKakel.test.csproj": {}
+    "C:\\Users\\admin\\Desktop\\Proj Kakel\\ProjectKakel\\TestProjectKakel\\ProjectKakel.test.csproj": {}
   },
   "projects": {
-    "C:\\Users\\46763\\source\\repos\\ProjectKakel\\ProjectKakel\\ProjectKakel.csproj": {
+    "C:\\Users\\admin\\Desktop\\Proj Kakel\\ProjectKakel\\ProjectKakel\\ProjectKakel.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\46763\\source\\repos\\ProjectKakel\\ProjectKakel\\ProjectKakel.csproj",
+        "projectUniqueName": "C:\\Users\\admin\\Desktop\\Proj Kakel\\ProjectKakel\\ProjectKakel\\ProjectKakel.csproj",
         "projectName": "ProjectKakel",
-        "projectPath": "C:\\Users\\46763\\source\\repos\\ProjectKakel\\ProjectKakel\\ProjectKakel.csproj",
-        "packagesPath": "C:\\Users\\46763\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\46763\\source\\repos\\ProjectKakel\\ProjectKakel\\obj\\",
+        "projectPath": "C:\\Users\\admin\\Desktop\\Proj Kakel\\ProjectKakel\\ProjectKakel\\ProjectKakel.csproj",
+        "packagesPath": "C:\\Users\\admin\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\admin\\Desktop\\Proj Kakel\\ProjectKakel\\ProjectKakel\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\46763\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\admin\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -38,7 +38,13 @@
           "warnAsError": [
             "NU1605"
           ]
-        }
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.100"
       },
       "frameworks": {
         "net8.0": {
@@ -102,24 +108,24 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.100/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.103/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "C:\\Users\\46763\\source\\repos\\ProjectKakel\\TestProjectKakel\\ProjectKakel.test.csproj": {
+    "C:\\Users\\admin\\Desktop\\Proj Kakel\\ProjectKakel\\TestProjectKakel\\ProjectKakel.test.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\46763\\source\\repos\\ProjectKakel\\TestProjectKakel\\ProjectKakel.test.csproj",
+        "projectUniqueName": "C:\\Users\\admin\\Desktop\\Proj Kakel\\ProjectKakel\\TestProjectKakel\\ProjectKakel.test.csproj",
         "projectName": "ProjectKakel.test",
-        "projectPath": "C:\\Users\\46763\\source\\repos\\ProjectKakel\\TestProjectKakel\\ProjectKakel.test.csproj",
-        "packagesPath": "C:\\Users\\46763\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\46763\\source\\repos\\ProjectKakel\\TestProjectKakel\\obj\\",
+        "projectPath": "C:\\Users\\admin\\Desktop\\Proj Kakel\\ProjectKakel\\TestProjectKakel\\ProjectKakel.test.csproj",
+        "packagesPath": "C:\\Users\\admin\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\admin\\Desktop\\Proj Kakel\\ProjectKakel\\TestProjectKakel\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\46763\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\admin\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -134,8 +140,8 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "C:\\Users\\46763\\source\\repos\\ProjectKakel\\ProjectKakel\\ProjectKakel.csproj": {
-                "projectPath": "C:\\Users\\46763\\source\\repos\\ProjectKakel\\ProjectKakel\\ProjectKakel.csproj"
+              "C:\\Users\\admin\\Desktop\\Proj Kakel\\ProjectKakel\\ProjectKakel\\ProjectKakel.csproj": {
+                "projectPath": "C:\\Users\\admin\\Desktop\\Proj Kakel\\ProjectKakel\\ProjectKakel\\ProjectKakel.csproj"
               }
             }
           }
@@ -144,7 +150,13 @@
           "warnAsError": [
             "NU1605"
           ]
-        }
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.100"
       },
       "frameworks": {
         "net8.0": {
@@ -193,7 +205,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.100/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.103/PortableRuntimeIdentifierGraph.json"
         }
       }
     }
