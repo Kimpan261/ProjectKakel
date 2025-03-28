@@ -48,6 +48,34 @@ header .navbar-toggler-icon {
   color: white;
 }
 
+/* Sections */
+section.introduction {
+  height: 29.0625rem;
+}
+
+div.introduction-container {
+  height: 100%;
+}
+
+div.introduction-left {
+  height: 100%;
+  background-color: #418A6F;
+}
+
+div.introduction.right {
+  height: 100%;
+}
+
+div.introduction-right-top {
+  height: 50%;
+  background-color: #6FA08E;
+}
+
+div.introduction-right-bottom {
+  height: 50%;
+  background-color: #AAC3BA;
+}
+
 /* Footer */
 footer {
   background-color: #343a40;
