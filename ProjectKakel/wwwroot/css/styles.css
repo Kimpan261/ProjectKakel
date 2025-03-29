@@ -18,6 +18,11 @@ p {
   line-height: 1.6;
 }
 
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
 .container-fluid {
   padding: 15px;
 }
@@ -60,6 +65,13 @@ div.introduction-container {
 div.introduction-left {
   height: 100%;
   background-color: #418A6F;
+}
+
+div.introduction-left a.button { /* wtf it doesn't read for some reason */
+  padding: 7px 6px 33px 33px;
+  border-radius: 15px;
+  background-color: #FCFCFC;
+  text-transform: uppercase;
 }
 
 div.introduction.right {
