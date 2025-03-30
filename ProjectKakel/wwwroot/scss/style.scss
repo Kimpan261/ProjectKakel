@@ -20,7 +20,6 @@ p {
 
 a {
     text-decoration: none;
-    color: inherit;
 }
 
 .container-fluid {
@@ -64,11 +63,18 @@ div.introduction-left {
     height: 100%;
     background-color: #418A6F;
 }
-div.introduction-left a.button { /* wtf it doesn't read for some reason */
-    padding: 7px 6px 33px 33px;
+a.button {
+    color: inherit;
+}
+div.introduction-left a.button {
+    display: inline-block;
+    padding: 6px 33px 7px 33px;
     border-radius: 15px;
     background-color: #FCFCFC;
     text-transform: uppercase;
+    font-size: 2rem;
+    font-weight: 500;
+    line-height: 150%;
 }
 div.introduction.right {
     height: 100%;
@@ -81,6 +87,7 @@ div.introduction-right-bottom {
     height: 50%;
     background-color: #AAC3BA;
 }
+
 
 
 /* Footer */
