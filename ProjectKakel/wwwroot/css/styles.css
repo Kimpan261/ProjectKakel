@@ -57,6 +57,14 @@ section.introduction {
   height: 29.0625rem;
 }
 
+section.introduction h2 {
+  color: #000;
+  font-family: Inter;
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 150%;
+}
+
 div.introduction-container {
   height: 100%;
 }
@@ -64,6 +72,10 @@ div.introduction-container {
 div.introduction-left {
   height: 100%;
   background-color: #418A6F;
+}
+
+div.introduction-left div.container-sm {
+  width: 24rem;
 }
 
 a.button {
