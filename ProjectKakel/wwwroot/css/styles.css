@@ -32,12 +32,6 @@ a {
 }
 
 /* Header */
-header {
-  background-color: #343a40;
-  color: white;
-  padding: 10px 0;
-}
-
 header a.navbar-brand {
   color: white;
   text-decoration: none;
