@@ -3,6 +3,8 @@
     Use command "sass -w .\ProjectKakel\wwwroot\scss\style.scss .\ProjectKakel\wwwroot\css\styles.css" to process (and watch) scss to css code.
 */
 /* Base Styles */
+
+
 body {
     font-family: Arial, sans-serif;
     margin: 0;
@@ -62,6 +64,9 @@ section.introduction h2 {
     font-size: 2rem;
     font-weight: 500;
     line-height: 150%;
+}
+section.introduction p {
+    margin: 0;
 }
 div.introduction-container {
     height: 100%;

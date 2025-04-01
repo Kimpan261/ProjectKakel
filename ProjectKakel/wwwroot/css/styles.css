@@ -65,6 +65,10 @@ section.introduction h2 {
   line-height: 150%;
 }
 
+section.introduction p {
+  margin: 0;
+}
+
 div.introduction-container {
   height: 100%;
 }
