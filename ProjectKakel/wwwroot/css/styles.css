@@ -69,6 +69,11 @@ div.introduction-container {
   height: 100%;
 }
 
+div.introduction-left, div.introduction-right-top, div.introduction-right-bottom {
+  display: flex;
+  align-items: center;
+}
+
 div.introduction-left {
   height: 100%;
   background-color: #418A6F;
@@ -76,6 +81,10 @@ div.introduction-left {
 
 div.introduction-left div.container-sm {
   width: 24rem;
+}
+
+div.introduction-right div.container-sm {
+  width: 18.5rem;
 }
 
 a.button {
