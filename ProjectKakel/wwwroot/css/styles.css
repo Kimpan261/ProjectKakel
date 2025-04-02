@@ -114,6 +114,11 @@ div.introduction-right-bottom {
   background-color: #AAC3BA;
 }
 
+div.navigation {
+  height: 5.2rem;
+  outline: 1px solid red;
+}
+
 /* Footer */
 footer {
   background-color: #343a40;
