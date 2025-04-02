@@ -119,6 +119,27 @@ div.navigation {
   outline: 1px solid red;
 }
 
+section.fin-safety {
+  height: 45rem;
+  background-color: #418A6F;
+}
+
+section.projects-carousel {
+  height: 17rem;
+  background-color: rgba(255, 0, 0, 0.05);
+  outline: 1px solid red;
+}
+
+section.about {
+  height: 45rem;
+  background-color: #6FA08E;
+}
+
+section.how-it-works {
+  height: 42rem;
+  background-color: coral;
+}
+
 /* Footer */
 footer {
   background-color: #343a40;
