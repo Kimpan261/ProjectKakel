@@ -49,16 +49,21 @@ a {
         color: white;
     }
 
+/* General Fonts */
+* {
+    font-family: Inter;
+    font-weight: 500;
+    color: #000;
+    line-height: 150%;
+}
+
+
 /* Sections */
 section.introduction {
     height: 29.0625rem;
 }
 section.introduction h2 {
-    color: #000;
-    font-family: Inter;
     font-size: 2rem;
-    font-weight: 500;
-    line-height: 150%;
 }
 section.introduction p {
     margin: 0;
@@ -115,7 +120,25 @@ div.navigation {
 section.fin-safety {
     height: 45rem;
     background-color: #418A6F;
+    font-size: 2rem;
 }
+section.fin-safety div.row {
+    height: 65%;
+    align-items: center;
+}
+section.fin-safety div.fin-safety-left div.wrapper {
+    width: 21rem;
+    margin: 0 auto;
+}
+section.fin-safety h2 {
+    display: block;
+    margin-bottom: 5.7rem;
+    font-size: 2.5rem;
+}
+section.fin-safety div.fin-safety-right p {
+    width: 31.75rem;
+}
+
 
 
 section.projects-carousel {
