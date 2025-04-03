@@ -128,15 +128,17 @@ section.fin-safety div.row {
 }
 section.fin-safety div.fin-safety-left div.wrapper {
     width: 21rem;
+    height: 100%;
     margin: 0 auto;
 }
-section.fin-safety h2 {
+section.fin-safety div.fin-safety-left h2 {
     display: block;
-    margin-bottom: 5.7rem;
+    min-height: 11rem;
     font-size: 2.5rem;
+    margin-bottom: 0;
 }
 section.fin-safety div.fin-safety-right p {
-    width: 31.75rem;
+    width: 82.5%;
 }
 
 
