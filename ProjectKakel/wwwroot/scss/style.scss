@@ -4,6 +4,12 @@
 */
 /* Base Styles */
 
+<<<<<<< HEAD
+=======
+* {
+    overflow: auto; /* for testing purposes. Overflow shouldn't ever happen without a reason. */
+}
+>>>>>>> 8600178 (tweak: overflow prop to auto)
 
 body {
     font-family: Arial, sans-serif;
