@@ -1,17 +1,236 @@
-/* Error: expected selector.
- *   ,
- * 5 | /* Base Styles *∕
- *   |                  ^
- *   '
- *   ProjectKakel\wwwroot\scss\style.scss 5:18  root stylesheet */
-
-body::before {
-  font-family: "Source Code Pro", "SF Mono", Monaco, Inconsolata, "Fira Mono",
-      "Droid Sans Mono", monospace, monospace;
-  white-space: pre;
-  display: block;
-  padding: 1em;
-  margin-bottom: 1em;
-  border-bottom: 2px solid black;
-  content: "Error: expected selector.\a   \2577 \a 5 \2502  /* Base Styles */\d\a   \2502                   ^\a   \2575 \a   ProjectKakel\\wwwroot\\scss\\style.scss 5:18  root stylesheet";
+/* 
+    edit in styles.scss instead of style.css to draw styles for the webpage.
+    Use command "sass -w .\ProjectKakel\wwwroot\scss\style.scss .\ProjectKakel\wwwroot\css\styles.css" to process (and watch) scss to css code.
+*/
+/* Base Styles */
+* {
+  overflow: auto; /* for testing purposes. Overflow shouldn't ever happen without a reason. */
 }
+
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: #f8f9fa;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: bold;
+}
+
+p {
+  line-height: 1.6;
+}
+
+a {
+  text-decoration: none;
+}
+
+.container-fluid {
+  padding: 15px;
+}
+
+/* Navbar */
+.navbar {
+  margin-bottom: 20px;
+}
+
+/* Header */
+header a.navbar-brand {
+  color: white;
+  text-decoration: none;
+  font-size: 1.5em;
+}
+
+header a.nav-link {
+  color: white;
+}
+
+header .navbar-toggler-icon {
+  color: white;
+}
+
+/* General Fonts */
+* {
+  font-family: Inter;
+  font-weight: 500;
+  color: #000;
+  line-height: 150%;
+}
+
+/* Sections */
+section.introduction {
+  height: 29rem;
+}
+
+section.introduction h2 {
+  font-size: 2rem;
+}
+
+section.introduction p {
+  margin: 0;
+}
+
+div.introduction-container {
+  height: 100%;
+}
+
+div.introduction-left, div.introduction-right-top, div.introduction-right-bottom {
+  display: flex;
+  align-items: center;
+}
+
+div.introduction-left {
+  background-color: #418A6F;
+}
+
+div.introduction-left div.container-sm {
+  width: 24rem;
+}
+
+div.introduction-right div.container-sm {
+  width: 18.5rem;
+}
+
+a.button {
+  color: inherit;
+}
+
+a.button-white-bg {
+  display: inline-block;
+  padding: 6px 33px 7px 33px;
+  border-radius: 15px;
+  background-color: #FCFCFC;
+  text-transform: uppercase;
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 150%;
+}
+
+div.introduction.right {
+  height: 100%;
+}
+
+div.introduction-right-top {
+  height: 50%;
+  background-color: #6FA08E;
+}
+
+div.introduction-right-bottom {
+  height: 50%;
+  background-color: #AAC3BA;
+}
+
+div.navigation {
+  height: 5.2rem;
+  outline: 1px solid red;
+}
+
+section.fin-safety {
+  height: 45rem;
+  background-color: #418A6F;
+  font-size: 2rem;
+}
+
+section.fin-safety div.row {
+  height: 65%;
+  align-items: center;
+}
+
+section.fin-safety div.fin-safety-left div.wrapper {
+  margin: 0 auto;
+}
+
+section.fin-safety div.fin-safety-left h2 {
+  display: block;
+  min-height: 11rem;
+  max-width: 21rem;
+  font-size: 2.5rem;
+  margin-bottom: 0;
+}
+
+section.fin-safety div.fin-safety-right p {
+  width: 82.5%;
+}
+
+section.projects-carousel {
+  height: 17rem;
+  background-color: rgba(255, 0, 0, 0.05);
+  outline: 1px solid red;
+}
+
+section.about {
+  height: 45rem;
+  background-color: #6FA08E;
+}
+
+section.how-it-works {
+  height: 42rem;
+  background-color: coral;
+}
+
+/* Footer */
+footer {
+  background-color: #343a40;
+  color: white;
+  text-align: center;
+  padding: 10px 0;
+  margin-top: 20px;
+}
+
+/* Main Content */
+main {
+  padding: 20px 0;
+}
+
+/* Buttons */
+.btn-success {
+  margin: 5px;
+}
+
+/* Responsive Styles */
+@media (max-width: 1200px) {
+  .container-fluid {
+    padding: 10px;
+  }
+  header a.navbar-brand {
+    font-size: 1.3em;
+  }
+}
+@media (max-width: 992px) {
+  header a.navbar-brand {
+    font-size: 1.2em;
+  }
+  header a.nav-link {
+    padding: 10px;
+  }
+}
+@media (max-width: 768px) {
+  header a.navbar-brand {
+    font-size: 1.1em;
+  }
+  .btn-success {
+    display: block;
+    width: 100%;
+    margin-bottom: 10px;
+  }
+  p {
+    font-size: 0.9em;
+  }
+}
+@media (max-width: 576px) {
+  header a.navbar-brand {
+    font-size: 1em;
+  }
+  .container-fluid {
+    padding: 5px;
+  }
+  h1 {
+    font-size: 1.5em;
+  }
+  p {
+    font-size: 0.8em;
+  }
+}
+
+/*# sourceMappingURL=styles.css.map */
