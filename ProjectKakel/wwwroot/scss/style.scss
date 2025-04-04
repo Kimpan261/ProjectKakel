@@ -113,9 +113,20 @@ div.introduction-right-bottom {
 }
 
 
-div.navigation {
+.navigation {
+    width: 55%;
     height: 5.2rem;
     outline: 1px solid red;
+}
+.navigation nav {
+    height: 100%;
+}
+.navigation a {
+    line-height: 100%;
+    transition-duration: 200ms;
+}
+.navigation a:hover {
+    background-color: #6FA08E;
 }
 
 
