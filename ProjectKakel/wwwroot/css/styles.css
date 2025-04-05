@@ -3,10 +3,6 @@
     Use command "sass -w .\ProjectKakel\wwwroot\scss\style.scss .\ProjectKakel\wwwroot\css\styles.css" to process (and watch) scss to css code.
 */
 /* Base Styles */
-* {
-  overflow: auto; /* for testing purposes. Overflow shouldn't ever happen without a reason. */
-}
-
 body {
   font-family: Arial, sans-serif;
   margin: 0;
