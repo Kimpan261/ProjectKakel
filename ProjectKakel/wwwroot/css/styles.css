@@ -172,6 +172,12 @@ section.projects-carousel {
 section.about {
   height: 45rem;
   background-color: #6FA08E;
+  text-align: center;
+}
+
+section.about h2 {
+  padding-top: 8rem;
+  margin-bottom: 4.4rem;
 }
 
 section.how-it-works {
