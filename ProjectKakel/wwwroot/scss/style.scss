@@ -168,7 +168,32 @@ section.about {
 
 section.how-it-works {
     height: 42rem;
-    background-color: coral;
+}
+section.how-it-works .row {
+    height: 50%;
+}
+section.how-it-works .col {
+    display: grid;
+    align-items: center;
+    text-align: center;
+}
+section.how-it-works .row .c1 {
+    background-color: #418A6F;
+}
+section.how-it-works .row .c2 {
+    background-color: #58957F;
+}
+section.how-it-works .row .c3 {
+    background-color: #6FA08E;
+}
+section.how-it-works .row .c4 {
+    background-color: #AAC3BA;
+}
+section.how-it-works .row .c5 {
+    background-color: #E5E5E5;
+}
+section.how-it-works .row .c6 {
+    background-color: #418A6F;
 }
 
 
