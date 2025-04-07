@@ -120,13 +120,13 @@ div.introduction-right-bottom {
     width: 55%;
     height: 5.2rem;
     text-align: center;
-    outline: 1px solid red;
 }
 .navigation nav {
     height: 100%;
 }
 .navigation a {
-    line-height: 5;
+    font-size: 2rem;
+    line-height: 2.5;
     transition-duration: 200ms;
 }
 .navigation a:hover {
