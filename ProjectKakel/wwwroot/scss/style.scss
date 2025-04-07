@@ -72,6 +72,7 @@ section.introduction h2 {
     font-size: 2rem;
 }
 section.introduction p {
+    font-size: 1.5rem;
     margin: 0;
 }
 div.introduction-container {
@@ -89,6 +90,7 @@ div.introduction-left div.container-sm {
 }
 div.introduction-right div.container-sm {
     width: 18.5rem;
+    text-align: center;
 }
 a.button {
     color: inherit;
@@ -102,6 +104,9 @@ a.button-white-bg {
     font-size: 2rem;
     font-weight: 500;
     line-height: 150%;
+}
+section.introduction a.button-white-bg {
+    margin-top: 1rem;
 }
 div.introduction.right {
     height: 100%;
