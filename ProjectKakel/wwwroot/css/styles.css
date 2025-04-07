@@ -145,11 +145,12 @@ section.fin-safety {
 
 section.fin-safety div.row {
   height: 65%;
+  padding-top: 7rem;
   align-items: center;
 }
 
-section.fin-safety div.fin-safety-left div.wrapper {
-  margin: 0 auto;
+section.fin-safety div.fin-safety-left .container-sm {
+  width: 56%;
 }
 
 section.fin-safety div.fin-safety-left h2 {
@@ -160,6 +161,10 @@ section.fin-safety div.fin-safety-left h2 {
   margin-bottom: 0;
 }
 
+section.fin-safety div.fin-safety-right .container-sm {
+  width: 82%;
+}
+
 section.projects-carousel {
   height: 17rem;
   background-color: rgba(255, 0, 0, 0.05);
@@ -167,7 +172,7 @@ section.projects-carousel {
 }
 
 section.about {
-  height: 45rem;
+  max-height: 45rem;
   background-color: #6FA08E;
   text-align: center;
 }
@@ -175,6 +180,12 @@ section.about {
 section.about h2 {
   padding-top: 8rem;
   margin-bottom: 4.4rem;
+}
+
+section.about p {
+  width: 60%;
+  margin: 0 auto;
+  padding-bottom: 11rem;
 }
 
 section.how-it-works {
