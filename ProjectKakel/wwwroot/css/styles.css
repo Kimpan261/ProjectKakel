@@ -222,6 +222,8 @@ section.how-it-works .col {
 
 section.how-it-works .col p {
   font-size: 2rem;
+  margin: 0 auto;
+  max-width: 70%;
 }
 
 section.how-it-works .row .c1 {
