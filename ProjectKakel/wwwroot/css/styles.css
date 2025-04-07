@@ -126,6 +126,7 @@ div.introduction-right-bottom {
 .navigation {
   width: 55%;
   height: 5.2rem;
+  text-align: center;
   outline: 1px solid red;
 }
 
@@ -134,7 +135,7 @@ div.introduction-right-bottom {
 }
 
 .navigation a {
-  line-height: 100%;
+  line-height: 5;
   transition-duration: 200ms;
 }
 
