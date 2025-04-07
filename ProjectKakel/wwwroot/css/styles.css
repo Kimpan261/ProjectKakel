@@ -7,6 +7,7 @@ body {
   font-family: Arial, sans-serif;
   margin: 0;
   padding: 0;
+  padding-bottom: 28px; /* so that footer doesn't overlap with other sections */
   background-color: #f8f9fa;
 }
 
