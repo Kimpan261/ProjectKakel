@@ -129,9 +129,10 @@ div.introduction-right-bottom {
 
 
 section.fin-safety {
-    height: 45rem;
+    min-height: 45rem;
     background-color: #418A6F;
     font-size: 2rem;
+    padding-bottom: 17.2rem;
 }
 section.fin-safety div.row {
     height: 65%;
@@ -147,9 +148,7 @@ section.fin-safety div.fin-safety-left h2 {
     font-size: 2.5rem;
     margin-bottom: 0;
 }
-section.fin-safety div.fin-safety-right p {
-    width: 82.5%;
-}
+
 
 
 
