@@ -146,6 +146,7 @@ section.fin-safety {
   background-color: #418A6F;
   font-size: 2rem;
   padding-bottom: 17.2rem;
+  margin-bottom: -8.5rem;
 }
 
 section.fin-safety div.row {
@@ -178,6 +179,8 @@ section.projects-carousel {
 
 section.about {
   max-height: 45rem;
+  margin-top: -8.5rem;
+  padding-top: 0.5rem;
   background-color: #6FA08E;
   text-align: center;
 }
