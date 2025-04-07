@@ -204,8 +204,16 @@ section.how-it-works .col {
     align-items: center;
     text-align: center;
 }
+section.how-it-works .col p {
+    font-size: 2rem;
+}
 section.how-it-works .row .c1 {
     background-color: #418A6F;
+}
+section.how-it-works .row .c1 h2 {
+    max-width: 50%;
+    margin: 0 auto;
+    font-size: 2.5rem;
 }
 section.how-it-works .row .c2 {
     background-color: #58957F;
