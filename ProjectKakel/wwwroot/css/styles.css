@@ -185,6 +185,10 @@ section.projects-carousel {
   outline: 1px solid red;
 }
 
+section.projects-carousel div.carousel-item {
+  background-color: salmon;
+}
+
 section.about {
   max-height: 45rem;
   margin-top: -8.5rem;
