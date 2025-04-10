@@ -1,8 +1,9 @@
 /* 
     edit in styles.scss instead of style.css to draw styles for the webpage.
-    Use command "sass -w .\ProjectKakel\wwwroot\scss\style.scss .\ProjectKakel\wwwroot\css\styles.css" to process (and watch) scss to css code.
+    Use command "sass -w .\ProjectKakel\wwwroot\src\scss\styles.scss .\ProjectKakel\wwwroot\src\css\styles.css" to process (and watch) scss to css code.
 */
 /* Base Styles */
+/* TEST */
 body {
   font-family: Arial, sans-serif;
   margin: 0;
@@ -268,7 +269,7 @@ div.take-me-up {
 a.take-me-up::before {
   display: block;
   position: relative;
-  content: url(../img/Arrow\ 1.svg);
+  content: url(../../img/Arrow\ 1.svg);
 }
 
 a.take-me-up {
@@ -342,5 +343,3 @@ main {
     font-size: 0.8em;
   }
 }
-
-/*# sourceMappingURL=styles.css.map */
