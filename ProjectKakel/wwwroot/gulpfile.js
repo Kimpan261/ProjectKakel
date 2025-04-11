@@ -23,7 +23,7 @@ const watchSassFile = () => {
 const transpileTsToJs = (cb) => {
     return gulp.src('src/ts/site.ts')
     .pipe(tsProject()).js
-    .pipe(gulp.dest('dist/js'));
+    .pipe(gulp.dest('src/js'));
 }
 
 const watchTypeScriptFile = (cb) => {

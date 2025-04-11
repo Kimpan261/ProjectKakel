@@ -1,0 +1,1 @@
+In the dist (distribution) directory should be MINIFIED files for the website. So that it loads faster.
