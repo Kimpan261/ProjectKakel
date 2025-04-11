@@ -14,6 +14,7 @@ const transpileSassToCss = (cb) => {
 const watchSassFile = () => {
     //   If you want to run the transpileSassToCss function when
     // multiple files are changed, put the file paths in the array
+    console.log('Watching Sass files...');
     return gulp.watch(['src/scss/**/*.scss'], transpileSassToCss);
     //   This glob tells gulp to watch all the files suffixed with .scss
     //   in the sass folder & in folders in the sass folder
@@ -26,14 +27,12 @@ const transpileTsToJs = (cb) => {
 }
 
 const watchTypeScriptFile = (cb) => {
-    return gulp.watch(['src/ts/**/*.ts'], transpileTsToJs)
+    console.log('Watching TypeScript files...');
+    return gulp.watch(['src/ts/**/*.ts'], transpileTsToJs);
 }
 
-const beingWatched = (cb) => {
-    console.log('I am being watched');
-    cb();
-};
 
 
 
-exports.default = gulp.parallel(beingWatched, watchSassFile, watchTypeScriptFile);
+
+exports.default = gulp.parallel(watchSassFile, watchTypeScriptFile);
