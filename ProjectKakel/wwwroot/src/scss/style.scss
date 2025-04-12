@@ -64,9 +64,7 @@ a:hover {
 
 
 /* Sections */
-section.introduction {
-    height: 29rem;
-}
+
 section.introduction h2 {
     font-size: 2rem;
 }
@@ -82,6 +80,7 @@ div.introduction-left, div.introduction-right-top, div.introduction-right-bottom
     align-items: center;
 }
 div.introduction-left {
+    height: 29rem;
     background-color: #418A6F;
 }
 div.introduction-left div.container-sm {
@@ -127,10 +126,10 @@ div.introduction-right-bottom {
 }
 .navigation nav {
     height: 100%;
+    align-items: center;
 }
 .navigation a {
     font-size: 2rem;
-    line-height: 3;
     transition-duration: 200ms;
 }
 .navigation a:hover {
