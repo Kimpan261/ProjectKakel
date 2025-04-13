@@ -126,22 +126,24 @@ div.introduction-right-bottom {
   background-color: #AAC3BA;
 }
 
-.navigation {
-  width: 55%;
+div.navigation {
   text-align: center;
 }
 
-.navigation nav {
+div.navigation nav {
+  display: grid;
+  grid-template-columns: 10rem 10rem 10rem 10rem;
+  justify-content: center;
   min-height: 5.2rem;
   align-items: center;
 }
 
-.navigation a {
+div.navigation a {
   font-size: 2rem;
   transition-duration: 200ms;
 }
 
-.navigation a:hover {
+div.navigation a:hover {
   background-color: #6FA08E;
 }
 
@@ -304,8 +306,8 @@ main {
   }
 }
 @media (max-width: 992px) {
-  .navigation {
-    width: 100%;
+  div.navigation nav.navigation {
+    grid-template-columns: 50% 50%;
   }
   header a.navbar-brand {
     font-size: 1.2em;
