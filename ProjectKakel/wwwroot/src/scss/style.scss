@@ -177,7 +177,7 @@ section.projects-carousel div.carousel-item {
 
 
 section.about {
-    max-height: 45rem;
+    min-height: 45rem;
     margin-top: -8.5rem;
     padding-top: 0.5rem;
     background-color: #6FA08E;
@@ -235,6 +235,9 @@ section.how-it-works .row .c5 {
 }
 section.how-it-works .row .c6 {
     background-color: #418A6F;
+}
+div.row-breaker {
+    height: 0px;
 }
 section.how-it-works div.mobile-layout {
     display: none;
@@ -305,6 +308,9 @@ main {
     
     section.how-it-works .col {
         height: 33%;
+    }
+    section.how-it-works .col.c1, section.how-it-works .col.c2 {
+        height: 34%;
     }
     section.how-it-works .col p {
         max-width: 100%;
