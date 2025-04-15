@@ -130,6 +130,7 @@ div.navigation nav {
     align-items: center;
 }
 div.navigation a {
+    line-height: 5.2rem;
     font-size: 2rem;
     transition-duration: 200ms;
 }
@@ -303,6 +304,10 @@ main {
 
     header a.nav-link {
         padding: 10px;
+    }
+
+    section.about p {
+        width: 90%;
     }
 
     
