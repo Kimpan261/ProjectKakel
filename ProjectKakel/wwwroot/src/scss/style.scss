@@ -168,16 +168,15 @@ section.fin-safety div.fin-safety-right .container-sm {
 
 section.projects-carousel {
     height: 17rem;
-    background-color: rgba(255, 0, 0, 0.05);
-    outline: 1px solid red;
 }
-section.projects-carousel div.carousel-item {
-    background-color: rgba(255, 0, 0, 0.25);
+section.projects-carousel div.carousel-inner {
+    width: 76%;
+    margin: 0 auto;
 }
-section.projects-carousel div.carousel-item.active {
+section.projects-carousel div.carousel-item.active, section.projects-carousel div.carousel-item.carousel-item-start,
+section.projects-carousel div.carousel-item.carousel-item-end {
     display: flex;
-    justify-content: space-between;
-    background-color: rgba(255, 0, 0, 0.25);
+    justify-content: space-evenly;
 }
 section.projects-carousel figure {
     display: inline-block;
@@ -187,7 +186,13 @@ section.projects-carousel figure {
     border-radius: 15px;
     background-color: white;
 }
-
+section.projects-carousel figure img {
+    margin-bottom: 1.5rem;
+}
+section.projects-carousel figure p {
+    margin-bottom: 0.75rem;
+    line-height: 150%;
+}
 
 
 
