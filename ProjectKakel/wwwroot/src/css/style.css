@@ -185,7 +185,22 @@ section.projects-carousel {
 }
 
 section.projects-carousel div.carousel-item {
-  background-color: salmon;
+  background-color: rgba(255, 0, 0, 0.25);
+}
+
+section.projects-carousel div.carousel-item.active {
+  display: flex;
+  justify-content: space-between;
+  background-color: rgba(255, 0, 0, 0.25);
+}
+
+section.projects-carousel figure {
+  display: inline-block;
+  padding: 0 1rem;
+  width: 30%;
+  margin: 0;
+  border-radius: 15px;
+  background-color: white;
 }
 
 section.about {
