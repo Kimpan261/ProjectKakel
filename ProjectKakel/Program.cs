@@ -6,7 +6,6 @@ using ProjectKakel.Models;
 using ProjectKakel.Service;
 using Microsoft.AspNetCore.Identity.UI.Services;
 
-
 namespace ProjectKakel
 {
     public class Program
@@ -15,34 +14,42 @@ namespace ProjectKakel
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
-            builder.Services.AddDbContext<ApplicationDbContext>(options =>
-            options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+            // Remove JWT — Use Identity cookie-based authentication only
+            builder.Services.AddAuthentication(); // No schemes needed since Identity sets cookies by default
+            builder.Services.AddAuthorization();
 
-            builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true)
+            // Database and Identity setup
+            builder.Services.AddDbContext<ApplicationDbContext>(options =>
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+            builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
+            {
+                options.SignIn.RequireConfirmedAccount = true;
+            })
                 .AddRoles<IdentityRole>()
                 .AddEntityFrameworkStores<ApplicationDbContext>();
 
+            // App services
             builder.Services.AddTransient<IEmailSender, EmailSender>();
             builder.Services.AddScoped<IDashboardService, DashboardService>();
             builder.Services.AddScoped<IStoredProcedureService, StoredProcedureService>();
+            builder.Services.AddScoped<TokenService>();
 
             builder.Services.AddMemoryCache();
-
             builder.Services.AddHealthChecks();
 
-            builder.Services.AddControllersWithViews();
-
+            builder.Services.AddControllers(); // API controllers
+            builder.Services.AddControllersWithViews(); // MVC + Razor Pages
 
             var app = builder.Build();
 
+            // Database seeding
             using (var scope = app.Services.CreateScope())
             {
                 var services = scope.ServiceProvider;
                 var logger = services.GetRequiredService<ILogger<Program>>();
                 try
                 {
-                    // Seed the database with test data and roles
                     await DatabaseSeeder.SeedDatabase(services);
                 }
                 catch (Exception ex)
@@ -51,7 +58,7 @@ namespace ProjectKakel
                 }
             }
 
-            // Configure the HTTP request pipeline.
+            // Middleware pipeline
             if (app.Environment.IsDevelopment())
             {
                 app.UseMigrationsEndPoint();
@@ -59,27 +66,25 @@ namespace ProjectKakel
             else
             {
                 app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
-
 
             app.UseHttpsRedirection();
             app.UseStaticFiles();
 
             app.UseRouting();
 
-            app.UseAuthentication(); // Ensure authentication middleware is added
+            app.UseAuthentication(); // Identity cookie middleware
             app.UseAuthorization();
+
             app.MapHealthChecks("/health");
-
-
+            app.MapControllers();
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");
             app.MapRazorPages();
 
-            await app.RunAsync(); // Ensure the application runs asynchronously
+            await app.RunAsync();
         }
     }
 }

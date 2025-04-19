@@ -20,8 +20,8 @@ namespace ProjectKakel.Data
             var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
             var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
-            // Ensure the database is created and apply migrations
-            await context.Database.MigrateAsync();
+            // Ensure the database is created and apply migrations, Update we're using SQL queries for database handeling.
+            // await context.Database.MigrateAsync();
 
             // Seed roles
             await SeedRoles(roleManager);
