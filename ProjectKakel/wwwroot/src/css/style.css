@@ -348,6 +348,12 @@ main {
   header a.nav-link {
     padding: 10px;
   }
+  section.projects-carousel .carousel-item figure {
+    width: 75%;
+  }
+  section.projects-carousel .carousel-item figure:not(figure:first-child) {
+    display: none;
+  }
   section.about p {
     width: 90%;
   }
