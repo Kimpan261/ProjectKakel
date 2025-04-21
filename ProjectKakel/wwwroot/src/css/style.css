@@ -366,6 +366,9 @@ main {
   section.how-it-works .col p {
     max-width: 100%;
   }
+  section.how-it-works .col.c4 p {
+    font-size: 1.8rem;
+  }
   section.how-it-works div.mobile-layout {
     display: block;
   }
