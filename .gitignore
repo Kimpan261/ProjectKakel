@@ -12,6 +12,10 @@ artifacts/
 # ASP.NET Scaffolding
 ScaffoldingReadMe.txt
 
+# node_modules
+ProjectKakel/wwwroot/node_modules/*
+!ProjectKakel/wwwroot/node_modules/.package-lock.json
+
 # User-specific files
 *.rsuser
 *.suo
