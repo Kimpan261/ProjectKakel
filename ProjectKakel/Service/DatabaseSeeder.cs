@@ -34,11 +34,45 @@ namespace ProjectKakel.Data
             await SeedTransactionStatuses(context, storedProcedureService);
             await SeedAssetImpacts(context, storedProcedureService);
             await SeedTransactions(context, storedProcedureService);
+            await SeedInvestmentGrowthAsync(context);
 
 
             // Save any changes to the database
             await context.SaveChangesAsync();
         }
+
+        private static async Task SeedInvestmentGrowthAsync(ApplicationDbContext context)
+        {
+            if (context.InvestmentGrowths.Any())
+                return; // Skip if data already exists
+
+            var users = context.Users.Take(10).ToList();
+            var random = new Random();
+            var growthEntries = new List<UserInvestmentGrowth>();
+
+            foreach (var user in users)
+            {
+                int entryCount = random.Next(1, 31); // Between 1 and 30 entries
+                DateTime startDate = DateTime.UtcNow.AddMonths(-6);
+
+                decimal baseInvestment = Math.Round((decimal)(random.NextDouble() * 3000 + 100), 2);
+
+                for (int i = 0; i < entryCount; i++)
+                {
+                    var investment = baseInvestment + i * (decimal)(random.NextDouble() * 20); // Slight growth
+                    growthEntries.Add(new UserInvestmentGrowth
+                    {
+                        ApplicationUserId = user.Id,
+                        InvestedBalance = Math.Round(investment, 2),
+                        Date = startDate.AddDays(i * 3) // Spread out over time
+                    });
+                }
+            }
+
+            context.InvestmentGrowths.AddRange(growthEntries);
+            await context.SaveChangesAsync();
+        }
+
 
         private static async Task SeedTransactions(ApplicationDbContext context, IStoredProcedureService storedProcedureService)
         {

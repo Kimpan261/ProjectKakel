@@ -47,6 +47,7 @@ namespace ProjectKakel.Data
         }
 
         // Define DbSet properties for custom entities like Transaction
+        public DbSet<UserInvestmentGrowth> InvestmentGrowths { get; set; }
         public DbSet<Transactions> Transactions { get; set; }
         public DbSet<Financials> Financials { get; set; }
         public DbSet<Transactions> TransactionCategories { get; set; }
