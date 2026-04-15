@@ -1,0 +1,115 @@
+@model IEnumerable<ProjectKakel.Controllers.LiquidationMonitorViewModel>
+@{
+    ViewData["Title"] = "Liquidation Risk Monitor | ProjectKakel";
+    decimal ethPrice = ViewBag.EthPrice ?? 0;
+}
+
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card-glass border-primary-glow p-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <div class="avatar bg-accent-soft me-3" style="width: 48px; height: 48px; font-size: 1.5rem; background: rgba(108, 99, 255, 0.1); color: var(--accent); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fa-solid fa-heart-pulse"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-0">Risk Monitoring</h3>
+                        <p class="text-muted small mb-0">Real-time credit health and LTV liquidation thresholds.</p>
+                    </div>
+                </div>
+                <div class="text-end d-none d-md-block">
+                    <div class="text-muted small text-uppercase fw-bold mb-1">Indexing Feed</div>
+                    <div class="fw-bold text-accent"><i class="fa-brands fa-ethereum me-1"></i> ETH/USD: $@ethPrice.ToString("N2")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card-glass p-0 mb-5 overflow-hidden glass-glow">
+    <div class="p-4 border-bottom border-light border-opacity-10 d-flex justify-content-between align-items-center">
+        <h5 class="section-title mb-0 small text-uppercase fw-bold text-muted"><i class="fa-solid fa-microscope text-accent me-2"></i> Active Exposure Registry</h5>
+        <span class="badge rounded-pill bg-warning bg-opacity-10 text-warning px-3 py-2 border border-warning border-opacity-25 small">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i> Liquidation Threshold: 80% LTV
+        </span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-dark mb-0 align-middle" style="background: transparent;">
+            <thead class="bg-dark bg-opacity-25">
+                <tr class="text-muted small" style="font-size: 0.75rem;">
+                    <th class="ps-4 border-0">ACCOUNT</th>
+                    <th class="border-0 text-end">OUTSTANDING DEBT</th>
+                    <th class="border-0 text-end">COLLATERAL (ETH)</th>
+                    <th class="border-0 text-end">MARKET VALUE</th>
+                    <th class="border-0 text-center">HEALTH FACTOR</th>
+                    <th class="text-end pe-4 border-0">STRESS LEVEL</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr class="border-light border-opacity-5">
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar bg-accent me-2" style="width: 32px; height: 32px; font-size: 0.8rem; border-radius: 8px;">
+                                    @(item.UserEmail?.Substring(0, 1).ToUpper() ?? "U")
+                                </div>
+                                <div>
+                                    <div class="fw-bold small text-light">@item.UserEmail</div>
+                                    <div class="text-muted" style="font-size: 0.65rem;">ID: @item.UserId?.Substring(0, 8)</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-end fw-bold text-light small">$@item.CurrentDebt.ToString("N2")</td>
+                        <td class="text-end text-light small">@item.CollateralEth.ToString("N4") <small class="text-muted">ETH</small></td>
+                        <td class="text-end text-muted small">$@item.CollateralValueUsd.ToString("N2")</td>
+                        <td class="text-center">
+                            @{
+                                var hfColor = item.HealthFactor >= 0.8m ? "text-danger" : (item.HealthFactor >= 0.7m ? "text-warning" : "text-green");
+                            }
+                            <div class="fw-bold @hfColor" style="font-size: 0.9rem;">
+                                @((item.HealthFactor * 100).ToString("N1"))%
+                            </div>
+                            <div class="progress mt-1 mx-auto" style="height: 3px; width: 60px; background: rgba(255,255,255,0.05);">
+                                <div class="progress-bar @(item.HealthFactor >= 0.8m ? "bg-danger" : (item.HealthFactor >= 0.7m ? "bg-warning" : "bg-success"))" 
+                                     style="width: @((item.HealthFactor * 100).ToString("N0", System.Globalization.CultureInfo.InvariantCulture))%"></div>
+                            </div>
+                        </td>
+                        <td class="text-end pe-4">
+                            @if (item.RiskLevel == "Critical")
+                            {
+                                <span class="badge-red rounded-pill px-3 py-1 small fw-bold">CRITICAL</span>
+                            }
+                            else if (item.RiskLevel == "Warning")
+                            {
+                                <span class="badge-blue rounded-pill px-3 py-1 small fw-bold" style="background: rgba(245, 158, 11, 0.2) !important; color: #f59e0b;">WARNING</span>
+                            }
+                            else
+                            {
+                                <span class="badge-green rounded-pill px-3 py-1 small fw-bold">STABLE</span>
+                            }
+                        </td>
+                    </tr>
+                }
+
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <i class="fa-solid fa-shield-heart fa-3x mb-3 text-muted text-opacity-25"></i>
+                            <h5 class="text-white">Optimal Solvency</h5>
+                            <p class="text-muted small mb-0">No active loans currently exhibit liquidation stress.</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .table-hover tbody tr:hover {
+        background: rgba(255, 255, 255, 0.02) !important;
+    }
+</style>

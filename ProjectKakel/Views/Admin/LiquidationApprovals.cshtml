@@ -1,0 +1,149 @@
+@model IEnumerable<ProjectKakel.Models.LiquidationRequest>
+
+@{
+    ViewData["Title"] = "Liquidation Registry | ProjectKakel";
+}
+
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card-glass border-primary-glow p-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <div class="avatar bg-accent-soft me-3" style="width: 48px; height: 48px; font-size: 1.5rem; background: rgba(108, 99, 255, 0.1); color: var(--accent); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-0">Institutional Liquidation Approvals</h3>
+                        <p class="text-muted small mb-0">Secondary administrator authorization for high-value debt recovery.</p>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a asp-action="Index" class="text-accent text-decoration-none small fw-bold">ADMIN</a></li>
+                            <li class="breadcrumb-item"><a asp-action="LiquidationMonitor" class="text-accent text-decoration-none small fw-bold">MONITOR</a></li>
+                            <li class="breadcrumb-item active small text-muted fw-bold">APPROVALS</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card-glass p-0 mb-5 overflow-hidden glass-glow">
+    <div class="p-4 border-bottom border-light border-opacity-10">
+        <h5 class="section-title mb-0 small text-uppercase fw-bold text-muted"><i class="fa-solid fa-hourglass-half text-warning me-2"></i> Pending Authorization Queue</h5>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="p-5 text-center">
+            <i class="fa-solid fa-circle-check fa-4x mb-3 text-green text-opacity-25"></i>
+            <h5 class="text-white">Clear Queue</h5>
+            <p class="text-muted small mb-0">No pending liquidation requests require institutional verification.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover table-dark mb-0 align-middle" style="background: transparent;">
+                <thead class="bg-dark bg-opacity-25">
+                    <tr class="text-muted small" style="font-size: 0.75rem;">
+                        <th class="ps-4 border-0">SUBMISSION DATE</th>
+                        <th class="border-0">AFFECTED ACCOUNT</th>
+                        <th class="border-0 text-danger">DEBT VALUE</th>
+                        <th class="border-0">COLLATERAL POSITION</th>
+                        <th class="border-0">ORIGINATING ADMIN</th>
+                        <th class="text-end pe-4 border-0">DECISION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var request in Model)
+                    {
+                        <tr class="border-light border-opacity-5">
+                            <td class="ps-4">
+                                <span class="text-muted small">@request.RequestedAt.ToString("MMM dd, HH:mm")</span>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar bg-accent me-2" style="width: 32px; height: 32px; font-size: 0.8rem; border-radius: 8px;">
+                                        @(request.User?.Email?[0].ToString().ToUpper() ?? "U")
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold small text-light">@request.User?.Email</div>
+                                        <div class="text-muted" style="font-size: 0.65rem;">ID: @request.UserId.Substring(0, 8)</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="fw-bold text-danger small">$@request.DebtAmount.ToString("N2")</td>
+                            <td>
+                                <div class="small fw-bold text-light">@request.CollateralEthAmount.ToString("F4") <small class="text-muted">ETH</small></div>
+                                <div class="text-muted" style="font-size: 0.65rem;">Strike Price: $@request.EthPriceAtRequest.ToString("N2")</div>
+                            </td>
+                            <td>
+                                <span class="badge-blue rounded-pill px-2 py-1" style="font-size: 0.65rem;">ADMIN: @request.RequestedByAdminId.Substring(0, 6)</span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <button class="btn btn-sm btn-accent px-3 fw-bold shadow-none" style="font-size: 0.7rem;" data-bs-toggle="modal" data-bs-target="#actModal-@request.Id">
+                                    ASSESS & AUTHORIZE
+                                </button>
+                            </td>
+                        </tr>
+
+                        <!-- Action Modal -->
+                        <div class="modal fade" id="actModal-@request.Id" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content card-glass border-primary-glow p-2 overflow-hidden">
+                                    <div class="modal-header border-bottom border-light border-opacity-10 p-4">
+                                        <h5 class="modal-title fw-bold text-white"><i class="fa-solid fa-gavel text-accent me-2"></i> Decision: Liquidation #@request.Id</h5>
+                                        <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <form asp-action="ActOnLiquidationRequest" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="requestId" value="@request.Id" />
+                                        <div class="modal-body p-4">
+                                            <div class="p-3 rounded-4 bg-danger bg-opacity-10 border border-danger border-opacity-25 mb-4">
+                                                <div class="d-flex">
+                                                    <i class="fa-solid fa-triangle-exclamation bg-danger text-white rounded-circle p-2 me-3" style="font-size: 0.8rem; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;"></i>
+                                                    <div>
+                                                        <h6 class="text-danger fw-bold mb-1 small">Institutional Risk Warning</h6>
+                                                        <p class="text-muted small mb-0">Approval initiates irreversible collateral seizure and debt dissolution. Ensure all regulatory protocols are satisfied.</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="mb-4">
+                                                <label class="form-label text-muted small text-uppercase fw-bold mb-2">Rationale Documentation</label>
+                                                <textarea name="notes" class="form-control bg-dark bg-opacity-25 border-secondary border-opacity-50 text-white shadow-none p-3" rows="4" placeholder="Document the justification for this action..." required></textarea>
+                                            </div>
+
+                                            <div class="row g-3">
+                                                <div class="col-6">
+                                                    <button type="submit" name="approved" value="true" class="btn btn-danger w-100 py-3 fw-bold rounded-3 shadow-lg" style="letter-spacing: 0.5px;">
+                                                        <i class="fa-solid fa-check me-2"></i> EXECUTE
+                                                    </button>
+                                                </div>
+                                                <div class="col-6">
+                                                    <button type="submit" name="approved" value="false" class="btn btn-outline-light w-100 py-3 fw-bold rounded-3 border-opacity-25" style="letter-spacing: 0.5px;">
+                                                        <i class="fa-solid fa-xmark me-2"></i> REJECT
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<style>
+    .table-hover tbody tr:hover {
+        background: rgba(255, 255, 255, 0.02) !important;
+    }
+</style>

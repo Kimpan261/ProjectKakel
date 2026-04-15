@@ -1,4 +1,4 @@
-﻿namespace ProjectKakel.Models
+namespace ProjectKakel.Models
 {
     public class GraphDataDto
     {

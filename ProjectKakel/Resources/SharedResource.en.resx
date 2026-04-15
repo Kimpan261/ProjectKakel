@@ -1,0 +1,1116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Dashboard" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="Projects" xml:space="preserve">
+    <value>Projects</value>
+  </data>
+  <data name="Transactions" xml:space="preserve">
+    <value>Transactions</value>
+  </data>
+  <data name="Security" xml:space="preserve">
+    <value>Security</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="HomeHeroTitle" xml:space="preserve">
+    <value>Unlock the Power&lt;br/&gt;of Digital Yield.</value>
+  </data>
+  <data name="HomeHeroSubtitle" xml:space="preserve">
+    <value>Earn compounding interest on your assets daily, access instant crypto credit lines, and borrow cash against your portfolio at market-leading rates. Experience true financial freedom.</value>
+  </data>
+  <data name="HomeStartEarning" xml:space="preserve">
+    <value>Start Earning Now</value>
+  </data>
+  <data name="HomeExploreFeatures" xml:space="preserve">
+    <value>Explore Features</value>
+  </data>
+  <data name="HomeFeaturesTitle" xml:space="preserve">
+    <value>A Complete Financial Arsenal</value>
+  </data>
+  <data name="HomeFeaturesSubtitle" xml:space="preserve">
+    <value>Everything you need to grow, manage, and borrow against your digital wealth in one secure platform.</value>
+  </data>
+  <data name="Portfolio" xml:space="preserve">
+    <value>Portfolio</value>
+  </data>
+  <data name="Earn" xml:space="preserve">
+    <value>Earn</value>
+  </data>
+  <data name="Borrow" xml:space="preserve">
+    <value>Borrow</value>
+  </data>
+  <data name="Exchange" xml:space="preserve">
+    <value>Exchange</value>
+  </data>
+  <data name="Options" xml:space="preserve">
+    <value>Options</value>
+  </data>
+  <data name="Verification" xml:space="preserve">
+    <value>Verification</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="MarkAllRead" xml:space="preserve">
+    <value>Mark all as read</value>
+  </data>
+  <data name="NoNotifications" xml:space="preserve">
+    <value>No new notifications</value>
+  </data>
+  <data name="SystemManagement" xml:space="preserve">
+    <value>System Management</value>
+  </data>
+  <data name="ManagerView" xml:space="preserve">
+    <value>Manager View</value>
+  </data>
+  <data name="EmployeeView" xml:space="preserve">
+    <value>Employee View</value>
+  </data>
+  <data name="ProjectManagement" xml:space="preserve">
+    <value>Project Management</value>
+  </data>
+  <data name="UserDashboard" xml:space="preserve">
+    <value>User Dashboard</value>
+  </data>
+  <data name="VerificationQueue" xml:space="preserve">
+    <value>Verification Queue</value>
+  </data>
+  <data name="HomeFeatureEarnTitle" xml:space="preserve">
+    <value>High-Yield Earn</value>
+  </data>
+  <data name="HomeFeatureEarnDesc" xml:space="preserve">
+    <value>Deposit your digital assets and earn compounding interest paid out daily. No lock-ups, withdraw anytime.</value>
+  </data>
+  <data name="HomeFeatureBorrowTitle" xml:space="preserve">
+    <value>Instant Borrow</value>
+  </data>
+  <data name="HomeFeatureBorrowDesc" xml:space="preserve">
+    <value>Get cash or stablecoins instantly by using your crypto as collateral without selling it. Enjoy rates as low as 0%.</value>
+  </data>
+  <data name="HomeFeatureSwapTitle" xml:space="preserve">
+    <value>Seamless Swap</value>
+  </data>
+  <data name="HomeFeatureSwapDesc" xml:space="preserve">
+    <value>Exchange between 500+ market pairs instantly with zero hidden fees and deep liquidity routing.</value>
+  </data>
+  <data name="HomeFeatureSecureTitle" xml:space="preserve">
+    <value>Military-Grade Secure</value>
+  </data>
+  <data name="HomeFeatureSecureDesc" xml:space="preserve">
+    <value>Assets are secured. We strictly adhere to MiCA regulations and GDPR standards.</value>
+  </data>
+  <data name="HomeFeatureKYCTitle" xml:space="preserve">
+    <value>Instant KYC</value>
+  </data>
+  <data name="HomeFeatureKYCDesc" xml:space="preserve">
+    <value>Onboard in minutes using our automated verification flow. Gain full access to premium limits instantly.</value>
+  </data>
+  <data name="HomeFeatureRealtimeTitle" xml:space="preserve">
+    <value>Real-time Financials</value>
+  </data>
+  <data name="HomeFeatureRealtimeDesc" xml:space="preserve">
+    <value>Track platform health and proof-of-reserves directly from your dashboard with maximum transparency.</value>
+  </data>
+  <data name="HomeHowWorksTitle" xml:space="preserve">
+    <value>Start Earning in Minutes</value>
+  </data>
+  <data name="HomeHowWorksSubtitle" xml:space="preserve">
+    <value>Our streamlined onboarding process ensures you can put your assets to work almost immediately, without the traditional banking friction.</value>
+  </data>
+  <data name="HomeHowWorksBtn" xml:space="preserve">
+    <value>Open Your Account</value>
+  </data>
+  <data name="HomeStep1Title" xml:space="preserve">
+    <value>Create Account</value>
+  </data>
+  <data name="HomeStep1Desc" xml:space="preserve">
+    <value>Sign up using your email and secure your account with Two-Factor Authentication (2FA).</value>
+  </data>
+  <data name="HomeStep2Title" xml:space="preserve">
+    <value>Verify Identity</value>
+  </data>
+  <data name="HomeStep2Desc" xml:space="preserve">
+    <value>Complete a rapid automated KYC check to unlock your deposit and withdrawal limits.</value>
+  </data>
+  <data name="HomeStep3Title" xml:space="preserve">
+    <value>Deposit &amp; Earn</value>
+  </data>
+  <data name="HomeStep3Desc" xml:space="preserve">
+    <value>Transfer your digital assets and watch your portfolio compound daily.</value>
+  </data>
+  <data name="HomeCTATitle" xml:space="preserve">
+    <value>Ready to upgrade your wealth management?</value>
+  </data>
+  <data name="HomeCTASubtitle" xml:space="preserve">
+    <value>Join thousands of users maximizing their portfolio potential with Kakel.</value>
+  </data>
+  <data name="HomeCTABtn" xml:space="preserve">
+    <value>Create Free Account</value>
+  </data>
+  <data name="SavingsVault" xml:space="preserve">
+    <value>Savings Vault</value>
+  </data>
+  <data name="EarnAPY" xml:space="preserve">
+    <value>Earn 5% APY on your idle USD balance with daily compounding.</value>
+  </data>
+  <data name="VaultBalance" xml:space="preserve">
+    <value>Vault Balance</value>
+  </data>
+  <data name="TotalYieldEarned" xml:space="preserve">
+    <value>Total Yield Earned</value>
+  </data>
+  <data name="DepositToVault" xml:space="preserve">
+    <value>Deposit to Vault</value>
+  </data>
+  <data name="WithdrawFromVault" xml:space="preserve">
+    <value>Withdraw from Vault</value>
+  </data>
+  <data name="StartEarningAccount" xml:space="preserve">
+    <value>Start Earning</value>
+  </data>
+  <data name="SecuritySettings" xml:space="preserve">
+    <value>Security Settings</value>
+  </data>
+  <data name="TwoFactorAuth" xml:space="preserve">
+    <value>Two-Factor Authentication (2FA)</value>
+  </data>
+  <data name="Enable2FA" xml:space="preserve">
+    <value>Enable 2FA</value>
+  </data>
+  <data name="Disable2FA" xml:space="preserve">
+    <value>Disable 2FA</value>
+  </data>
+  <data name="AssetAllocation" xml:space="preserve">
+    <value>Asset Allocation</value>
+  </data>
+  <data name="CashInvested" xml:space="preserve">
+    <value>Cash &amp; Invested</value>
+  </data>
+  <data name="Ethereum" xml:space="preserve">
+    <value>Ethereum</value>
+  </data>
+  <data name="AllAssets" xml:space="preserve">
+    <value>Across All Assets</value>
+  </data>
+  <data name="SecurityAuditTrail" xml:space="preserve">
+    <value>Security Audit Trail</value>
+  </data>
+  <data name="Timestamp" xml:space="preserve">
+    <value>Timestamp</value>
+  </data>
+  <data name="Action" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="IpAddress" xml:space="preserve">
+    <value>IP Address</value>
+  </data>
+  <data name="KycQueue" xml:space="preserve">
+    <value>KYC Queue</value>
+  </data>
+  <data name="MyLoans" xml:space="preserve">
+    <value>My Loans</value>
+  </data>
+  <data name="Deposit" xml:space="preserve">
+    <value>Deposit</value>
+  </data>
+  <data name="VerifiedAccount" xml:space="preserve">
+    <value>Verified Account</value>
+  </data>
+  <data name="VerifiedPro" xml:space="preserve">
+    <value>Verified Pro</value>
+  </data>
+  <data name="StandardAccount" xml:space="preserve">
+    <value>Standard Account</value>
+  </data>
+  <data name="RightsReserved" xml:space="preserve">
+    <value>All rights reserved</value>
+  </data>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Welcome to ProjectKakel</value>
+  </data>
+  <data name="WelcomeSubtitle" xml:space="preserve">
+    <value>Get started by depositing assets or exploring projects.</value>
+  </data>
+  <data name="StartWithDeposit" xml:space="preserve">
+    <value>Start with Deposit</value>
+  </data>
+  <data name="BrowseProjects" xml:space="preserve">
+    <value>Browse Projects</value>
+  </data>
+  <data name="MaybeLater" xml:space="preserve">
+    <value>Maybe Later</value>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="PortfolioGrowth" xml:space="preserve">
+    <value>Portfolio Growth</value>
+  </data>
+  <data name="PortfolioGrowthDesc" xml:space="preserve">
+    <value>Track how your investment develops over time</value>
+  </data>
+  <data name="CurrentBalance" xml:space="preserve">
+    <value>Current Balance</value>
+  </data>
+  <data name="LatestValue" xml:space="preserve">
+    <value>Latest value</value>
+  </data>
+  <data name="TotalGain" xml:space="preserve">
+    <value>Total Gain</value>
+  </data>
+  <data name="PeakBalance" xml:space="preserve">
+    <value>Peak Balance</value>
+  </data>
+  <data name="HighestInPeriod" xml:space="preserve">
+    <value>Highest in period</value>
+  </data>
+  <data name="DataPoints" xml:space="preserve">
+    <value>Data Points</value>
+  </data>
+  <data name="DaysTracked" xml:space="preserve">
+    <value>Days tracked</value>
+  </data>
+  <data name="InvestedBalanceOverTime" xml:space="preserve">
+    <value>Invested Balance Over Time</value>
+  </data>
+  <data name="Start" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="End" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="NoPortfolioData" xml:space="preserve">
+    <value>No data available for this period yet.</value>
+  </data>
+  <data name="StartInvestingPrompt" xml:space="preserve">
+    <value>Start investing to see your growth here.</value>
+  </data>
+  <data name="GrowthInsights" xml:space="preserve">
+    <value>Growth Insights</value>
+  </data>
+  <data name="CryptoExposure" xml:space="preserve">
+    <value>Crypto Exposure (USD)</value>
+  </data>
+  <data name="TraditionalStaking" xml:space="preserve">
+    <value>Traditional Staking</value>
+  </data>
+  <data name="AllTimePeak" xml:space="preserve">
+    <value>All-Time Peak</value>
+  </data>
+  <data name="RegulatoryStatus" xml:space="preserve">
+    <value>Regulatory Status</value>
+  </data>
+  <data name="MiCACompliant" xml:space="preserve">
+    <value>MiCA Compliant</value>
+  </data>
+  <data name="PortfolioDiversifiedMsg" xml:space="preserve">
+    <value>Your portfolio is diversified across {0} asset classes.</value>
+  </data>
+  <data name="EthereumConstitutesMsg" xml:space="preserve">
+    <value>Ethereum constitutes {0}% of your total wealth.</value>
+  </data>
+  <data name="RiskWarningMsg" xml:space="preserve">
+    <value>Risk Warning: Past performance is not indicative of future results. Compliant with EU / Swedish FI regulations.</value>
+  </data>
+  <data name="FlexibleCash" xml:space="preserve">
+    <value>Flexible Cash</value>
+  </data>
+  <data name="StakedCapital" xml:space="preserve">
+    <value>Staked Capital</value>
+  </data>
+  <data name="RealEstate" xml:space="preserve">
+    <value>Real Estate</value>
+  </data>
+  <data name="SharpeRatio" xml:space="preserve">
+    <value>Sharpe Ratio</value>
+  </data>
+  <data name="RiskAdjustedReturn" xml:space="preserve">
+    <value>Risk-Adjusted Return</value>
+  </data>
+  <data name="AnnualizedVolatility" xml:space="preserve">
+    <value>Annualized Volatility</value>
+  </data>
+  <data name="PortfolioStability" xml:space="preserve">
+    <value>Portfolio Stability</value>
+  </data>
+  <data name="RiskRating" xml:space="preserve">
+    <value>Risk Rating</value>
+  </data>
+  <data name="AssessmentProfile" xml:space="preserve">
+    <value>Assessment Profile</value>
+  </data>
+  <data name="Institutional" xml:space="preserve">
+    <value>Institutional</value>
+  </data>
+  <data name="ExportCSV" xml:space="preserve">
+    <value>Export CSV</value>
+  </data>
+  <data name="Credit" xml:space="preserve">
+    <value>Credit</value>
+  </data>
+  <data name="Debit" xml:space="preserve">
+    <value>Debit</value>
+  </data>
+  <data name="MaxDrawdown" xml:space="preserve">
+    <value>Max Drawdown</value>
+  </data>
+  <data name="VaultDistribution" xml:space="preserve">
+    <value>Vault Distribution</value>
+  </data>
+  <data name="PlatformOverview" xml:space="preserve">
+    <value>Platform Overview</value>
+  </data>
+  <data name="SystemHealthDesc" xml:space="preserve">
+    <value>Real-time system health and financial snapshots.</value>
+  </data>
+  <data name="TotalNetworkUsers" xml:space="preserve">
+    <value>Total Network Users</value>
+  </data>
+  <data name="VerifiedUsersMsg" xml:space="preserve">
+    <value>{0} KYC Verified</value>
+  </data>
+  <data name="PendingUsersMsg" xml:space="preserve">
+    <value>{0} Pending</value>
+  </data>
+  <data name="FiatAssetsAUM" xml:space="preserve">
+    <value>Fiat Assets (AUM)</value>
+  </data>
+  <data name="SystemLiability" xml:space="preserve">
+    <value>System Liability</value>
+  </data>
+  <data name="SystemLiabilityDesc" xml:space="preserve">
+    <value>Aggregate debt across platform</value>
+  </data>
+  <data name="UserAdmin" xml:space="preserve">
+    <value>User Admin</value>
+  </data>
+  <data name="Compliance" xml:space="preserve">
+    <value>Compliance</value>
+  </data>
+  <data name="GlobalMessage" xml:space="preserve">
+    <value>Global Message</value>
+  </data>
+  <data name="PlatformSettings" xml:space="preserve">
+    <value>Platform Settings</value>
+  </data>
+  <data name="FullActivityHistory" xml:space="preserve">
+    <value>Full Activity History</value>
+  </data>
+  <data name="CreateAccount" xml:space="preserve">
+    <value>Create Account</value>
+  </data>
+  <data name="PremiumTierApply" xml:space="preserve">
+    <value>Start applying for the premium tier today.</value>
+  </data>
+  <data name="AlreadyHaveAccount" xml:space="preserve">
+    <value>Already have an account?</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Sign In</value>
+  </data>
+  <data name="EmailAddress" xml:space="preserve">
+    <value>Email Address</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="ConfirmPassword" xml:space="preserve">
+    <value>Confirm Password</value>
+  </data>
+  <data name="RegisterBanner" xml:space="preserve">
+    <value>Register</value>
+  </data>
+  <data name="WelcomeBack" xml:space="preserve">
+    <value>Welcome Back</value>
+  </data>
+  <data name="SignInToManage" xml:space="preserve">
+    <value>Sign in to manage your premium assets.</value>
+  </data>
+  <data name="ForgotPasswordPrompt" xml:space="preserve">
+    <value>Forgot password?</value>
+  </data>
+  <data name="DontHaveAccount" xml:space="preserve">
+    <value>Don't have an account?</value>
+  </data>
+  <data name="ApplyNow" xml:space="preserve">
+    <value>Apply Now</value>
+  </data>
+  <data name="LoginTitle" xml:space="preserve">
+    <value>Log in</value>
+  </data>
+  <data name="KycReviewQueue" xml:space="preserve">
+    <value>KYC Review Queue</value>
+  </data>
+  <data name="PendingVerificationCount" xml:space="preserve">
+    <value>{0} pending verification(s)</value>
+  </data>
+  <data name="AllCaughtUp" xml:space="preserve">
+    <value>All caught up!</value>
+  </data>
+  <data name="NoPendingKyc" xml:space="preserve">
+    <value>There are no pending KYC submissions to review at this time.</value>
+  </data>
+  <data name="ViewDoc" xml:space="preserve">
+    <value>View Verification Document</value>
+  </data>
+  <data name="NoFileUploaded" xml:space="preserve">
+    <value>No file uploaded</value>
+  </data>
+  <data name="ApproveIdentityFor" xml:space="preserve">
+    <value>Approve identity for {0}?</value>
+  </data>
+  <data name="Approve" xml:space="preserve">
+    <value>Approve</value>
+  </data>
+  <data name="Reject" xml:space="preserve">
+    <value>Reject</value>
+  </data>
+  <data name="RejectKyc" xml:space="preserve">
+    <value>Reject KYC</value>
+  </data>
+  <data name="RejectKycReasonPrompt" xml:space="preserve">
+    <value>You are rejecting the identity verification for {0}. Please provide a clear reason for the user.</value>
+  </data>
+  <data name="ProvideReason" xml:space="preserve">
+    <value>Provide a reason...</value>
+  </data>
+  <data name="RejectionReason" xml:space="preserve">
+    <value>Rejection Reason</value>
+  </data>
+  <data name="ConfirmRejection" xml:space="preserve">
+    <value>Confirm Rejection</value>
+  </data>
+  <data name="UserProfileDetail" xml:space="preserve">
+    <value>User Profile Detail</value>
+  </data>
+  <data name="AccountInfo" xml:space="preserve">
+    <value>Account Information</value>
+  </data>
+  <data name="SecurityStatus" xml:space="preserve">
+    <value>Security Status</value>
+  </data>
+  <data name="LockedOutBanned" xml:space="preserve">
+    <value>Locked Out / Banned</value>
+  </data>
+  <data name="AccountActive" xml:space="preserve">
+    <value>Account Active</value>
+  </data>
+  <data name="AssignedRoles" xml:space="preserve">
+    <value>Assigned Roles</value>
+  </data>
+  <data name="NoRolesActive" xml:space="preserve">
+    <value>No roles active</value>
+  </data>
+  <data name="VerificationCompliance" xml:space="preserve">
+    <value>Verification &amp; Compliance</value>
+  </data>
+  <data name="IdentityVerification" xml:space="preserve">
+    <value>Identity Verification</value>
+  </data>
+  <data name="AmlCheck" xml:space="preserve">
+    <value>Anti-Money Laundering (AML)</value>
+  </data>
+  <data name="NotPep" xml:space="preserve">
+    <value>Not a Politically Exposed Person (PEP)</value>
+  </data>
+  <data name="ComplianceTermsAccepted" xml:space="preserve">
+    <value>Compliance Terms Accepted</value>
+  </data>
+  <data name="SecurityControls" xml:space="preserve">
+    <value>Security Controls</value>
+  </data>
+  <data name="UserSuspendedMsg" xml:space="preserve">
+    <value>This user is suspended and cannot access platform features.</value>
+  </data>
+  <data name="RestoreAccount" xml:space="preserve">
+    <value>Restore Account</value>
+  </data>
+  <data name="SuspendUserWarnMsg" xml:space="preserve">
+    <value>Suspending this user will immediately revoke all active sessions and access.</value>
+  </data>
+  <data name="SuspendUser" xml:space="preserve">
+    <value>Suspend User</value>
+  </data>
+  <data name="SuspendUserConfirm" xml:space="preserve">
+    <value>Suspend {0}?</value>
+  </data>
+  <data name="FinancialLedger" xml:space="preserve">
+    <value>Financial Balances &amp; Ledger</value>
+  </data>
+  <data name="AvailableBalance" xml:space="preserve">
+    <value>Available Balance</value>
+  </data>
+  <data name="InvestedCapital" xml:space="preserve">
+    <value>Invested Capital</value>
+  </data>
+  <data name="CurrentDebtLiability" xml:space="preserve">
+    <value>Current Debt / Liability</value>
+  </data>
+  <data name="CryptoAssets" xml:space="preserve">
+    <value>Cryptocurrency Assets</value>
+  </data>
+  <data name="EthLiquid" xml:space="preserve">
+    <value>Ethereum (ETH) Liquid</value>
+  </data>
+  <data name="StakedAssetsVeth" xml:space="preserve">
+    <value>Staked Assets (vETH)</value>
+  </data>
+  <data name="AccountingVerifyMsg" xml:space="preserve">
+    <value>Changes require accounting verification.</value>
+  </data>
+  <data name="UpdateBalanceSheets" xml:space="preserve">
+    <value>Update Balance Sheets</value>
+  </data>
+  <data name="ConfirmLedgerAdjustment" xml:space="preserve">
+    <value>Confirm ledger adjustment for {0}?</value>
+  </data>
+  <data name="SystemAuditTitle" xml:space="preserve">
+    <value>System Audit | ProjectKakel</value>
+  </data>
+  <data name="AuditLogsDesc" xml:space="preserve">
+    <value>Traceable platform operations and administrator telemetry.</value>
+  </data>
+  <data name="FilterPlaceholder" xml:space="preserve">
+    <value>Filter by user, action, or keyword...</value>
+  </data>
+  <data name="ExecuteSearch" xml:space="preserve">
+    <value>Execute Search</value>
+  </data>
+  <data name="EventTimestamp" xml:space="preserve">
+    <value>EVENT TIMESTAMP</value>
+  </data>
+  <data name="Initiator" xml:space="preserve">
+    <value>INITIATOR</value>
+  </data>
+  <data name="ActionHeader" xml:space="preserve">
+    <value>ACTION</value>
+  </data>
+  <data name="EventDescription" xml:space="preserve">
+    <value>EVENT DESCRIPTION</value>
+  </data>
+  <data name="NetworkOrigin" xml:space="preserve">
+    <value>NETWORK ORIGIN</value>
+  </data>
+  <data name="RootSystem" xml:space="preserve">
+    <value>ROOT SYSTEM</value>
+  </data>
+  <data name="NoEntriesRecorded" xml:space="preserve">
+    <value>No entries recorded</value>
+  </data>
+  <data name="SystemLedgerEmpty" xml:space="preserve">
+    <value>The system ledger is currently empty for this query.</value>
+  </data>
+  <data name="Prev" xml:space="preserve">
+    <value>Prev</value>
+  </data>
+  <data name="TotalPortfolio" xml:space="preserve">
+    <value>Total Portfolio</value>
+  </data>
+
+  <data name="InvestmentGrowth" xml:space="preserve">
+    <value>Investment Growth</value>
+  </data>
+
+  <data name="AssessmentRating" xml:space="preserve">
+    <value>Assessment Rating</value>
+  </data>
+  <data name="BorrowFunds" xml:space="preserve">
+    <value>Borrow Funds</value>
+  </data>
+  <data name="BorrowDesc" xml:space="preserve">
+    <value>Instantly access liquidity against your portfolio or based on your credit score.</value>
+  </data>
+  <data name="EthereumCollateral" xml:space="preserve">
+    <value>Ethereum Collateral</value>
+  </data>
+  <data name="BorrowingCapacity" xml:space="preserve">
+    <value>Borrowing Capacity</value>
+  </data>
+  <data name="CurrentDebt" xml:space="preserve">
+    <value>Current Debt</value>
+  </data>
+  <data name="RequestLoanCollateral" xml:space="preserve">
+    <value>Request a Loan via Collateral</value>
+  </data>
+  <data name="LoanAmount" xml:space="preserve">
+    <value>Loan Amount</value>
+  </data>
+  <data name="ReasonForLoan" xml:space="preserve">
+    <value>Reason for Loan (Optional)</value>
+  </data>
+  <data name="TermsConditions" xml:space="preserve">
+    <value>Terms &amp; Conditions</value>
+  </data>
+  <data name="LiquidationRisk" xml:space="preserve">
+    <value>Liquidation Risk</value>
+  </data>
+  <data name="DigitalSignature" xml:space="preserve">
+    <value>Digital Signature</value>
+  </data>
+  <data name="SignContractRequestLoan" xml:space="preserve">
+    <value>Sign Contract &amp; Request Loan</value>
+  </data>
+  <data name="EarnRewards" xml:space="preserve">
+    <value>Earn Rewards</value>
+  </data>
+  <data name="EarnRewardsDesc" xml:space="preserve">
+    <value>Deposit funds or stake your capital to start earning passive income.</value>
+  </data>
+  <data name="AutoInvestStaking" xml:space="preserve">
+    <value>Auto-Invest Staking</value>
+  </data>
+  <data name="EnabledOptimizing" xml:space="preserve">
+    <value>Enabled - Optimizing Yield</value>
+  </data>
+  <data name="DisabledManual" xml:space="preserve">
+    <value>Disabled - Manual Control</value>
+  </data>
+  <data name="RegulatoryCompliance" xml:space="preserve">
+    <value>Regulatory Compliance</value>
+  </data>
+
+  <data name="ProfessionalInvestorStatus" xml:space="preserve">
+    <value>Professional Investor Status</value>
+  </data>
+  <data name="RiskWarning" xml:space="preserve">
+    <value>Risk Warning: Crypto-asset prices are volatile.</value>
+  </data>
+
+  <data name="FiatStaking" xml:space="preserve">
+    <value>Fiat Staking</value>
+  </data>
+  <data name="EthereumStaking" xml:space="preserve">
+    <value>Ethereum Staking</value>
+  </data>
+  <data name="AddLiquidity" xml:space="preserve">
+    <value>Add Liquidity</value>
+  </data>
+  <data name="StartFiatStaking" xml:space="preserve">
+    <value>Start Fiat Staking</value>
+  </data>
+  <data name="StakeEthereum" xml:space="preserve">
+    <value>Stake Ethereum</value>
+  </data>
+  <data name="DepositUSD" xml:space="preserve">
+    <value>Deposit USD</value>
+  </data>
+
+
+
+
+
+  <data name="PrincipalProtected" xml:space="preserve">
+    <value>Principal Protected</value>
+  </data>
+  <data name="RememberMe" xml:space="preserve">
+    <value>Remember me?</value>
+  </data>
+
+  <data name="InvestmentGrowthHistory" xml:space="preserve">
+    <value>Investment Growth History</value>
+  </data>
+  <data name="RecentTransactions" xml:space="preserve">
+    <value>Recent Transactions</value>
+  </data>
+  <data name="ViewAll" xml:space="preserve">
+    <value>View All</value>
+  </data>
+  <data name="ByCategory" xml:space="preserve">
+    <value>By Category</value>
+  </data>
+  <data name="TotalEarned" xml:space="preserve">
+    <value>Total Earned</value>
+  </data>
+  <data name="TotalSpent" xml:space="preserve">
+    <value>Total Spent</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="Pending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="Approved" xml:space="preserve">
+    <value>Approved</value>
+  </data>
+  <data name="Rejected" xml:space="preserve">
+    <value>Rejected</value>
+  </data>
+  <data name="Last30DataPoints" xml:space="preserve">
+    <value>Last 30 Data Points</value>
+  </data>
+  <data name="TotalCollateral" xml:space="preserve">
+    <value>Total Collateral</value>
+  </data>
+  <data name="InterestRate" xml:space="preserve">
+    <value>Interest Rate</value>
+  </data>
+  <data name="MonthlyPayment" xml:space="preserve">
+    <value>Monthly Payment</value>
+  </data>
+  <data name="ImportantInformation" xml:space="preserve">
+    <value>Important Information</value>
+  </data>
+  <data name="ReviewAccept" xml:space="preserve">
+    <value>Review &amp; Accept</value>
+  </data>
+  <data name="APR" xml:space="preserve">
+    <value>APR</value>
+  </data>
+  <data name="StakingDetails" xml:space="preserve">
+    <value>Staking Details</value>
+  </data>
+  <data name="Available" xml:space="preserve">
+    <value>Available</value>
+  </data>
+  <data name="UseMax" xml:space="preserve">
+    <value>Use Max</value>
+  </data>
+  <data name="LtvDesc" xml:space="preserve">
+    <value>Based on 50% LTV of collateral.</value>
+  </data>
+  <data name="OutstandingPrincipal" xml:space="preserve">
+    <value>Total outstanding principal.</value>
+  </data>
+  <data name="LoanReasonPlaceholder" xml:space="preserve">
+    <value>e.g. Home renovation, Debt consolidation, Business expansion...</value>
+  </data>
+  <data name="EarningAprMsg" xml:space="preserve">
+    <value>Earning {0}% APR</value>
+  </data>
+  <data name="AmountToStake" xml:space="preserve">
+    <value>Amount to Stake</value>
+  </data>
+  <data name="AvailableBalanceLabel" xml:space="preserve">
+    <value>Available Balance</value>
+  </data>
+  <data name="UpdatesEvery24Hours" xml:space="preserve">
+    <value>Updates every 24 hours</value>
+  </data>
+  <data name="ComplianceDesc" xml:space="preserve">
+    <value>In compliance with MiCA (Markets in Crypto-Assets) regulation, please review and accept the latest regulatory disclosures and risk warnings before performing high-yield operations.</value>
+  </data>
+  <data name="InterestPayment" xml:space="preserve">
+    <value>Interest Payment</value>
+  </data>
+  <data name="Withdrawal" xml:space="preserve">
+    <value>Withdrawal</value>
+  </data>
+  <data name="Investment" xml:space="preserve">
+    <value>Investment</value>
+  </data>
+  <data name="Transfer" xml:space="preserve">
+    <value>Transfer</value>
+  </data>
+  <data name="Yield" xml:space="preserve">
+    <value>Yield</value>
+  </data>
+  <data name="TotalToRepay" xml:space="preserve">
+    <value>Total to Repay</value>
+  </data>
+  <data name="Free" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="AcceptTermsMsg" xml:space="preserve">
+    <value>Accept terms above to enable ETH staking</value>
+  </data>
+  <data name="DepositAmount" xml:space="preserve">
+    <value>Deposit Amount</value>
+  </data>
+  <data name="AddFiatDesc" xml:space="preserve">
+    <value>Instantly add fiat funds.</value>
+  </data>
+  <data name="FiatStakingDesc" xml:space="preserve">
+    <value>Funds ready for traditional staking.</value>
+  </data>
+  <data name="EthStakingDesc" xml:space="preserve">
+    <value>Global liquidity available for staking.</value>
+  </data>
+  <data name="EthereumBalanceLabel" xml:space="preserve">
+    <value>Ethereum Balance</value>
+  </data>
+  <data name="EstimatedRewards" xml:space="preserve">
+    <value>Estimated Rewards</value>
+  </data>
+  <data name="NetworkFee" xml:space="preserve">
+    <value>Network Fee</value>
+  </data>
+  <data name="InstantDisbursement" xml:space="preserve">
+    <value>Instant disbursement upon approval</value>
+  </data>
+  <data name="NoEarlyRepaymentFees" xml:space="preserve">
+    <value>No early repayment fees</value>
+  </data>
+  <data name="FlexibleInstallments" xml:space="preserve">
+    <value>Flexible monthly installments</value>
+  </data>
+  <data name="MissedPaymentWarning" xml:space="preserve">
+    <value>Missed payments may affect your credit score</value>
+  </data>
+  <data name="NeedHelpWithApplication" xml:space="preserve">
+    <value>Need help with your application?</value>
+  </data>
+  <data name="SupportTeamAssistance" xml:space="preserve">
+    <value>Contact our 24/7 support team for assistance.</value>
+  </data>
+  <data name="TimestampHeader" xml:space="preserve">
+    <value>TIMESTAMP</value>
+  </data>
+  <data name="IdentityHeader" xml:space="preserve">
+    <value>IDENTITY</value>
+  </data>
+
+  <data name="DetailsHeader" xml:space="preserve">
+    <value>DETAILS</value>
+  </data>
+  <data name="SystemLabel" xml:space="preserve">
+    <value>SYSTEM</value>
+  </data>
+  <data name="AuditLogs" xml:space="preserve">
+    <value>Audit Logs</value>
+  </data>
+  <data name="UserVerificationMetrics" xml:space="preserve">
+    <value>User Verification Metrics</value>
+  </data>
+  <data name="TreasuryAllocation" xml:space="preserve">
+    <value>Treasury Allocation</value>
+  </data>
+  <data name="ActiveLoans" xml:space="preserve">
+    <value>Active Loans</value>
+  </data>
+  <data name="Exposure" xml:space="preserve">
+    <value>Exposure</value>
+  </data>
+  <data name="HealthDashboard" xml:space="preserve">
+    <value>Health Dashboard</value>
+  </data>
+  <data name="PaymentGateway" xml:space="preserve">
+    <value>Payment Gateway</value>
+  </data>
+  <data name="SandboxLabel" xml:space="preserve">
+    <value>SANDBOX</value>
+  </data>
+  <data name="StripeConsole" xml:space="preserve">
+    <value>Stripe Console</value>
+  </data>
+  <data name="KycApproved" xml:space="preserve">
+    <value>KYC Approved</value>
+  </data>
+  <data name="KycRejected" xml:space="preserve">
+    <value>KYC Rejected</value>
+  </data>
+  <data name="UserLocked" xml:space="preserve">
+    <value>User Locked</value>
+  </data>
+  <data name="UserBanned" xml:space="preserve">
+    <value>User Banned</value>
+  </data>
+  <data name="UserDirectory" xml:space="preserve">
+    <value>User Directory</value>
+  </data>
+  <data name="UserDirectoryDesc" xml:space="preserve">
+    <value>Platform-wide user accounts and balance overview.</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Search by email or username...</value>
+  </data>
+  <data name="IdentityHeaderSmall" xml:space="preserve">
+    <value>IDENTITY</value>
+  </data>
+  <data name="AccountStatusHeader" xml:space="preserve">
+    <value>ACCOUNT STATUS</value>
+  </data>
+  <data name="FiatAvailHeader" xml:space="preserve">
+    <value>FIAT (AVAIL)</value>
+  </data>
+  <data name="FiatInvHeader" xml:space="preserve">
+    <value>FIAT (INV)</value>
+  </data>
+  <data name="EthAssetsHeader" xml:space="preserve">
+    <value>ETH ASSETS</value>
+  </data>
+  <data name="ManagementHeader" xml:space="preserve">
+    <value>MANAGEMENT</value>
+  </data>
+  <data name="Banned" xml:space="preserve">
+    <value>Banned</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="Manage" xml:space="preserve">
+    <value>Manage</value>
+  </data>
+  <data name="NoMatchesFound" xml:space="preserve">
+    <value>No matches found</value>
+  </data>
+  <data name="AdjustSearchCriteria" xml:space="preserve">
+    <value>Try adjusting your search criteria.</value>
+  </data>
+  <data name="UserManagement" xml:space="preserve">
+    <value>User Management</value>
+  </data>
+  <data name="BackToDashboard" xml:space="preserve">
+    <value>Back to Dashboard</value>
+  </data>
+
+  <data name="UserUnlocked" xml:space="preserve">
+    <value>User Unlocked</value>
+  </data>
+  <data name="Interest Payment" xml:space="preserve">
+    <value>Interest Payment</value>
+  </data>
+
+  <data name="Balance" xml:space="preserve">
+    <value>Balance</value>
+  </data>
+
+  <data name="BorrowResponsibly" xml:space="preserve">
+    <value>Borrowing responsibly helps you grow your wealth while maintaining liquidity. Check our terms for more details.</value>
+  </data>
+
+
+  <data name="EstimatedEarnings" xml:space="preserve">
+    <value>Estimated Earnings</value>
+  </data>
+
+  <data name="TotalCollateralDesc" xml:space="preserve">
+    <value>Total collateral for borrowing.</value>
+  </data>
+  <data name="InterestRateApr" xml:space="preserve">
+    <value>{0}% APR</value>
+  </data>
+  <data name="BorrowTermsTitle" xml:space="preserve">
+    <value>Terms &amp; Conditions</value>
+  </data>
+  <data name="BorrowTermsIntro" xml:space="preserve">
+    <value>By proceeding with this crypto-backed loan, you agree to the following terms:</value>
+  </data>
+  <data name="BorrowTermsCollateral" xml:space="preserve">
+    <value>Collateral Requirements: Your Ethereum collateral secures this loan.</value>
+  </data>
+  <data name="BorrowTermsLiquidationDetail" xml:space="preserve">
+    <value>Liquidation Risk: When borrowing, if your collateral assets lose too much value and the Loan-to-Value (LTV) ratio exceeds 80%, the contract is liquidated and the loan is automatically paid back using your assets.</value>
+  </data>
+  <data name="BorrowTermsRates" xml:space="preserve">
+    <value>Interest Rates: The annual percentage rate is fixed at 5.9%.</value>
+  </data>
+  <data name="BorrowTermsRepaymentDetail" xml:space="preserve">
+    <value>Repayment: Missed payments may result in partial liquidation or credit score impact.</value>
+  </data>
+  <data name="BorrowTermsBinding" xml:space="preserve">
+    <value>This constitutes a legally binding agreement between you and Kakel Financial Services.</value>
+  </data>
+  <data name="BorrowTermsAccept" xml:space="preserve">
+    <value>I have read, understood, and agree to the Liquidation Clause and terms.</value>
+  </data>
+  <data name="BorrowSignaturePlaceholder" xml:space="preserve">
+    <value>Type your full legal name to sign...</value>
+  </data>
+  <data name="BeaconChain" xml:space="preserve">
+    <value>Beacon Chain</value>
+  </data>
+
+  <data name="MyLoansSubtitle" xml:space="preserve">
+    <value>Manage your active crypto-backed loans</value>
+  </data>
+  <data name="NewLoan" xml:space="preserve">
+    <value>New Loan</value>
+  </data>
+  <data name="NoActiveLoans" xml:space="preserve">
+    <value>You have no active loans. Request one.</value>
+  </data>
+  <data name="LoanNumber" xml:space="preserve">
+    <value>Loan #</value>
+  </data>
+  <data name="Principal" xml:space="preserve">
+    <value>Principal</value>
+  </data>
+  <data name="Outstanding" xml:space="preserve">
+    <value>Outstanding</value>
+  </data>
+  <data name="Rate" xml:space="preserve">
+    <value>Rate</value>
+  </data>
+  <data name="LtvRatio" xml:space="preserve">
+    <value>LTV Ratio</value>
+  </data>
+  <data name="CollateralHeader" xml:space="preserve">
+    <value>Collateral:</value>
+  </data>
+  <data name="StartedHeader" xml:space="preserve">
+    <value>Started:</value>
+  </data>
+  <data name="MakeRepayment" xml:space="preserve">
+    <value>Make Repayment</value>
+  </data>
+  <data name="AmountToRepay" xml:space="preserve">
+    <value>Amount to repay</value>
+  </data>
+  <data name="Repay" xml:space="preserve">
+    <value>Repay</value>
+  </data>
+  <data name="PaidOffOn" xml:space="preserve">
+    <value>Paid off</value>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>Login</value>
+  </data>
+  <data name="Register" xml:space="preserve">
+    <value>Register</value>
+  </data>
+  <data name="PasswordStrength" xml:space="preserve">
+    <value>Password Strength</value>
+  </data>
+  <data name="StrengthWeak" xml:space="preserve">
+    <value>Weak</value>
+  </data>
+  <data name="StrengthMedium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="StrengthStrong" xml:space="preserve">
+    <value>Strong</value>
+  </data>
+  <data name="StrengthPremium" xml:space="preserve">
+    <value>Premium</value>
+  </data>
+  <data name="ForgotYourPassword" xml:space="preserve">
+    <value>Forgot your password?</value>
+  </data>
+  <data name="ForgotPasswordTitle" xml:space="preserve">
+    <value>Forgot Password</value>
+  </data>
+  <data name="ForgotPasswordSubtitle" xml:space="preserve">
+    <value>Enter your email to receive a password reset link.</value>
+  </data>
+  <data name="ResetPasswordButton" xml:space="preserve">
+    <value>Reset Password</value>
+  </data>
+  <data name="EmailAddressPlaceholder" xml:space="preserve">
+    <value>name@example.com</value>
+  </data>
+</root>

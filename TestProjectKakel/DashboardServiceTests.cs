@@ -4,6 +4,9 @@ using ProjectKakel.Data;
 using ProjectKakel.Models;
 using ProjectKakel.Services;
 using System.Threading.Tasks;
+using Moq;
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Logging;
 
 namespace TestProjectKakel
 {
@@ -13,6 +16,11 @@ namespace TestProjectKakel
     [TestClass]
     public class DashboardServiceTests
     {
+        private Mock<IPriceOracleService> _oracleMock = null!;
+        private Mock<IRiskAnalyticsService> _riskMock = null!;
+        private Mock<IDistributedCache> _cacheMock = null!;
+        private Mock<ILogger<DashboardService>> _loggerMock = null!;
+
         /// <summary>
         /// Clears the database by deleting and recreating it before each test.
         /// This ensures each test starts with an empty database.
@@ -23,6 +31,11 @@ namespace TestProjectKakel
             using var context = GetInMemoryDbContext();
             await context.Database.EnsureDeletedAsync(); // Deletes the in-memory database if it exists
             await context.Database.EnsureCreatedAsync(); // Recreates the in-memory database
+            
+            _oracleMock = new Mock<IPriceOracleService>();
+            _riskMock = new Mock<IRiskAnalyticsService>();
+            _cacheMock = new Mock<IDistributedCache>();
+            _loggerMock = new Mock<ILogger<DashboardService>>();
         }
 
         /// <summary>
@@ -41,7 +54,7 @@ namespace TestProjectKakel
         /// </summary>
         private DashboardService GetDashboardService(ApplicationDbContext context)
         {
-            return new DashboardService(context);
+            return new DashboardService(context, _oracleMock.Object, _riskMock.Object, _cacheMock.Object, _loggerMock.Object);
         }
 
         /// <summary>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -103,10 +103,15 @@ namespace ProjectKakel.Areas.Identity.Pages.Account
         /// </summary>
         /// <param name="returnUrl">The return URL.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
-        public async Task OnGetAsync(string? returnUrl = null)
+        public async Task<IActionResult> OnGetAsync(string? returnUrl = null)
         {
+            if (User.Identity.IsAuthenticated)
+            {
+                return LocalRedirect(returnUrl ?? Url.Content("~/"));
+            }
             ReturnUrl = returnUrl;
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+            return Page();
         }
 
         /// <summary>

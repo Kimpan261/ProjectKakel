@@ -1,0 +1,145 @@
+@model ProjectKakel.Models.ApplicationUser
+@{
+    ViewData["Title"] = "Identity Verification";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card-glass p-5 border-primary-glow">
+            <div class="text-center mb-5">
+                <div class="icon-circle bg-primary-soft mx-auto mb-4" style="width: 80px; height: 80px;">
+                    <i class="fa fa-id-card text-primary" style="font-size: 2rem;"></i>
+                </div>
+                <h1 class="display-6 font-weight-bold mb-3">Verify Your Identity</h1>
+                <p class="text-muted">Complete our KYC process to unlock higher limits and a verified badge.</p>
+            </div>
+
+            @if (TempData["StatusMessage"] != null)
+            {
+                <div class="alert alert-success bg-success-soft border-success text-success mb-4">
+                    <i class="fa fa-circle-check me-2"></i> @TempData["StatusMessage"]
+                </div>
+            }
+
+            <div class="row g-4 mt-2">
+                <div class="col-md-6">
+                    <div class="p-4 border border-secondary rounded-4 bg-dark-soft h-100">
+                        <h5 class="mb-3 fw-bold"><i class="fa fa-file-invoice me-2 text-accent"></i> 1. Document Upload</h5>
+                        <p class="small text-muted mb-4">Upload a clear photo of your Passport or National ID card.</p>
+                        <div class="d-grid" id="uploadContainer">
+                            <input type="file" name="documentUpload" id="documentUpload" class="d-none" accept="image/*,application/pdf" onchange="handleFileUpload(this)">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('documentUpload').click();">
+                                <i class="fa fa-upload me-2" id="uploadIcon"></i> <span id="uploadText">Browse Files</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-4 border border-secondary rounded-4 bg-dark-soft h-100">
+                        <h5 class="mb-3 fw-bold"><i class="fa fa-camera me-2 text-accent"></i> 2. Biometric Check</h5>
+                        <p class="small text-muted mb-4">Take a quick selfie to confirm your identity matches the document.</p>
+                        <div class="d-grid" id="cameraContainer">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="cameraBtn" onclick="startCamera()">
+                                <i class="fa fa-video me-2"></i> <span id="cameraText">Start Camera</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 p-4 bg-primary-soft rounded-4 border border-primary">
+                <div class="d-flex align-items-start gap-3">
+                    <i class="fa fa-shield-check text-primary mt-1" style="font-size: 1.5rem;"></i>
+                    <div>
+                        <h6 class="fw-bold mb-1">Instant Verification (Demo Mode)</h6>
+                        <p class="small text-muted mb-3">In this prototype, you can instantly verify your identity by clicking the button below.</p>
+                        
+                        @if (Model.IdentityVerified)
+                        {
+                            <div class="d-flex align-items-center gap-2 text-success fw-bold">
+                                <i class="fa fa-circle-check"></i>
+                                <span>Successfully Verified</span>
+                            </div>
+                        }
+                        else if (Model.KycStatus == ProjectKakel.Models.KycStatus.PendingReview)
+                        {
+                            <div class="d-flex align-items-center gap-2 text-accent fw-bold">
+                                <i class="fa fa-clock"></i>
+                                <span>Verification Pending Review</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <form asp-action="Verify" method="post" enctype="multipart/form-data" id="kycForm">
+                                @Html.AntiForgeryToken()
+                                <button type="button" onclick="submitKycForm()" class="btn btn-primary w-100 py-3 fw-bold">Submit For Verification</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 text-center">
+                <p class="small text-muted">Your data is encrypted and handled according to GDPR standards.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-dark-soft { background: rgba(255,255,255,0.02); }
+    .bg-success-soft { background: rgba(16,185,129,0.05); }
+    .bg-primary-soft { background: rgba(108,99,255,0.05); }
+    .border-primary-glow { border: 1px solid var(--accent) !important; box-shadow: 0 0 15px rgba(108,99,255,0.1); }
+</style>
+
+@section Scripts {
+    <script>
+        function handleFileUpload(input) {
+            const btn = document.getElementById('uploadText');
+            const icon = document.getElementById('uploadIcon');
+            
+            if (input.files && input.files[0]) {
+                const fileName = input.files[0].name;
+                btn.textContent = fileName.length > 20 ? fileName.substring(0, 17) + '...' : fileName;
+                icon.className = 'fa fa-check text-success me-2';
+                input.parentElement.querySelector('button').classList.replace('btn-outline-secondary', 'btn-outline-success');
+            }
+        }
+
+        function startCamera() {
+            const btn = document.getElementById('cameraBtn');
+            const text = document.getElementById('cameraText');
+            const icon = btn.querySelector('i');
+            
+            // Loading state
+            btn.classList.replace('btn-outline-secondary', 'btn-outline-primary');
+            icon.className = 'fa fa-spinner fa-spin me-2';
+            text.textContent = 'Connecting...';
+            btn.disabled = true;
+            
+            // Simulate camera connect and picture taken
+            setTimeout(() => {
+                icon.className = 'fa fa-camera text-primary me-2';
+                text.textContent = 'Align face...';
+                
+                setTimeout(() => {
+                    icon.className = 'fa fa-check text-success me-2';
+                    text.textContent = 'Biometrics Captured';
+                    btn.classList.replace('btn-outline-primary', 'btn-outline-success');
+                }, 2000);
+            }, 1000);
+        }
+
+        function submitKycForm() {
+            // Append the file input to the form before submitting
+            const form = document.getElementById('kycForm');
+            const fileInput = document.getElementById('documentUpload');
+            
+            // Move input into form if it's not already there (it's currently decoupled in the DOM)
+            form.appendChild(fileInput);
+            
+            form.submit();
+        }
+    </script>
+}

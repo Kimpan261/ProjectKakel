@@ -1,24 +1,45 @@
-﻿@page
+@page
 @model PersonalDataModel
 @{
     ViewData["Title"] = "Personal Data";
     ViewData["ActivePage"] = ManageNavPages.PersonalData;
 }
 
-<h3>@ViewData["Title"]</h3>
+<div class="row g-4 mb-5">
+    <div class="col-lg-12">
+        <div class="card-glass p-4 border-primary-glow">
+            <div class="d-flex align-items-center mb-4">
+                <div class="avatar bg-accent-soft me-3" style="width: 48px; height: 48px; font-size: 1.5rem; background: rgba(108, 99, 255, 0.1); color: var(--accent); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <div>
+                    <h4 class="fw-bold mb-0">@ViewData["Title"]</h4>
+                    <p class="text-muted small mb-0">Manage your data and account privacy</p>
+                </div>
+            </div>
 
-<div class="row">
-    <div class="col-md-6">
-        <p>Your account contains personal data that you have given us. This page allows you to download or delete that data.</p>
-        <p>
-            <strong>Deleting this data will permanently remove your account, and this cannot be recovered.</strong>
-        </p>
-        <form id="download-data" asp-page="DownloadPersonalData" method="post">
-            <button class="btn btn-primary" type="submit">Download</button>
-        </form>
-        <p>
-            <a id="delete" asp-page="DeletePersonalData" class="btn btn-danger">Delete</a>
-        </p>
+            <p class="text-muted mb-4">Your account contains personal data that you have provided to ProjectKakel. This portal allows you to export your data for portability or permanently close your account.</p>
+            
+            <div class="alert alert-danger bg-opacity-10 border-danger text-danger mb-4 d-flex align-items-start" role="alert" style="background-color: rgba(239, 68, 68, 0.05); border-radius: 12px;">
+                <i class="fa-solid fa-circle-exclamation me-3 mt-1 fs-5"></i>
+                <div>
+                    <strong class="d-block mb-1">Irreversible Action</strong>
+                    <span class="small">Deleting your personal data will permanently remove your account and all associated assets. This action is final and cannot be undone.</span>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-3 mt-2">
+                <form id="download-data" asp-page="DownloadPersonalData" method="post">
+                    <button class="btn btn-outline-light px-4 py-2 fw-bold" style="border-radius: 10px; border-color: var(--border);" type="submit">
+                        <i class="fa-solid fa-file-export me-2"></i> Export Data (JSON)
+                    </button>
+                </form>
+                
+                <a id="delete" asp-page="DeletePersonalData" class="btn btn-danger px-4 py-2 fw-bold" style="border-radius: 10px; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.2);">
+                    <i class="fa-solid fa-user-xmark me-2"></i> Delete Account
+                </a>
+            </div>
+        </div>
     </div>
 </div>
 

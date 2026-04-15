@@ -1,0 +1,131 @@
+@model IEnumerable<ProjectKakel.Models.ApplicationUser>
+@{
+    ViewData["Title"] = SharedLocalizer["KycReviewQueue"];
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid px-0">
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <div class="card-glass border-primary-glow p-4">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="d-flex align-items-center">
+                        <div class="avatar bg-accent-soft me-3" style="width: 48px; height: 48px; font-size: 1.5rem; background: rgba(108, 99, 255, 0.1); color: var(--accent); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fa-solid fa-id-card-clip"></i>
+                        </div>
+                        <div>
+                            <h3 class="fw-bold mb-0">@SharedLocalizer["KycReviewQueue"]</h3>
+                            <p class="text-muted small mb-0">@SharedLocalizer["PendingVerificationCount", Model.Count()]</p>
+                        </div>
+                    </div>
+                    <a asp-controller="Admin" asp-action="Index" class="btn btn-back" title="Back to Admin">
+                        <i class="fa fa-arrow-left"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="row">
+            <div class="col-12">
+                <div class="card-glass p-5 text-center">
+                    <div class="avatar bg-success-soft mx-auto mb-3" style="width: 80px; height: 80px; font-size: 2.5rem; background: rgba(16, 185, 129, 0.1); color: var(--green); border-radius: 20px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fa-solid fa-check-double"></i>
+                    </div>
+                    <h4 class="fw-bold theme-text">@SharedLocalizer["AllCaughtUp"]</h4>
+                    <p class="text-muted">@SharedLocalizer["NoPendingKyc"]</p>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var user in Model)
+            {
+                <div class="col-12">
+                    <div class="card-glass p-4 glass-glow">
+                        <div class="row align-items-center">
+                            <div class="col-lg-5">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar bg-accent me-3" style="width: 50px; height: 50px; border-radius: 12px; font-size: 1.25rem;">
+                                        @(user.Email?.Substring(0, 1).ToUpper() ?? "U")
+                                    </div>
+                                    <div>
+                                        <h5 class="fw-bold mb-1">@user.Email</h5>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="text-muted small">@user.UserName</span>
+                                            <span class="stat-badge badge-blue">
+                                                <i class="fa-solid fa-clock me-1"></i> @SharedLocalizer["Pending"]
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3">
+                                <div class="mt-3 mt-lg-0">
+                                    <div class="stat-label mb-1">@SharedLocalizer["Documents"]</div>
+                                    @if (!string.IsNullOrEmpty(user.KycDocumentPath))
+                                    {
+                                        <a href="@user.KycDocumentPath" target="_blank" class="text-accent text-decoration-none small fw-bold hover-underline">
+                                            <i class="fa-solid fa-file-image me-1"></i> @SharedLocalizer["ViewDoc"]
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small fst-italic"><i class="fa-solid fa-circle-exclamation me-1"></i> @SharedLocalizer["NoFileUploaded"]</span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="col-lg-4 text-lg-end">
+                                <div class="d-flex gap-2 justify-content-lg-end mt-3 mt-lg-0">
+                                    <form asp-action="ApproveKyc" asp-controller="Admin" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="userId" value="@user.Id" />
+                                        <button type="submit" class="btn btn-hero-primary py-2 px-4 shadow-sm" style="font-size: 0.9rem;"
+                                                onclick="return confirm('@SharedLocalizer["ApproveIdentityFor", user.Email]')">
+                                            <i class="fa-solid fa-user-check me-1"></i> @SharedLocalizer["Approve"]
+                                        </button>
+                                    </form>
+                                    <button class="btn btn-outline-danger px-4 py-2 fw-bold" style="border-radius: 12px;" data-bs-toggle="modal" data-bs-target="#rejectModal_@user.Id">
+                                        <i class="fa-solid fa-user-xmark me-1"></i> @SharedLocalizer["Reject"]
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reject Modal -->
+                <div class="modal fade" id="rejectModal_@user.Id" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content premium-modal-content card-glass shadow-lg">
+                            <div class="modal-header border-light border-opacity-10 py-3">
+                                <h5 class="modal-title fw-bold"><i class="fa-solid fa-ban text-danger me-2"></i> @SharedLocalizer["RejectKyc"]</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <form asp-action="RejectKyc" asp-controller="Admin" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="userId" value="@user.Id" />
+                                <div class="modal-body py-4">
+                                    <p class="text-muted small mb-4">@SharedLocalizer["RejectKycReasonPrompt", user.Email]</p>
+                                    <div class="form-floating">
+                                        <textarea name="reason" class="form-control bg-transparent theme-text shadow-none" style="height: 120px;"
+                                                  placeholder="@SharedLocalizer["ProvideReason"]" required></textarea>
+                                        <label class="text-muted">@SharedLocalizer["RejectionReason"]</label>
+                                    </div>
+                                </div>
+                                <div class="modal-footer border-light border-opacity-10">
+                                    <button type="button" class="btn btn-link text-muted text-decoration-none fw-bold" data-bs-dismiss="modal">@SharedLocalizer["Cancel"]</button>
+                                    <button type="submit" class="btn btn-danger px-4 py-2 fw-bold" style="border-radius: 10px;">@SharedLocalizer["ConfirmRejection"]</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

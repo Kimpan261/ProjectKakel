@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 #nullable disable
 
@@ -93,7 +93,7 @@ namespace ProjectKakel.Areas.Identity.Pages.Account
                 return RedirectToPage("./ForgotPasswordConfirmation");
             }
 
-            // If the model isn’t valid, re-display the form with validation messages
+            // If the model isn�t valid, re-display the form with validation messages
             return Page();
         }
     }

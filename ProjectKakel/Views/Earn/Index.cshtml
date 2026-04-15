@@ -1,0 +1,266 @@
+@model ProjectKakel.Models.EarnViewModel
+@{
+    ViewData["Title"] = "Earn";
+}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h1 class="page-title mb-1">@SharedLocalizer["EarnRewards"]</h1>
+                    <p class="page-subtitle mb-0">@SharedLocalizer["EarnRewardsDesc"]</p>
+                </div>
+                <div class="card-glass px-4 py-3 d-flex align-items-center gap-3 border-primary-glow">
+                    <div class="text-end">
+                        <div class="small fw-bold theme-text">@SharedLocalizer["AutoInvestStaking"]</div>
+                        <div class="small theme-text-muted" style="font-size: .7rem;">@(Model.AutoInvestEnabled ? SharedLocalizer["EnabledOptimizing"].Value : SharedLocalizer["DisabledManual"].Value)</div>
+                    </div>
+                    <form asp-action="ToggleAutoInvest" method="post" id="autoInvestForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="enabled" value="@(Model.AutoInvestEnabled ? "false" : "true")" />
+                        <div class="form-check form-switch m-0" style="min-height: auto;">
+                            <input class="form-check-input ms-0" type="checkbox" role="switch" id="autoInvestToggle" 
+                                   style="width: 3rem; height: 1.5rem; cursor: pointer;"
+                                   @(Model.AutoInvestEnabled ? "checked" : "") onchange="document.getElementById('autoInvestForm').submit()">
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.StatusMessage))
+    {
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="alert card-glass @(Model.StatusMessage.StartsWith("Error") ? "border-danger-glow" : "border-success-glow") alert-dismissible fade show d-flex align-items-center gap-3 py-3" role="alert">
+                    <i class="fa @(Model.StatusMessage.StartsWith("Error") ? "fa-circle-xmark text-danger" : "fa-check-circle text-success") fs-4"></i>
+                    <div class="theme-text">
+                        @Model.StatusMessage
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" style="top: 0; transform: translateY(50%); right: 1rem;"></button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Regulatory Compliance Banner (MiCA / Sweden) -->
+    @if (Model.NeedsRegulatoryAcceptance)
+    {
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="alert card-glass border-warning-glow p-4 d-flex align-items-center gap-4">
+                    <div class="icon-circle bg-warning-soft">
+                        <i class="fa fa-info-circle text-warning"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h4 class="theme-text mb-1">@SharedLocalizer["ActionRequired"]: @SharedLocalizer["RegulatoryCompliance"]</h4>
+                        <p class="theme-text-muted mb-0">@SharedLocalizer["ComplianceDesc"]</p>
+                    </div>
+                    <form asp-action="AcceptTerms" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-warning px-4 py-2 font-weight-bold">
+                            @SharedLocalizer["ReviewAccept"]
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card-glass border-primary-glow px-4 py-3 d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fa fa-circle-check text-primary"></i>
+                        <span class="theme-text small"><strong>@SharedLocalizer["MiCACompliant"]</strong> • @SharedLocalizer["SwedishFIRegistered"] • @SharedLocalizer["AmlVerified"]</span>
+                    </div>
+                    <div class="badge bg-primary-soft text-primary p-2 px-3">
+                        @SharedLocalizer["ProfessionalInvestorStatus"]
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Financial Disclosures (MiCA Requirement) -->
+    <div class="row mb-4">
+        <div class="col-12 text-center">
+            <p class="text-muted small mb-0" style="opacity: 0.6;">
+                <i class="fa fa-exclamation-triangle me-1"></i> 
+                @SharedLocalizer["RiskWarning"]
+            </p>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <!-- Balance Cards -->
+        <div class="col-md-4">
+            <div class="card-glass p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="icon-circle bg-primary-soft me-3">
+                            <i class="fa fa-wallet text-primary"></i>
+                        </div>
+                        <h4 class="mb-0 theme-text">@SharedLocalizer["AvailableBalanceLabel"]</h4>
+                    </div>
+                    <h2 class="display-5 font-weight-bold mb-1">$@Model.AvailableBalance.ToString("N2")</h2>
+                    <p class="text-muted">@SharedLocalizer["FiatStakingDesc"]</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card-glass p-4 h-100 d-flex flex-column justify-content-between border-eth-glow">
+                <div>
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="icon-circle bg-eth-soft me-3">
+                            <i class="fab fa-ethereum text-eth"></i>
+                        </div>
+                        <h4 class="mb-0 theme-text">@SharedLocalizer["EthereumBalanceLabel"]</h4>
+                    </div>
+                    <h2 class="display-5 font-weight-bold mb-1 text-eth">@Model.EthereumBalance.ToString("N4") ETH</h2>
+                    <p class="text-muted">@SharedLocalizer["EthStakingDesc"]</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card-glass p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="icon-circle bg-success-soft me-3">
+                            <i class="fa fa-coins text-success"></i>
+                        </div>
+                        <h4 class="mb-0 theme-text">@SharedLocalizer["StakedCapital"]</h4>
+                    </div>
+                    <h2 class="display-5 font-weight-bold mb-1 text-success">$@Model.InvestedBalance.ToString("N2")</h2>
+                    <p class="text-muted">@SharedLocalizer["Earning"] <span class="badge bg-success-soft text-success">12.5% @SharedLocalizer["APR"]</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Traditional Staking Section -->
+        <div class="col-md-4">
+            <div class="card-glass p-4 h-100 theme-border">
+                <h3 class="card-title mb-4 theme-text">@SharedLocalizer["FiatStaking"]</h3>
+                <form asp-action="Stake" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-4">
+                        <label class="form-label text-muted">@SharedLocalizer["AmountToStake"] ($)</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" step="0.01" name="stakeAmount" class="form-control" placeholder="0.00" required min="0.01" max="@Model.AvailableBalance">
+                        </div>
+                        <div class="d-flex justify-content-between mt-2">
+                            <small class="text-muted">Max: $@Model.AvailableBalance.ToString("N2")</small>
+                            <a href="#" class="text-primary small" onclick="document.getElementsByName('stakeAmount')[0].value = '@Model.AvailableBalance'; return false;">@SharedLocalizer["UseMax"]</a>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-3 font-weight-bold">
+                        <i class="fa fa-rocket me-2"></i> @SharedLocalizer["StartFiatStaking"]
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Ethereum Staking Section -->
+        <div class="col-md-4">
+            <div class="card-glass p-4 h-100 border-eth-glow">
+                <div class="d-flex justify-content-between align-items-start mb-4">
+                    <h3 class="card-title mb-0 theme-text">@SharedLocalizer["EthereumStaking"]</h3>
+                    <div class="badge bg-eth-soft text-eth">@SharedLocalizer["BeaconChain"]</div>
+                </div>
+                <form asp-action="StakeEth" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-4">
+                        <label class="form-label text-muted">@SharedLocalizer["AmountToStake"] (ETH)</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fab fa-ethereum"></i>
+                            </span>
+                            <input type="number" step="0.0001" name="stakeEthAmount" class="form-control" placeholder="0.0000" required min="0.0001" max="@Model.EthereumBalance">
+                        </div>
+                        <div class="d-flex justify-content-between mt-2">
+                            <small class="text-muted">@SharedLocalizer["Balance"]: @Model.EthereumBalance.ToString("N4") ETH</small>
+                            <a href="#" class="text-eth small" onclick="document.getElementsByName('stakeEthAmount')[0].value = '@Model.EthereumBalance'; return false;">@SharedLocalizer["UseMax"]</a>
+                        </div>
+                    </div>
+                    <div class="card-glass p-3 mb-4 bg-transparent border-dashed" style="border: 1px dashed var(--border) !important;">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="small theme-text-muted">@SharedLocalizer["EstimatedRewards"]</span>
+                            <span class="small text-eth fw-bold">4.2% APR</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="small theme-text-muted">@SharedLocalizer["NetworkFee"]</span>
+                            <span class="small theme-text">@SharedLocalizer["Free"]</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-eth w-100 py-3 font-weight-bold @(Model.NeedsRegulatoryAcceptance ? "disabled" : "")">
+                        <i class="fa fa-bolt me-2"></i> @SharedLocalizer["StakeEthereum"]
+                    </button>
+                    @if (Model.NeedsRegulatoryAcceptance)
+                    {
+                        <div class="text-center mt-2">
+                            <small class="text-warning">@SharedLocalizer["AcceptTermsMsg"]</small>
+                        </div>
+                    }
+                </form>
+            </div>
+        </div>
+
+        <!-- Deposit Section -->
+        <div class="col-md-4">
+            <div class="card-glass p-4 h-100 theme-border">
+                <h3 class="card-title mb-4 theme-text">@SharedLocalizer["AddLiquidity"]</h3>
+                <form asp-action="Deposit" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-4">
+                        <label class="form-label text-muted">@SharedLocalizer["DepositAmount"] ($)</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" step="0.01" name="depositAmount" class="form-control" placeholder="0.00" required min="0.01">
+                        </div>
+                        <div class="form-text mt-2">@SharedLocalizer["AddFiatDesc"]</div>
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary w-100 py-3 font-weight-bold">
+                        <i class="fa fa-plus-circle me-2"></i> @SharedLocalizer["DepositUSD"]
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .icon-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+        .bg-primary-soft { background: rgba(108, 99, 255, 0.15); }
+        .bg-success-soft { background: rgba(0, 200, 150, 0.15); }
+        .bg-warning-soft { background: rgba(255, 171, 0, 0.15); }
+        .bg-eth-soft { background: rgba(140, 140, 255, 0.15); }
+        .text-success { color: #00c896 !important; }
+        .text-eth { color: #8c8cff !important; }
+        .border-eth-glow { border: 1px solid rgba(140, 140, 255, 0.3) !important; box-shadow: 0 0 15px rgba(140, 140, 255, 0.1); }
+        .border-warning-glow { border: 1px solid rgba(255, 171, 0, 0.3) !important; box-shadow: 0 0 15px rgba(255, 171, 0, 0.1); }
+        .border-dashed { border: 1px dashed var(--border) !important; }
+        .input-group-text { color: var(--text-muted); border-color: var(--border); }
+        .form-control:focus { background: rgba(var(--accent-rgb), 0.05); }
+        .btn-success { background: #00c896; border: none; color: var(--text-on-accent); }
+        .btn-success:hover { background: #00b085; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 200, 150, 0.3); }
+        .btn-warning { background: #ffab00; border: none; color: #000; }
+        .btn-eth { background: #8c8cff; border: none; color: var(--text-on-accent); }
+        .btn-eth:not(.disabled):hover { background: #7a7aff; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(140, 140, 255, 0.3); }
+        .btn-eth.disabled { opacity: 0.5; cursor: not-allowed; }
+    </style>
+}

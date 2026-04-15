@@ -1,28 +1,52 @@
 ﻿@{
-    if (ViewData.TryGetValue("ParentLayout", out var parentLayout) && parentLayout !=  null)
-    {
-        Layout = parentLayout.ToString();
-    }
-    else
-    {
-        Layout = "/Areas/Identity/Pages/_Layout.cshtml";
-    }
+    Layout = "/Views/Shared/_Layout.cshtml";
 }
 
-<h1>Manage your account</h1>
-
-<div>
-    <h2>Change your account settings</h2>
-    <hr />
+<div class="container-fluid py-4">
     <div class="row">
-        <div class="col-md-3">
-            <partial name="_ManageNav" />
+        <div class="col-12 mb-4">
+            <h1 class="page-title">Account Settings</h1>
+            <p class="page-subtitle">Manage your profile, security, and personal data</p>
         </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Manage Navigation -->
+        <div class="col-md-3">
+            <div class="card-glass p-3 h-100">
+                <partial name="_ManageNav" />
+            </div>
+        </div>
+
+        <!-- Manage Content -->
         <div class="col-md-9">
-            @RenderBody()
+            <div class="card-glass p-4 h-100 manage-content-card">
+                @RenderBody()
+            </div>
         </div>
     </div>
 </div>
+
+@section Styles {
+    @RenderSection("Styles", required: false)
+    <style>
+        .nav-pills .nav-link {
+            color: var(--text-muted);
+            border-radius: 8px;
+            margin-bottom: 0.2rem;
+            transition: all 0.2s;
+        }
+        .nav-pills .nav-link:hover {
+            background-color: rgba(255,255,255,0.05);
+            color: var(--text-primary);
+        }
+        .nav-pills .nav-link.active, .nav-pills .show > .nav-link {
+            background-color: rgba(108, 99, 255, 0.15);
+            color: var(--accent);
+            font-weight: bold;
+        }
+    </style>
+}
 
 @section Scripts {
     @RenderSection("Scripts", required: false)

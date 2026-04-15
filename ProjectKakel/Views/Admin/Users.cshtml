@@ -1,0 +1,119 @@
+@model IEnumerable<ProjectKakel.Models.ApplicationUser>
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ProjectKakel.Models.ApplicationUser> UserManager
+
+@{
+    ViewData["Title"] = $"{SharedLocalizer["Directory"]} | {SharedLocalizer["UserManagement"]}";
+}
+
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card-glass border-primary-glow p-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <div class="avatar bg-accent-soft me-3" style="width: 48px; height: 48px; font-size: 1.5rem; background: rgba(108, 99, 255, 0.1); color: var(--accent); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fa-solid fa-users-gear"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-0">@SharedLocalizer["UserDirectory"]</h3>
+                        <p class="text-muted small mb-0">@SharedLocalizer["UserDirectoryDesc"]</p>
+                    </div>
+                </div>
+                <a asp-action="Index" class="btn btn-back" title="@SharedLocalizer["BackToDashboard"]">
+                    <i class="fa fa-arrow-left"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card-glass p-0 mb-5 overflow-hidden glass-glow">
+    <div class="p-4 border-bottom border-light border-opacity-10">
+        <form method="get" class="row g-3">
+            <div class="col-md-6 col-lg-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent theme-border text-muted border-end-0">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </span>
+                    <input type="text" name="searchQuery" value="@ViewData["SearchQuery"]" class="form-control bg-transparent theme-text theme-border border-start-0 shadow-none" placeholder="@SharedLocalizer["SearchPlaceholder"]">
+                    @if (!string.IsNullOrEmpty(ViewData["SearchQuery"]?.ToString()))
+                    {
+                        <a asp-action="Users" class="btn btn-outline-secondary border-opacity-50 border-start-0">
+                            <i class="fa-solid fa-xmark"></i>
+                        </a>
+                    }
+                </div>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-accent px-4 fw-bold">@SharedLocalizer["Search"]</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table theme-table table-hover mb-0 align-middle">
+            <thead>
+                <tr class="theme-text-muted small border-bottom-0" style="font-size: 0.75rem;">
+                    <th class="ps-4">@SharedLocalizer["IdentityHeaderSmall"]</th>
+                    <th>@SharedLocalizer["AccountStatusHeader"]</th>
+                    <th>@SharedLocalizer["FiatAvailHeader"]</th>
+                    <th>@SharedLocalizer["FiatInvHeader"]</th>
+                    <th>@SharedLocalizer["EthAssetsHeader"]</th>
+                    <th class="text-end pe-4">@SharedLocalizer["ManagementHeader"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    var isLockedOut = await UserManager.IsLockedOutAsync(user);
+                    
+                    <tr class="border-light border-opacity-5">
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar bg-accent-soft text-accent me-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 0.8rem; border-radius: 8px; border: 1px solid var(--border);">
+                                    @(user.Email?.Substring(0, 1).ToUpper() ?? "U")
+                                </div>
+                                <span class="fw-bold small theme-text">@user.Email</span>
+                            </div>
+                        </td>
+                        <td>
+                            @if (isLockedOut)
+                            {
+                                <span class="badge-red rounded-pill px-2 py-1 small fw-bold"><i class="fa-solid fa-ban me-1"></i> @SharedLocalizer["Banned"]</span>
+                            }
+                            else
+                            {
+                                <span class="badge-green rounded-pill px-2 py-1 small fw-bold"><i class="fa-solid fa-circle-check me-1"></i> @SharedLocalizer["Active"]</span>
+                            }
+                        </td>
+                        <td class="small theme-text">@user.AvailableBalance.ToString("C")</td>
+                        <td class="small theme-text">@user.InvestedBalance.ToString("C")</td>
+                        <td class="small fw-bold text-eth" style="color: var(--accent3);">@user.EthereumBalance.ToString("0.0000") <small class="text-muted">ETH</small></td>
+                        <td class="text-end pe-4">
+                            <a asp-action="UserDetails" asp-route-id="@user.Id" class="btn btn-sm btn-outline-theme px-3 fw-bold" style="font-size: 0.7rem; border-radius: 8px;">
+                                @SharedLocalizer["Manage"] <i class="fa-solid fa-chevron-right ms-1 small"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+                
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <i class="fa-solid fa-user-slash fa-3x mb-3 text-muted text-opacity-25"></i>
+                            <h5 class="theme-text">@SharedLocalizer["NoMatchesFound"]</h5>
+                            <p class="theme-text-muted small mb-0">@SharedLocalizer["AdjustSearchCriteria"]</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .table-hover tbody tr:hover {
+        background: rgba(108, 99, 255, 0.05) !important;
+    }
+</style>

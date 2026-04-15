@@ -1,0 +1,175 @@
+@model ProjectKakel.Models.ManagerTradingViewModel
+@{
+    ViewData["Title"] = "Proprietary Trade Performance";
+}
+
+<div class="row">
+    <div class="col-12 mb-4">
+        <h1 class="page-title">Trading Performance</h1>
+        <p class="page-subtitle text-muted">Visualize your proprietary trading logic, funding metrics, and PnL ratios.</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-4 mt-2">
+    <div class="col-12">
+        <div class="card-glass p-4 border-primary-glow d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                 <h4 class="mb-1"><i class="fa fa-file-csv me-2" style="color: var(--accent);"></i> Import Trade Data</h4>
+                 <p class="theme-text-muted small mb-0">Sync your trading performance by importing your Nexo Futures CSV.</p>
+            </div>
+            <div class="d-flex gap-2">
+                 <form asp-action="ImportLocalData" method="post" class="m-0">
+                     @Html.AntiForgeryToken()
+                     <button type="submit" class="btn btn-accent px-4 py-2 fw-bold"><i class="fa fa-bolt me-2"></i> Auto-Seed Environment</button>
+                 </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card-glass p-4 h-100 border-primary-glow">
+            <h5 class="theme-text-muted mb-2">Total Realized PnL</h5>
+            <h2 class="display-6 fw-bold @(Model.TotalRealizedPnL >= 0 ? "text-success" : "text-danger")">@(Model.TotalRealizedPnL >= 0 ? "+$" : "-$")@(Math.Abs(Model.TotalRealizedPnL).ToString("N2"))</h2>
+            <p class="theme-text-muted small mt-2 mb-0">Cumulative from Nexo Futures</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-glass p-4 h-100">
+            <h5 class="theme-text-muted mb-2">Net Funding Costs</h5>
+            <h2 class="display-6 fw-bold @(Model.TotalFundingCosts >= 0 ? "text-success" : "text-danger")">@(Model.TotalFundingCosts >= 0 ? "+$" : "-$")@(Math.Abs(Model.TotalFundingCosts).ToString("N2"))</h2>
+            <div class="d-flex justify-content-between text-muted small mt-2">
+                <span>Earned: <span class="text-success">+$@Model.TotalPositiveFunding.ToString("N2")</span></span>
+                <span>Paid: <span class="text-danger">-$@(Math.Abs(Model.TotalNegativeFunding).ToString("N2"))</span></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-glass p-4 h-100">
+            <h5 class="theme-text-muted mb-2">Win / Loss Ratio</h5>
+            <h2 class="display-6 fw-bold" style="color: var(--accent);">@Model.WinningTrades <span class="theme-text-muted fs-4 fw-normal px-1">/</span> <span style="color: var(--accent3);">@Model.LosingTrades</span></h2>
+            <p class="theme-text-muted small mt-2 mb-0">Count of Realized PnL trades</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-glass p-4 h-100">
+            <h5 class="theme-text-muted mb-2">Win Rate</h5>
+            <h2 class="display-6 fw-bold" style="color: var(--accent4);">@Model.WinRate.ToString("0.0")%</h2>
+            <p class="theme-text-muted small mt-2 mb-0">Overall success matrix</p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-12">
+        <div class="card-glass p-4 glass-glow">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom theme-border">
+                <h5 class="mb-0 fw-bold"><i class="fa fa-chart-line me-2" style="color: var(--accent);"></i> Proprietary Trade Performance</h5>
+                <div class="btn-group" role="group">
+                     <button type="button" class="btn btn-sm btn-outline-secondary" onclick="loadTradeChart('daily')">Daily</button>
+                     <button type="button" class="btn btn-sm btn-outline-secondary" onclick="loadTradeChart('weekly')">Weekly</button>
+                     <button type="button" class="btn btn-sm btn-outline-secondary active" onclick="loadTradeChart('monthly')">Monthly</button>
+                     <button type="button" class="btn btn-sm btn-outline-secondary" onclick="loadTradeChart('yearly')">Yearly</button>
+                </div>
+            </div>
+            <div style="position: relative; height: 350px;">
+                <canvas id="tradePerformanceChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(function() {
+    const colors = window.getChartThemeColors();
+    Chart.defaults.color = colors.ticks;
+    Chart.defaults.font.family = 'Inter, sans-serif';
+
+    let tradeChartInstance = null;
+
+    window.loadTradeChart = function(timeframe) {
+        document.querySelectorAll('.btn-group .btn').forEach(b => b.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+
+        fetch(`/api/ManagerApi/TradePerformance?timeframe=${timeframe}`)
+            .then(res => res.json())
+            .then(data => {
+                const ctxPerf = document.getElementById('tradePerformanceChart');
+                if (!ctxPerf) return;
+
+                if (tradeChartInstance) {
+                    tradeChartInstance.destroy();
+                }
+
+                tradeChartInstance = new Chart(ctxPerf, {
+                    type: 'line',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: 'Cumulative PnL ($)',
+                            data: data.values,
+                            borderColor: 'rgba(0, 229, 255, 1)',
+                            backgroundColor: 'rgba(0, 229, 255, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: 'rgba(108, 99, 255, 1)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgba(108, 99, 255, 1)'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false,
+                                backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                                titleFont: { size: 13, family: 'Inter' },
+                                bodyFont: { size: 14, family: 'Inter', weight: 'bold' },
+                                callbacks: {
+                                    label: function(context) {
+                                        let val = context.parsed.y;
+                                        return 'PnL: $' + val.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { color: colors.grid, drawBorder: false },
+                                ticks: { color: colors.ticks, maxTicksLimit: 12 }
+                            },
+                            y: {
+                                grid: { color: colors.grid, drawBorder: false },
+                                ticks: { 
+                                    color: colors.ticks,
+                                    callback: function(value) { return '$' + value; }
+                                }
+                            }
+                        },
+                        interaction: {
+                            mode: 'nearest',
+                            axis: 'x',
+                            intersect: false
+                        }
+                    }
+                });
+            })
+            .catch(err => console.error("Error fetching trade perf data: ", err));
+    };
+
+    // Load initial chart
+    setTimeout(() => {
+        const defaultBtn = document.querySelector('.btn-group .active');
+        if(defaultBtn) defaultBtn.click();
+    }, 100);
+
+})();
+</script>
+}

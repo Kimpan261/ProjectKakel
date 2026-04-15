@@ -1,0 +1,128 @@
+@model ProjectKakel.Models.ApplicationUser
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<ProjectKakel.SharedResource> SharedLocalizer
+@{
+    ViewData["Title"] = SharedLocalizer["SavingsVault"];
+}
+
+<div class="container mt-4">
+    <div class="glass-card p-5 animate__animated animate__fadeIn">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="display-5 fw-bold text-gradient mb-1">@SharedLocalizer["SavingsVault"]</h1>
+                <p class="text-muted">@SharedLocalizer["EarnAPY"]</p>
+            </div>
+            <div class="text-end">
+                <span class="badge bg-success py-2 px-3 rounded-pill shadow-sm">
+                    <i class="bi bi-shield-check me-1"></i> @SharedLocalizer["PrincipalProtected"]
+                </span>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="stats-card h-100">
+                    <div class="card-body">
+                        <h6 class="text-uppercase text-muted small fw-bold">@SharedLocalizer["VaultBalance"]</h6>
+                        <h2 class="display-6 fw-bold text-primary">$@Model.StakedVaultBalance.ToString("N2")</h2>
+                        <p class="text-success small mb-0">
+                            <i class="bi bi-graph-up-arrow me-1"></i> @SharedLocalizer["Earning"] 5% APY
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="stats-card h-100">
+                    <div class="card-body">
+                        <h6 class="text-uppercase text-muted small fw-bold">@SharedLocalizer["TotalYieldEarned"]</h6>
+                        <h2 class="display-6 fw-bold text-info">$@Model.StakingYieldEarned.ToString("N4")</h2>
+                        <p class="text-muted small mb-0">
+                            Updates every 24 hours
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (TempData["StatusMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show glass-card border-success border-opacity-25" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i> @TempData["StatusMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show glass-card border-danger border-opacity-25" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="glass-card p-4 border border-primary border-opacity-10 h-100">
+                    <h4 class="fw-bold mb-3">@SharedLocalizer["DepositToVault"]</h4>
+                    <p class="text-muted small mb-4">Move money from your Available Balance to the Vault to start earning interest.</p>
+                    <form asp-action="Stake" method="post">
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">Amount to Stake</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-end-0">$</span>
+                                <input type="number" name="amount" class="form-control border-start-0" placeholder="0.00" step="0.01" min="1" max="@Model.AvailableBalance" required />
+                            </div>
+                            <div class="d-flex justify-content-between mt-2">
+                                <span class="small text-muted">Available: $@Model.AvailableBalance.ToString("N2")</span>
+                                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="document.getElementsByName('amount')[0].value = '@Model.AvailableBalance.ToString("F2")'">Max</button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-3 shadow-lg">
+                            <i class="bi bi-box-arrow-in-down me-2"></i> @SharedLocalizer["StartEarningAccount"]
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="glass-card p-4 border border-info border-opacity-10 h-100">
+                    <h4 class="fw-bold mb-3">@SharedLocalizer["WithdrawFromVault"]</h4>
+                    <p class="text-muted small mb-4">Instant withdrawals back to your Available Balance. No lock-up period.</p>
+                    <form asp-action="Unstake" method="post">
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">Amount to Withdraw</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-end-0">$</span>
+                                <input type="number" name="amount" class="form-control border-start-0" placeholder="0.00" step="0.01" min="1" max="@Model.StakedVaultBalance" required />
+                            </div>
+                            <div class="d-flex justify-content-between mt-2">
+                                <span class="small text-muted">Staked: $@Model.StakedVaultBalance.ToString("N2")</span>
+                                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="document.getElementsByName('amount')[1].value = '@Model.StakedVaultBalance.ToString("F2")'">Max</button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-outline-info w-100 py-3">
+                            <i class="bi bi-box-arrow-up me-2"></i> @SharedLocalizer["WithdrawFromVault"]
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .text-gradient {
+        background: linear-gradient(45deg, #0d6efd, #0dcaf0);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .stats-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 1.5rem;
+        transition: transform 0.3s ease;
+    }
+    .stats-card:hover {
+        transform: translateY(-5px);
+    }
+</style>

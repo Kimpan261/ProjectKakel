@@ -1,0 +1,341 @@
+@model ProjectKakel.Models.PortfolioViewModel
+
+@{
+    ViewData["Title"] = SharedLocalizer["Portfolio"];
+    var labelsJson = System.Text.Json.JsonSerializer.Serialize(Model.Labels);
+    var valuesJson = System.Text.Json.JsonSerializer.Serialize(Model.Values);
+    var gainColor  = Model.IsPositive ? "#10b981" : "#ef4444";
+    var gainSign   = Model.IsPositive ? "+" : "";
+
+    var periods = new[] {
+        ("7d",  "7D"),
+        ("1m",  "1M"),
+        ("3m",  "3M"),
+        ("6m",  "6M"),
+        ("1y",  "1Y"),
+        ("all", SharedLocalizer["All"].Value),
+    };
+}
+
+<!-- ══ PAGE HEADER ══ -->
+<div class="pf-header mb-4">
+    <div>
+        <h1 class="page-title">@SharedLocalizer["PortfolioGrowth"]</h1>
+        <p class="page-subtitle">@SharedLocalizer["PortfolioGrowthDesc"]</p>
+    </div>
+    <!-- Period selector -->
+    <div class="period-bar">
+        @foreach (var (key, label) in periods)
+        {
+            var active = Model.Period == key ? "active" : "";
+            <a href="/Portfolio?period=@key" class="period-btn @active">@label</a>
+        }
+    </div>
+</div>
+
+<!-- ══ STAT CARDS ══ -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card-glass stat-card">
+            <div class="stat-label">@SharedLocalizer["CurrentBalance"]</div>
+            <div class="stat-value gradient-text">$@Model.EndBalance.ToString("N2")</div>
+            <div class="stat-sub">@SharedLocalizer["LatestValue"]</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card-glass stat-card">
+            <div class="stat-label">@SharedLocalizer["TotalGain"]</div>
+            <div class="stat-value" style="color:@gainColor; font-size:1.6rem">
+                @gainSign$@Math.Abs(Model.GainAbsolute).ToString("N2")
+            </div>
+            <div class="stat-sub" style="color:@gainColor">
+                @gainSign@Model.GainPercent.ToString("0.00")%
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card-glass stat-card">
+            <div class="stat-label">@SharedLocalizer["PeakBalance"]</div>
+            <div class="stat-value" style="color:var(--accent2); font-size:1.6rem">
+                $@Model.PeakBalance.ToString("N2")
+            </div>
+            <div class="stat-sub">@SharedLocalizer["HighestInPeriod"]</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card-glass stat-card">
+            <div class="stat-label">@SharedLocalizer["DataPoints"]</div>
+            <div class="stat-value" style="color:var(--accent3); font-size:1.6rem">@Model.DataPoints</div>
+            <div class="stat-sub">@SharedLocalizer["DaysTracked"]</div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ MAIN CHART ══ -->
+<div class="card-glass mb-4 chart-card">
+    <div class="section-header mb-3">
+        <span class="section-title">@SharedLocalizer["InvestedBalanceOverTime"]</span>
+        <div style="display:flex; gap:1.5rem; font-size:.8rem; color:var(--text-muted)">
+            <span>@SharedLocalizer["Start"]: <strong style="color:var(--text-primary)">$@Model.StartBalance.ToString("N2")</strong></span>
+            <span>@SharedLocalizer["End"]: <strong style="color:var(--text-primary)">$@Model.EndBalance.ToString("N2")</strong></span>
+        </div>
+    </div>
+    @if (Model.DataPoints == 0)
+    {
+        <div class="no-data-msg">
+            <i class="fa fa-chart-line fa-2x mb-3" style="color:var(--text-muted)"></i>
+            <p>@SharedLocalizer["NoPortfolioData"]<br>@SharedLocalizer["StartInvestingPrompt"]</p>
+        </div>
+    }
+    else
+    {
+        <div class="main-chart-wrap">
+            <canvas id="portfolioChart"></canvas>
+        </div>
+    }
+</div>
+
+<!-- ══ INSIGHT ROW ══ -->
+@if (Model.DataPoints > 0)
+{
+<!-- ══ ALLOCATION & INSIGHTS ══ -->
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card-glass p-4 h-100 border-eth-glow">
+            <div class="section-header mb-4">
+                <span class="section-title"><i class="fa fa-chart-pie me-2 text-accent"></i> @SharedLocalizer["AssetAllocation"]</span>
+            </div>
+            <div style="position: relative; height: 180px;">
+                <canvas id="allocationChart"></canvas>
+            </div>
+            <div class="mt-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small text-muted"><i class="fa fa-circle me-2" style="color:#6c63ff"></i> @SharedLocalizer["FlexibleCash"]</span>
+                    <span class="small fw-bold theme-text">@Model.CashPercentage.ToString("0.0")%</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small text-muted"><i class="fab fa-ethereum me-2" style="color:#8c8cff"></i> @SharedLocalizer["Ethereum"]</span>
+                    <span class="small fw-bold theme-text">@Model.EthereumPercentage.ToString("0.0")%</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small text-muted"><i class="fa fa-circle me-2" style="color:#00d4aa"></i> @SharedLocalizer["StakedCapital"]</span>
+                    <span class="small fw-bold theme-text">@Model.StakedPercentage.ToString("0.0")%</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="small text-muted"><i class="fa fa-circle me-2" style="color:#f59e0b"></i> @SharedLocalizer["RealEstate"]</span>
+                    <span class="small fw-bold theme-text">@Model.ProjectsPercentage.ToString("0.0")%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card-glass p-4 h-100">
+            <div class="section-header mb-4">
+                <span class="section-title"><i class="fa fa-lightbulb me-2 text-accent3"></i> @SharedLocalizer["GrowthInsights"]</span>
+            </div>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <div class="p-3 rounded-4 bg-accent-soft theme-border">
+                        <div class="stat-label">@SharedLocalizer["CryptoExposure"]</div>
+                        <div class="stat-value text-eth" style="font-size: 1.3rem;">$@Model.TotalEthUsd.ToString("N2")</div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="p-3 rounded-4 bg-accent-soft theme-border">
+                        <div class="stat-label">@SharedLocalizer["TraditionalStaking"]</div>
+                        <div class="stat-value" style="font-size: 1.3rem;">$@Model.EndBalance.ToString("N2")</div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="p-3 rounded-4 bg-accent-soft theme-border">
+                        <div class="stat-label">@SharedLocalizer["AllTimePeak"]</div>
+                        <div class="stat-value text-success" style="font-size: 1.3rem;">$@Model.PeakBalance.ToString("N2")</div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="p-3 rounded-4 bg-accent-soft theme-border">
+                        <div class="stat-label">@SharedLocalizer["RegulatoryStatus"]</div>
+                        <div class="stat-value text-primary" style="font-size: 1.1rem;">
+                            <i class="fa fa-check-shield me-1"></i> @SharedLocalizer["MiCACompliant"]
+                        </div>
+                    </div>
+                </div>
+            </div>
+                <p class="small mb-0 text-muted">
+                    <i class="fa fa-info-circle text-primary me-2"></i>
+                    @SharedLocalizer["PortfolioDiversifiedMsg", 4]. 
+                    @SharedLocalizer["EthereumConstitutesMsg", Model.EthereumPercentage.ToString("N1")].
+                </p>
+            <div class="mt-3 text-center">
+                <p class="text-muted small mb-0" style="font-size: 0.7rem; opacity: 0.5;">
+                    @SharedLocalizer["RiskWarningMsg"]
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+}
+
+@section Styles {
+<style>
+/* ── Header ── */
+.pf-header {
+    display: flex; align-items: flex-start;
+    justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+}
+.page-title    { font-size: 1.6rem; font-weight: 700; margin: 0; }
+.page-subtitle { font-size: .875rem; color: var(--text-muted); margin: .25rem 0 0; }
+
+/* ── Period selector ── */
+.period-bar { display: flex; gap: .35rem; align-items: center; flex-wrap: wrap; }
+.period-btn {
+    padding: .35rem 1rem; border-radius: 24px;
+    font-size: .8rem; font-weight: 700; text-decoration: none;
+    color: var(--text-muted); background: var(--bg-card2);
+    border: 1px solid var(--border);
+    transition: all .18s ease; letter-spacing: .04em;
+}
+.period-btn:hover  { color: var(--text-primary); background: var(--bg-card); }
+.period-btn.active {
+    background: var(--accent); color: var(--text-on-accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 16px rgba(108,99,255,.4);
+}
+
+/* ── Stat cards ── */
+.stat-card { padding: 20px 22px; }
+.stat-card .stat-value { font-size: 1.6rem; margin: 4px 0; }
+
+/* ── Main chart ── */
+.chart-card { padding: 28px; }
+.main-chart-wrap { position: relative; height: 340px; }
+
+/* ── No data ── */
+.no-data-msg {
+    text-align: center; padding: 4rem 1rem;
+    color: var(--text-muted); font-size: .9rem; line-height: 1.8;
+}
+
+/* ── Insight cards ── */
+.insight-card {
+    display: flex; flex-direction: column; align-items: flex-start; gap: .4rem;
+    padding: 18px 20px;
+    transition: transform .2s; cursor: default;
+}
+.insight-card:hover { transform: translateY(-2px); }
+.insight-icon  { font-size: .9rem; margin-bottom: .1rem; }
+.insight-label { font-size: .72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; }
+.insight-value { font-size: 1.05rem; font-weight: 700; color: var(--text-primary); }
+</style>
+}
+
+@section Scripts {
+<script>
+(function () {
+    const ctx = document.getElementById('portfolioChart');
+    if (!ctx) return;
+
+    const labels = @Html.Raw(labelsJson);
+    const values = @Html.Raw(valuesJson);
+    const gainColor = '@Html.Raw(gainColor)';
+
+    // Build gradient fill
+    const chartCtx = ctx.getContext('2d');
+    const grad = chartCtx.createLinearGradient(0, 0, 0, 340);
+    grad.addColorStop(0, 'rgba(108,99,255,0.28)');
+    grad.addColorStop(1, 'rgba(108,99,255,0.00)');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [{
+                label: '@SharedLocalizer["InvestedBalanceOverTime"]',
+                data: values,
+                borderColor: '#6c63ff',
+                backgroundColor: grad,
+                fill: true,
+                tension: 0.35,
+                pointRadius: values.length > 60 ? 0 : 3,
+                pointHoverRadius: 6,
+                pointBackgroundColor: '#6c63ff',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                borderWidth: 2.5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: window.getChartThemeColors().tooltipBg,
+                    borderColor: 'rgba(108,99,255,0.4)',
+                    borderWidth: 1,
+                    padding: 12,
+                    titleColor: window.getChartThemeColors().ticks,
+                    bodyColor: window.getChartThemeColors().tooltipText,
+                    bodyFont: { weight: '700', size: 14 },
+                    callbacks: {
+                        label: ctx => ' $' + ctx.parsed.y.toLocaleString('en-US', { minimumFractionDigits: 2 })
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        color: window.getChartThemeColors().ticks,
+                        maxTicksLimit: values.length > 100 ? 12 : values.length > 30 ? 8 : 6,
+                        font: { size: 11 }
+                    },
+                    grid: { color: window.getChartThemeColors().grid },
+                    border: { color: window.getChartThemeColors().border }
+                },
+                y: {
+                    ticks: {
+                        color: window.getChartThemeColors().ticks,
+                        font: { size: 11 },
+                        callback: v => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 0 })
+                    },
+                    grid: { color: window.getChartThemeColors().grid },
+                    border: { color: window.getChartThemeColors().border }
+                }
+            }
+        }
+    });
+
+    // Allocation Donut Chart
+    const allocCtx = document.getElementById('allocationChart');
+    if (allocCtx) {
+        new Chart(allocCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['@SharedLocalizer["FlexibleCash"]', '@SharedLocalizer["Ethereum"]', '@SharedLocalizer["StakedCapital"]', '@SharedLocalizer["RealEstate"]'],
+                datasets: [{
+                    data: [@Model.CashPercentage, @Model.EthereumPercentage, @Model.StakedPercentage, @Model.ProjectsPercentage],
+                    backgroundColor: ['#6c63ff', '#8c8cff', '#00d4aa', '#f59e0b'],
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '72%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        enabled: true,
+                        callbacks: {
+                            label: (ctx) => ` ${ctx.label}: ${ctx.parsed.toFixed(1)}%`
+                        }
+                    }
+                }
+            }
+        });
+    }
+})();
+</script>
+}

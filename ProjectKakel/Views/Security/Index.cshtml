@@ -1,0 +1,104 @@
+@model ProjectKakel.Models.ApplicationUser
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<ProjectKakel.SharedResource> SharedLocalizer
+@{
+    ViewData["Title"] = SharedLocalizer["SecuritySettings"];
+}
+
+<div class="container mt-4">
+    <div class="glass-card p-5 animate__animated animate__fadeIn">
+        <h1 class="display-5 fw-bold text-gradient mb-4">@SharedLocalizer["SecuritySettings"]</h1>
+
+        @if (TempData["StatusMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show glass-card border-success border-opacity-25" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i> @TempData["StatusMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="row g-4">
+            <div class="col-md-8">
+                <div class="glass-card p-4 theme-border h-100">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="feature-icon-small bg-primary bg-opacity-10 text-primary me-3">
+                            <i class="bi bi-shield-lock-fill"></i>
+                        </div>
+                        <h4 class="fw-bold mb-0">@SharedLocalizer["TwoFactorAuth"]</h4>
+                    </div>
+                    
+                    <p class="text-muted mb-4">
+                        Protect your account with an additional layer of security. Once enabled, you'll need to provide a 6-digit code from your authenticator app to log in.
+                    </p>
+
+                    <div class="d-flex align-items-center justify-content-between p-3 rounded-4 bg-accent-soft theme-border mb-4">
+                        <div>
+                            <span class="small text-muted d-block text-uppercase fw-bold">Current Status</span>
+                            @if (Model.TwoFactorEnabled)
+                            {
+                                <span class="text-success fw-bold"><i class="bi bi-patch-check-fill me-1"></i> Enabled</span>
+                            }
+                            else
+                            {
+                                <span class="text-warning fw-bold"><i class="bi bi-exclamation-triangle-fill me-1"></i> Disabled</span>
+                            }
+                        </div>
+                        <div>
+                            @if (Model.TwoFactorEnabled)
+                            {
+                                <form asp-action="DisableTwoFactor" method="post" onsubmit="return confirm('Are you sure you want to disable 2FA? This will decrease your account security.')">
+                                    <button type="submit" class="btn btn-outline-danger px-4 rounded-pill">@SharedLocalizer["Disable2FA"]</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <a asp-action="EnableTwoFactor" class="btn btn-primary px-4 rounded-pill shadow">@SharedLocalizer["Enable2FA"]</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="glass-card p-4 theme-border h-100 bg-surface-soft">
+                    <h5 class="fw-bold mb-3">Security Tips</h5>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-3 d-flex align-items-start">
+                            <i class="bi bi-check2-circle text-success me-2 mt-1"></i>
+                            <span class="small text-muted">Use a strong, unique password for ProjectKakel.</span>
+                        </li>
+                        <li class="mb-4 d-flex align-items-middle">
+                            <a asp-action="AuditTrail" class="btn btn-sm btn-outline-primary w-100 rounded-pill">
+                                <i class="bi bi-clock-history me-1"></i> @SharedLocalizer["SecurityAuditTrail"]
+                            </a>
+                        </li>
+                        <li class="d-flex align-items-start">
+                            <i class="bi bi-check2-circle text-success me-2 mt-1"></i>
+                            <span class="small text-muted">Backup your recovery codes in a safe, offline location.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .text-gradient {
+        background: var(--bg-accent-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .feature-icon-small {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-size: 1.25rem;
+    }
+    .bg-surface-soft {
+        background: rgba(var(--accent-rgb), 0.03);
+    }
+</style>

@@ -1,0 +1,208 @@
+@model List<ProjectKakel.Models.ProjectCardViewModel>
+
+@{
+    ViewData["Title"] = "Investment Projects";
+}
+
+<div class="page-hero mb-4">
+    <div>
+        <h1 class="page-title">Investment Projects</h1>
+        <p class="page-subtitle">Browse all active loan-backed investment opportunities</p>
+    </div>
+    <span class="stat-badge badge-blue"><i class="fa fa-building fa-xs"></i> @Model.Count Projects</span>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card-glass text-center py-5" style="color:var(--text-muted)">
+        <i class="fa fa-folder-open fa-2x mb-3"></i>
+        <p>No projects found.</p>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var p in Model)
+        {
+            var riskClass = p.Risk switch
+            {
+                "Low"    => "badge-green",
+                "Medium" => "badge-amber",
+                "High"   => "badge-red",
+                _        => "badge-blue"
+            };
+
+            <div class="col-md-6 col-xl-4">
+                <div class="card-glass project-card h-100">
+                    <!-- Header -->
+                    <div class="project-card-header">
+                        <div class="project-icon">
+                            <i class="fa fa-city"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="project-company">@p.CompanyName</div>
+                            <div class="project-area" style="color:var(--text-muted);font-size:.8rem">
+                                <i class="fa fa-map-marker-alt fa-xs me-1"></i>@p.AreaName
+                            </div>
+                        </div>
+                        <span class="stat-badge @riskClass">@p.Risk</span>
+                    </div>
+
+                    <!-- Stats grid -->
+                    <div class="project-stats">
+                        <div class="project-stat">
+                            <div class="ps-label">Loan Amount</div>
+                            <div class="ps-value gradient-text">
+                                @(p.LoanAmount != "—" ? "$" + string.Format("{0:N0}", long.TryParse(p.LoanAmount, out var v) ? v : 0) : "—")
+                            </div>
+                        </div>
+                        <div class="project-stat">
+                            <div class="ps-label">Interest Rate</div>
+                            <div class="ps-value" style="color:var(--accent2)">@p.InterestRate.ToString("0.00")%</div>
+                        </div>
+                        <div class="project-stat">
+                            <div class="ps-label">LTV</div>
+                            <div class="ps-value" style="color:var(--accent3)">@p.LTV</div>
+                        </div>
+                        <div class="project-stat">
+                            <div class="ps-label">Type</div>
+                            <div class="ps-value">@p.InterestType</div>
+                        </div>
+                    </div>
+
+                    <!-- Footer details -->
+                    <div class="project-footer">
+                        <div class="pf-row">
+                            <span class="pf-key"><i class="fa fa-shield-alt fa-xs me-1"></i>Securities</span>
+                            <span class="pf-val">@p.Securities</span>
+                        </div>
+                        <div class="pf-row">
+                            <span class="pf-key"><i class="fa fa-calendar-alt fa-xs me-1"></i>Signed</span>
+                            <span class="pf-val">@p.DateOfSign</span>
+                        </div>
+                        <div class="pf-row">
+                            <span class="pf-key"><i class="fa fa-sync-alt fa-xs me-1"></i>Extension</span>
+                            <span class="pf-val">@p.ExtensionPossibility</span>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(p.CompanyDescription))
+                    {
+                        <p class="project-desc">@p.CompanyDescription</p>
+                    }
+
+                    <div class="mt-3">
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span class="text-uppercase fw-bold" style="font-size: 0.7rem;">Funding Status</span>
+                            <span class="text-accent fw-bold" style="font-size: 0.7rem;">@(85 + (p.Id % 15))%</span>
+                        </div>
+                        <div class="progress bg-dark border border-secondary" style="height: 6px; border-radius: 10px;">
+                            <div class="progress-bar" style="background: linear-gradient(90deg, var(--accent), var(--accent2)); width: @(85 + (p.Id % 15))%; border-radius: 10px;" role="progressbar"></div>
+                        </div>
+                    </div>
+
+                    <a href="/Projects/Details/@p.Id" class="btn btn-hero btn-hero-primary w-100 mt-3 py-2" style="font-size: 0.95rem;">
+                        View Opportunity
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@section Styles {
+<style>
+/* ── Page hero ── */
+.page-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+.page-title   { font-size: 1.6rem; font-weight: 700; color: var(--text-primary); margin: 0; }
+.page-subtitle{ font-size: .875rem; color: var(--text-muted); margin: .2rem 0 0; }
+
+/* ── Project card ── */
+.project-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.project-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(108,99,255,.18);
+}
+
+/* Header */
+.project-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+}
+.project-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 1rem; flex-shrink: 0;
+}
+.project-company { font-weight: 700; font-size: 1rem; color: var(--text-primary); }
+
+/* Stats grid */
+.project-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .6rem;
+    background: rgba(255,255,255,.03);
+    border-radius: 10px;
+    padding: .75rem;
+}
+.project-stat { display: flex; flex-direction: column; gap: .15rem; }
+.ps-label { font-size: .72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.ps-value  { font-size: 1rem; font-weight: 700; }
+
+/* Footer rows */
+.project-footer { display: flex; flex-direction: column; gap: .4rem; }
+.pf-row   { display: flex; justify-content: space-between; align-items: center; font-size: .8rem; }
+.pf-key   { color: var(--text-muted); }
+.pf-val   { color: var(--text-primary); font-weight: 600; }
+
+/* Description */
+.project-desc {
+    font-size: .8rem;
+    color: var(--text-muted);
+    margin: 0;
+    padding-top: .5rem;
+    border-top: 1px solid rgba(255,255,255,.06);
+    line-height: 1.5;
+}
+
+/* Risk badge colours */
+.badge-amber { background: rgba(245,158,11,.15); color: #f59e0b; }
+.badge-red   { background: rgba(239,68,68,.15);  color: #ef4444; }
+
+/* Buttons */
+.btn-hero {
+    padding: .5rem 1rem;
+    font-weight: 700;
+    border-radius: 12px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+}
+.btn-hero-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    border: none;
+    box-shadow: 0 8px 15px rgba(108, 99, 255, 0.3);
+}
+.btn-hero-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 20px rgba(108, 99, 255, 0.5);
+    color: white;
+}
+</style>
+}

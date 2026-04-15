@@ -1,23 +1,31 @@
-﻿@page
+@page
 @model RegisterConfirmationModel
 @{
     ViewData["Title"] = "Register confirmation";
 }
 
-<h1>@ViewData["Title"]</h1>
-@{
-    if (@Model.DisplayConfirmAccountLink)
-    {
-<p>
-    This app does not currently have a real email sender registered, see <a href="https://aka.ms/aspaccountconf">these docs</a> for how to configure a real email sender.
-    Normally this would be emailed: <a id="confirm-link" href="@Model.EmailConfirmationUrl">Click here to confirm your account</a>
-</p>
-    }
-    else
-    {
-<p>
-        Please check your email to confirm your account.
-</p>
-    }
-}
-
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card-glass p-5 border-primary-glow text-center">
+            <i class="fa-solid fa-envelope-open-text fa-4x text-accent mb-4"></i>
+            <h2 class="fw-bold mb-3">Confirm Account</h2>
+            
+            @{
+                if (@Model.DisplayConfirmAccountLink)
+                {
+                    <p class="text-muted mb-4">
+                        This app does not currently have a real email sender registered.
+                        Normally this would be emailed: <br />
+                        <a id="confirm-link" href="@Model.EmailConfirmationUrl" class="btn btn-primary mt-3">Click here to confirm your account</a>
+                    </p>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">
+                        Please check your email to confirm your account.
+                    </p>
+                }
+            }
+        </div>
+    </div>
+</div>

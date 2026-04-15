@@ -1,0 +1,71 @@
+@model IEnumerable<ProjectKakel.Models.AuditLog>
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<ProjectKakel.SharedResource> SharedLocalizer
+@{
+    ViewData["Title"] = SharedLocalizer["SecurityAuditTrail"];
+}
+
+<div class="container mt-4">
+    <div class="glass-card p-5 animate__animated animate__fadeIn">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="display-6 fw-bold text-gradient mb-1">@SharedLocalizer["SecurityAuditTrail"]</h1>
+                <p class="text-muted">History of significant security events on your account.</p>
+            </div>
+            <a asp-action="Index" class="btn btn-outline-light btn-sm rounded-pill px-3">
+                <i class="bi bi-arrow-left me-1"></i> Back to Security
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle custom-table">
+                <thead>
+                    <tr>
+                        <th>@SharedLocalizer["Timestamp"]</th>
+                        <th>@SharedLocalizer["Action"]</th>
+                        <th>@SharedLocalizer["Details"]</th>
+                        <th>@SharedLocalizer["IpAddress"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">No security events found.</td>
+                        </tr>
+                    }
+                    @foreach (var log in Model)
+                    {
+                        <tr>
+                            <td class="text-muted small">@log.Timestamp.ToString("MMM dd, yyyy HH:mm")</td>
+                            <td>
+                                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-2 rounded-pill">
+                                    @log.Action
+                                </span>
+                            </td>
+                            <td class="text-muted small">@log.Description</td>
+                            <td class="text-muted small">@log.IpAddress</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .custom-table {
+        color: var(--text-muted);
+    }
+    .custom-table thead th {
+        border-bottom: 2px solid var(--border);
+        color: var(--text-main);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    .custom-table tbody td {
+        border-bottom: 1px solid var(--border);
+        padding: 1rem 0.5rem;
+    }
+</style>

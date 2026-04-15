@@ -1,0 +1,359 @@
+@model ProjectKakel.Models.ViewModels.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = SharedLocalizer["PlatformOverview"];
+}
+
+<div class="row g-4 mb-5">
+    <div class="col-12">
+        <div class="card-glass border-primary-glow p-4">
+            <div class="d-flex align-items-center">
+                <div class="avatar bg-accent-soft me-3" style="width: 52px; height: 52px; font-size: 1.5rem; background: rgba(108, 99, 255, 0.1); color: var(--accent); border-radius: 14px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fa-solid fa-gauge-high"></i>
+                </div>
+                <div>
+                    <h2 class="fw-bold mb-0">@SharedLocalizer["PlatformOverview"]</h2>
+                    <p class="text-muted small mb-0">@SharedLocalizer["SystemHealthDesc"]</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- KEY PERFORMANCE INDICATORS -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card-glass p-4 h-100 position-relative overflow-hidden glass-glow">
+            <div class="position-absolute" style="right: -15px; bottom: -15px; opacity: 0.05; font-size: 5rem;">
+                <i class="fa-solid fa-users"></i>
+            </div>
+            <div class="stat-label mb-2 text-uppercase">@SharedLocalizer["TotalNetworkUsers"]</div>
+            <h2 class="fw-bold mb-1">@Model.TotalUsers</h2>
+            <div class="d-flex flex-column gap-1">
+                <span class="text-green small fw-bold"><i class="fa-solid fa-circle-check me-1"></i> @SharedLocalizer["VerifiedUsersMsg", Model.VerifiedUsers]</span>
+                <span class="text-warning small fw-bold"><i class="fa-solid fa-circle-exclamation me-1"></i> @SharedLocalizer["PendingUsersMsg", Model.UnverifiedUsers]</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card-glass p-4 h-100 position-relative overflow-hidden glass-glow">
+            <div class="position-absolute" style="right: -15px; bottom: -15px; opacity: 0.05; font-size: 5rem;">
+                <i class="fa-solid fa-vault"></i>
+            </div>
+            <div class="stat-label mb-2 text-uppercase">@SharedLocalizer["FiatAssetsAUM"]</div>
+            <h2 class="fw-bold mb-1">@((Model.TotalAvailableFiat + Model.TotalInvestedFiat).ToString("C0"))</h2>
+            <div class="d-flex flex-column gap-1">
+                <span class="text-white text-opacity-75 small">@SharedLocalizer["Start"]: @Model.TotalAvailableFiat.ToString("C0")</span>
+                <span class="text-white text-opacity-75 small">@SharedLocalizer["End"]: @Model.TotalInvestedFiat.ToString("C0")</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card-glass p-4 h-100 position-relative overflow-hidden glass-glow">
+            <div class="position-absolute" style="right: -15px; bottom: -15px; opacity: 0.05; font-size: 5rem;">
+                <i class="fa-brands fa-ethereum"></i>
+            </div>
+            <div class="stat-label mb-2 text-uppercase">@SharedLocalizer["EthereumLiquidity"]</div>
+            <h2 class="fw-bold mb-1">@((Model.TotalPlatformEthereum + Model.TotalStakedEthereum).ToString("0.00")) <small class="text-muted" style="font-size: 1rem;">ETH</small></h2>
+            <div class="d-flex flex-column gap-1">
+                <span class="text-white text-opacity-75 small">Liquid: @Model.TotalPlatformEthereum.ToString("0.00") ETH</span>
+                <span class="text-blue small fw-bold">Staked: @Model.TotalStakedEthereum.ToString("0.00") ETH</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card-glass p-4 h-100 position-relative overflow-hidden border-danger-glow" style="border-color: rgba(239, 68, 68, 0.2);">
+            <div class="position-absolute" style="right: -15px; bottom: -15px; opacity: 0.05; font-size: 5rem;">
+                <i class="fa-solid fa-hand-holding-dollar"></i>
+            </div>
+            <div class="stat-label mb-2 text-uppercase text-danger fw-bold">@SharedLocalizer["SystemLiability"]</div>
+            <h2 class="fw-bold mb-1 text-danger">@Model.TotalOutstandingDebt.ToString("C0")</h2>
+            <span class="text-muted small">@SharedLocalizer["SystemLiabilityDesc"]</span>
+        </div>
+    </div>
+</div>
+
+<!-- OPERATIONAL WIDGETS -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card-glass p-4 h-100 glass-glow border-primary-glow">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="d-flex align-items-center">
+                    <div class="avatar bg-accent-soft me-3" style="width: 40px; height: 40px; border-radius: 10px; color: var(--accent);">
+                        <i class="fa-solid fa-id-card-clip"></i>
+                    </div>
+                    <h5 class="fw-bold mb-0">KYC Status</h5>
+                </div>
+                <span class="stat-badge badge-blue">@Model.KycPendingCount Items</span>
+            </div>
+            <p class="text-muted small mb-4">Review submitted identity documents for compliance and anti-fraud verification.</p>
+            <a asp-action="KycQueue" class="btn btn-hero-primary w-100 py-2 fw-bold" style="border-radius: 12px;">
+                @SharedLocalizer["ViewAll"] <i class="fa-solid fa-arrow-right ms-2 scale-hover"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card-glass p-4 h-100 glass-glow">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="d-flex align-items-center">
+                    <div class="avatar bg-teal-soft me-3" style="width: 40px; height: 40px; border-radius: 10px; color: #14b8a6; background: rgba(20, 184, 166, 0.1);">
+                        <i class="fa-solid fa-building-columns"></i>
+                    </div>
+                    <h5 class="fw-bold mb-0">Credit Market</h5>
+                </div>
+            </div>
+            <div class="mb-4">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted small">@SharedLocalizer["ActiveLoans"]</span>
+                    <span class="fw-bold">@Model.TotalActiveLoans</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted small">@SharedLocalizer["Exposure"]</span>
+                    <span class="fw-bold text-accent">@Model.TotalLoanOutstanding.ToString("C0")</span>
+                </div>
+            </div>
+            <a asp-action="LiquidationMonitor" class="btn btn-outline-light w-100 py-2 fw-bold" style="border-radius: 12px; border-color: var(--border);">
+                @SharedLocalizer["HealthDashboard"]
+            </a>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card-glass p-4 h-100 glass-glow">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="d-flex align-items-center">
+                    <div class="avatar bg-blue-soft me-3" style="width: 40px; height: 40px; border-radius: 10px; color: #3b82f6; background: rgba(59, 130, 246, 0.1);">
+                        <i class="fa-brands fa-stripe-s"></i>
+                    </div>
+                    <h5 class="fw-bold mb-0">@SharedLocalizer["PaymentGateway"]</h5>
+                </div>
+                <span class="badge rounded-pill bg-success px-3 py-1 fw-bold" style="font-size: 0.65rem; background: rgba(16, 185, 129, 0.2) !important;">SANDBOX</span>
+            </div>
+            <p class="text-muted small mb-4">Monitor incoming deposits and wire transfers via the external Stripe infrastructure.</p>
+            <a href="https://dashboard.stripe.com/test/payments" target="_blank" class="btn btn-outline-primary w-100 py-2 fw-bold" style="border-radius: 12px; border-color: rgba(59, 130, 246, 0.3); color: #60a5fa;">
+                Stripe Console <i class="fa-solid fa-up-right-from-square ms-2 small"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- VISUAL ANALYTICS -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card-glass p-4 h-100 glass-glow">
+            <div class="section-header border-bottom border-light border-opacity-10 pb-3 mb-4">
+                <h5 class="section-title mb-0"><i class="fa-solid fa-chart-simple text-accent me-2"></i> @SharedLocalizer["UserVerificationMetrics"]</h5>
+            </div>
+            <div style="position: relative; height: 260px;">
+                <canvas id="userBreakdownChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card-glass p-4 h-100 glass-glow">
+            <div class="section-header border-bottom border-light border-opacity-10 pb-3 mb-4">
+                <h5 class="section-title mb-0"><i class="fa-solid fa-chart-pie text-accent2 me-2"></i> @SharedLocalizer["TreasuryAllocation"]</h5>
+            </div>
+            <div style="position: relative; height: 260px;">
+                <canvas id="capitalChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TOOLS & UTILITIES -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card-glass p-3 h-100 text-center action-card glass-glow">
+            <div class="avatar bg-accent-soft mx-auto mb-2" style="width: 44px; height: 44px; border-radius: 10px; color: var(--accent);">
+                <i class="fa-solid fa-users-gear"></i>
+            </div>
+            <h6 class="fw-bold mb-0">@SharedLocalizer["UserAdmin"]</h6>
+            <a asp-action="Users" class="stretched-link"></a>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-glass p-3 h-100 text-center action-card glass-glow">
+            <div class="avatar bg-warning-soft mx-auto mb-2" style="width: 44px; height: 44px; border-radius: 10px; color: var(--accent3);">
+                <i class="fa-solid fa-shield-virus"></i>
+            </div>
+            <h6 class="fw-bold mb-0">@SharedLocalizer["Compliance"]</h6>
+            <a asp-action="ComplianceQueue" class="stretched-link"></a>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-glass p-3 h-100 text-center action-card glass-glow">
+            <div class="avatar bg-info-soft mx-auto mb-2" style="width: 44px; height: 44px; border-radius: 10px; color: #0ea5e9; background: rgba(14, 165, 233, 0.1);">
+                <i class="fa-solid fa-bullhorn"></i>
+            </div>
+            <h6 class="fw-bold mb-0">@SharedLocalizer["GlobalMessage"]</h6>
+            <a asp-action="BroadcastMessage" class="stretched-link"></a>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-glass p-3 h-100 text-center action-card glass-glow">
+            <div class="avatar bg-purple-soft mx-auto mb-2" style="width: 44px; height: 44px; border-radius: 10px; color: #a855f7; background: rgba(168, 85, 247, 0.1);">
+                <i class="fa-solid fa-sliders"></i>
+            </div>
+            <h6 class="fw-bold mb-0">@SharedLocalizer["PlatformSettings"]</h6>
+            <a asp-action="Settings" class="stretched-link"></a>
+        </div>
+    </div>
+</div>
+
+<!-- RECENT ACTIVITY FEED -->
+<div class="row">
+    <div class="col-12">
+        <div class="card-glass p-0 overflow-hidden glass-glow">
+            <div class="p-4 border-bottom border-light border-opacity-10 d-flex justify-content-between align-items-center">
+                <h5 class="section-title mb-0"><i class="fa-solid fa-timeline text-muted me-2"></i> @SharedLocalizer["AuditLogs"]</h5>
+                <a asp-action="AuditLogs" class="btn btn-link text-accent text-decoration-none small fw-bold">@SharedLocalizer["FullActivityHistory"] <i class="fa-solid fa-chevron-right ms-1 small"></i></a>
+            </div>
+            
+            <div class="table-responsive">
+                @if (Model.RecentActivity.Any())
+                {
+                    <table class="table table-hover table-dark mb-0 align-middle" style="background: transparent;">
+                        <thead class="bg-dark bg-opacity-25">
+                            <tr class="text-muted small" style="font-size: 0.75rem;">
+                                <th class="ps-4 border-0">@SharedLocalizer["TimestampHeader"]</th>
+                                <th class="border-0">@SharedLocalizer["IdentityHeader"]</th>
+                                <th class="border-0">@SharedLocalizer["ActionHeader"]</th>
+                                <th class="border-0 pe-4">@SharedLocalizer["DetailsHeader"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var log in Model.RecentActivity)
+                            {
+                                <tr class="border-light border-opacity-5">
+                                    <td class="ps-4 text-muted small">@log.Timestamp.ToLocalTime().ToString("MMM dd, HH:mm:ss")</td>
+                                    <td>
+                                        @if (log.User != null)
+                                        {
+                                            <span class="small fw-bold text-light">@log.User.Email</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary bg-opacity-25 text-muted small px-2">@SharedLocalizer["SystemLabel"]</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (log.Action.Contains("Ban") || log.Action.Contains("Lockout"))
+                                        {
+                                            <span class="badge-red rounded-pill px-2 py-1 small fw-bold">@SharedLocalizer[log.Action]</span>
+                                        }
+                                        else if (log.Action.Contains("Approve"))
+                                        {
+                                            <span class="badge-green rounded-pill px-2 py-1 small fw-bold">@log.Action</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-light small fw-bold">@log.Action</span>
+                                        }
+                                    </td>
+                                    <td class="text-muted small pe-4 text-truncate" style="max-width: 320px;">@log.Description</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="p-5 text-center text-muted">@SharedLocalizer["NoNotifications"]</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .action-card {
+        transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: 1px solid var(--border);
+    }
+    .action-card:hover {
+        transform: translateY(-8px);
+        background: rgba(255, 255, 255, 0.05) !important;
+        border-color: var(--accent);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+    }
+    .action-card .avatar { transition: all 0.3s ease; }
+    .action-card:hover .avatar { transform: scale(1.1) rotate(5deg); }
+    
+    .table-hover tbody tr:hover {
+        background: rgba(255, 255, 255, 0.02) !important;
+    }
+</style>
+
+@section Scripts {
+<script>
+(function() {
+    const colors = window.getChartThemeColors();
+    Chart.defaults.color = 'rgba(255,255,255,0.5)';
+    Chart.defaults.font.family = 'Outfit, Inter, sans-serif';
+
+    // --- User Breakdown Bar Chart ---
+    const userCtx = document.getElementById('userBreakdownChart');
+    if (userCtx) {
+        new Chart(userCtx, {
+            type: 'bar',
+            data: {
+                labels: ['@SharedLocalizer["VerifiedAccount"]', '@SharedLocalizer["Pending"]'],
+                datasets: [{
+                    label: 'Users',
+                    data: [@Model.VerifiedUsers, @Model.UnverifiedUsers],
+                    backgroundColor: ['rgba(16, 185, 129, 0.5)', 'rgba(245, 158, 11, 0.5)'],
+                    borderColor: ['rgba(16, 185, 129, 1)', 'rgba(245, 158, 11, 1)'],
+                    borderWidth: 2,
+                    borderRadius: 12,
+                    barThickness: 60
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: 'rgba(255,255,255,0.6)' } },
+                    y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { stepSize: 1, color: 'rgba(255,255,255,0.6)' }, beginAtZero: true }
+                }
+            }
+        });
+    }
+
+    // --- Treasury Allocation Doughnut Chart ---
+    const capCtx = document.getElementById('capitalChart');
+    if (capCtx) {
+        new Chart(capCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['@SharedLocalizer["Start"]', '@SharedLocalizer["End"]', '@SharedLocalizer["SystemLiability"]'],
+                datasets: [{
+                    data: [@Model.TotalAvailableFiat.ToString(System.Globalization.CultureInfo.InvariantCulture), @Model.TotalInvestedFiat.ToString(System.Globalization.CultureInfo.InvariantCulture), @Model.TotalOutstandingDebt.ToString(System.Globalization.CultureInfo.InvariantCulture)],
+                    backgroundColor: ['rgba(108, 99, 255, 0.6)', 'rgba(20, 184, 166, 0.6)', 'rgba(239, 68, 68, 0.6)'],
+                    borderColor: ['rgba(108, 99, 255, 1)', 'rgba(20, 184, 166, 1)', 'rgba(239, 68, 68, 1)'],
+                    borderWidth: 2,
+                    hoverOffset: 15
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                cutout: '72%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 10, padding: 25, color: 'rgba(255,255,255,0.7)', font: { size: 12 } } },
+                    tooltip: { 
+                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                        padding: 12,
+                        cornerRadius: 10,
+                        callbacks: { label: function(ctx) { return ' SEK ' + ctx.raw.toLocaleString('sv-SE', {minimumFractionDigits: 0}); } } 
+                    }
+                }
+            }
+        });
+    }
+})();
+</script>
+}

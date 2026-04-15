@@ -1,10 +1,15 @@
-﻿@model string
+@model string
 
 @if (!String.IsNullOrEmpty(Model))
 {
-    var statusMessageClass = Model.StartsWith("Error") ? "danger" : "success";
-    <div class="alert alert-@statusMessageClass alert-dismissible" role="alert">
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        @Model
+    var isError = Model.StartsWith("Error");
+    var statusColor = isError ? "rgba(255,60,60,0.12)" : "rgba(80,200,120,0.12)";
+    var statusBorder = isError ? "rgba(255,60,60,0.3)" : "rgba(80,200,120,0.3)";
+    var statusTextColor = isError ? "#ff6b6b" : "#50c878";
+    var statusIcon = isError ? "fa-circle-xmark" : "fa-circle-check";
+    <div class="p-3 mb-4 rounded-3 d-flex align-items-start gap-3" style="background: @statusColor; border: 1px solid @statusBorder;">
+        <i class="fa @statusIcon mt-1" style="color: @statusTextColor; flex-shrink: 0;"></i>
+        <span style="color: @statusTextColor; font-size: 0.9rem;">@Model</span>
     </div>
 }
+

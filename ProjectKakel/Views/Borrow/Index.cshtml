@@ -1,0 +1,226 @@
+@model ProjectKakel.Models.BorrowViewModel
+@{
+    ViewData["Title"] = "Borrow";
+}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12 mb-4">
+            <h1 class="page-title">@SharedLocalizer["BorrowFunds"]</h1>
+            <p class="page-subtitle">@SharedLocalizer["BorrowDesc"]</p>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.StatusMessage))
+    {
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="alert card-glass @(Model.StatusMessage.StartsWith("Error") ? "border-danger-glow" : "border-success-glow") alert-dismissible fade show d-flex align-items-center gap-3 py-3" role="alert">
+                    <i class="fa @(Model.StatusMessage.StartsWith("Error") ? "fa-circle-xmark text-danger" : "fa-check-circle text-success") fs-4"></i>
+                    <div>
+                        @Model.StatusMessage
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close" style="top: 0; transform: translateY(50%); right: 1rem;"></button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row g-4 mb-4">
+        <!-- Capacity Cards -->
+        <div class="col-md-4">
+            <div class="card-glass p-4 h-100 d-flex flex-column justify-content-between border-eth-glow">
+                <div>
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="icon-circle bg-eth-soft me-3">
+                            <i class="fab fa-ethereum text-eth"></i>
+                        </div>
+                        <h4 class="mb-0">@SharedLocalizer["EthereumCollateral"]</h4>
+                    </div>
+                    <h2 class="display-6 font-weight-bold mb-1 text-eth">@Model.EthereumBalance.ToString("N4") ETH</h2>
+                    <p class="text-muted small">@SharedLocalizer["TotalCollateralDesc"]</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card-glass p-4 h-100 d-flex flex-column justify-content-between border-primary-glow">
+                <div>
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="icon-circle bg-primary-soft me-3">
+                            <i class="fa fa-handshake text-primary"></i>
+                        </div>
+                        <h4 class="mb-0">@SharedLocalizer["BorrowingCapacity"]</h4>
+                    </div>
+                    <h2 class="display-6 font-weight-bold mb-1">$@Model.BorrowingCapacity.ToString("N2")</h2>
+                    <p class="text-muted small">@SharedLocalizer["LtvDesc"]</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card-glass p-4 h-100 d-flex flex-column justify-content-between border-danger-glow">
+                <div>
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="icon-circle bg-danger-soft me-3">
+                            <i class="fa fa-file-invoice-dollar text-danger"></i>
+                        </div>
+                        <h4 class="mb-0">@SharedLocalizer["CurrentDebt"]</h4>
+                    </div>
+                    <h2 class="display-6 font-weight-bold mb-1 text-danger">$@Model.CurrentDebt.ToString("N2")</h2>
+                    <p class="text-muted small">@SharedLocalizer["OutstandingPrincipal"]</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card-glass p-4">
+                <h3 class="card-title mb-4">@SharedLocalizer["RequestLoanCollateral"]</h3>
+                <form asp-action="RequestLoan" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">@SharedLocalizer["LoanAmount"]</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-end-0">$</span>
+                                <input type="number" step="1" asp-for="LoanRequestAmount" id="loanAmount" class="form-control bg-transparent border-start-0" placeholder="0" required min="100" max="@Math.Floor(Model.BorrowingCapacity)" oninput="updateSlider(this.value)">
+                            </div>
+                            <span asp-validation-for="LoanRequestAmount" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <input type="range" class="form-range w-100" id="loanSlider" min="100" max="@Math.Floor(Model.BorrowingCapacity)" step="100" value="1000" oninput="updateInput(this.value)">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-muted">@SharedLocalizer["ReasonForLoan"]</label>
+                        <textarea asp-for="LoanReason" class="form-control bg-transparent" rows="3" placeholder="@SharedLocalizer["LoanReasonPlaceholder"]" required minlength="10"></textarea>
+                        <span asp-validation-for="LoanReason" class="text-danger small"></span>
+                    </div>
+
+                    <div class="card bg-primary-soft border-0 p-3 mb-4">
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <small class="text-muted d-block">@SharedLocalizer["InterestRate"]</small>
+                                <span class="font-weight-bold text-primary">@string.Format(SharedLocalizer["InterestRateApr"].Value, "5.9")</span>
+                            </div>
+                            <div class="col-4">
+                                <small class="text-muted d-block">@SharedLocalizer["MonthlyPayment"]</small>
+                                <span class="font-weight-bold" id="monthlyPayment">$0.00</span>
+                            </div>
+                            <div class="col-4">
+                                <small class="text-muted d-block">@SharedLocalizer["TotalToRepay"]</small>
+                                <span class="font-weight-bold" id="totalRepay">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contract and Liquidation Terms -->
+                    <div class="card card-glass border border-warning border-opacity-25 p-4 mb-4 rounded-3 shadow-sm">
+                        <h5 class="text-warning mb-3">
+                            <i class="fa-solid fa-triangle-exclamation me-2"></i> @SharedLocalizer["TermsConditions"] (@SharedLocalizer["LiquidationRisk"])
+                        </h5>
+                        <div class="text-muted small mb-4 lh-lg" style="max-height: 150px; overflow-y: auto; padding-right: 10px;">
+                            <p>@SharedLocalizer["BorrowTermsIntro"]</p>
+                            <ul>
+                                <li><strong>@SharedLocalizer["BorrowTermsCollateral"]</strong></li>
+                                <li><strong class="text-danger">@SharedLocalizer["BorrowTermsLiquidationDetail"]</strong></li>
+                                <li><strong>@SharedLocalizer["BorrowTermsRates"]</strong></li>
+                                <li><strong>@SharedLocalizer["BorrowTermsRepaymentDetail"]</strong></li>
+                            </ul>
+                            <p class="mb-0">@SharedLocalizer["BorrowTermsBinding"]</p>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input bg-transparent border-secondary" type="checkbox" asp-for="HasAcceptedContract" id="acceptContract">
+                            <label class="form-check-label ms-2" for="acceptContract">
+                                @SharedLocalizer["BorrowTermsAccept"]
+                            </label>
+                            <span asp-validation-for="HasAcceptedContract" class="text-danger small d-block mt-1"></span>
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label text-muted small fw-semibold text-uppercase tracking-wide">@SharedLocalizer["DigitalSignature"]</label>
+                            <input type="text" asp-for="Signature" class="form-control bg-transparent border-secondary shadow-none" placeholder="@SharedLocalizer["BorrowSignaturePlaceholder"]" required>
+                            <span asp-validation-for="Signature" class="text-danger small d-block mt-1"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-3 font-weight-bold shadow-lg" id="submitBtn">
+                        <i class="fa fa-pen-nib me-2"></i> @SharedLocalizer["SignContractRequestLoan"]
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-4 mt-4 mt-lg-0">
+            <div class="card-glass p-4 h-100 border-warning-soft">
+                <h4 class="card-title mb-3"><i class="fa fa-circle-info text-warning me-2"></i> @SharedLocalizer["ImportantInformation"]</h4>
+                <ul class="list-unstyled text-muted small lh-lg">
+                    <li><i class="fa fa-check text-success me-2"></i> @SharedLocalizer["InstantDisbursement"]</li>
+                    <li><i class="fa fa-check text-success me-2"></i> @SharedLocalizer["NoEarlyRepaymentFees"]</li>
+                    <li><i class="fa fa-check text-success me-2"></i> @SharedLocalizer["FlexibleInstallments"]</li>
+                    <li><i class="fa fa-triangle-exclamation text-warning me-2"></i> @SharedLocalizer["MissedPaymentWarning"]</li>
+                </ul>
+                <hr class="my-4 opacity-10">
+                <p class="small text-muted mb-0">@SharedLocalizer["BorrowResponsibly"]</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .icon-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+        .bg-primary-soft { background: rgba(108, 99, 255, 0.15); }
+        .bg-danger-soft { background: rgba(255, 100, 100, 0.15); }
+        .bg-warning-soft { background: rgba(255, 193, 7, 0.05); }
+        .border-primary-glow { border: 1px solid rgba(108, 99, 255, 0.3) !important; box-shadow: 0 0 15px rgba(108, 99, 255, 0.1); }
+        .border-warning-soft { border: 1px solid rgba(255, 193, 7, 0.2) !important; }
+        .form-range::-webkit-slider-thumb { background: var(--accent); }
+        .form-range::-moz-range-thumb { background: var(--accent); }
+        .border-success-glow { border: 1px solid rgba(0, 200, 150, 0.3) !important; box-shadow: 0 0 15px rgba(0, 200, 150, 0.1); }
+        .border-danger-glow { border: 1px solid rgba(255, 100, 100, 0.3) !important; box-shadow: 0 0 15px rgba(255, 100, 100, 0.1); }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        function updateSlider(val) {
+            document.getElementById('loanSlider').value = val;
+            calculatePayments(val);
+        }
+        function updateInput(val) {
+            document.getElementById('loanAmount').value = val;
+            calculatePayments(val);
+        }
+        function calculatePayments(amount) {
+            const annualRate = 0.059;
+            const months = 36; // Constant for demo
+            const monthlyRate = annualRate / 12;
+            
+            if (amount > 0) {
+                const monthly = (amount * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -months));
+                const total = monthly * months;
+                
+                document.getElementById('monthlyPayment').innerText = '$' + monthly.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                document.getElementById('totalRepay').innerText = '$' + total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            } else {
+                document.getElementById('monthlyPayment').innerText = '$0.00';
+                document.getElementById('totalRepay').innerText = '$0.00';
+            }
+        }
+        
+        // Initial calc
+        calculatePayments(1000);
+        document.getElementById('loanAmount').value = 1000;
+    </script>
+}

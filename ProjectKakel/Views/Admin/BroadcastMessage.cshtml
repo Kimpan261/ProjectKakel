@@ -1,0 +1,79 @@
+@{
+    ViewData["Title"] = "Global Communications | ProjectKakel";
+}
+
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card-glass border-primary-glow p-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <div class="avatar bg-accent-soft me-3" style="width: 48px; height: 48px; font-size: 1.5rem; background: rgba(108, 99, 255, 0.1); color: var(--accent); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fa-solid fa-bullhorn"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-0">Broadcast Center</h3>
+                        <p class="text-muted small mb-0">Dispatch platform-wide alerts and strategic updates.</p>
+                    </div>
+                </div>
+                <a asp-action="Index" class="btn btn-back" title="Back to Dashboard">
+                    <i class="fa fa-arrow-left"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card-glass p-5 glass-glow">
+            <form asp-action="BroadcastMessage" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-4 small fw-bold"></div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <label for="type" class="form-label text-muted small text-uppercase fw-bold mb-2">Notification Severity</label>
+                        <select name="type" id="type" class="form-select bg-dark bg-opacity-25 border-secondary border-opacity-50 text-white shadow-none py-2 px-3" style="border-radius: 10px;">
+                            <option value="Info" selected>Information (System Blue)</option>
+                            <option value="Success">Success (Growth Green)</option>
+                            <option value="Warning">Warning (Caution Yellow)</option>
+                            <option value="Critical">Critical (System Red)</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="targetGroup" class="form-label text-muted small text-uppercase fw-bold mb-2">Broadcast Recipient Cluster</label>
+                        <select name="targetGroup" id="targetGroup" class="form-select bg-dark bg-opacity-25 border-secondary border-opacity-50 text-white shadow-none py-2 px-3" style="border-radius: 10px;">
+                            <option value="AllUsers" selected>Entire User Registry</option>
+                            <option value="VerifiedUsers">Identity-Verified Compliance Layer</option>
+                            <option value="UnverifiedUsers">Onboarding Queue (Pending Verification)</option>
+                            <option value="Investors">Active Liquidity Providers</option>
+                            <option value="Borrowers">Platform Credit Users</option>
+                            <option value="Stakers">Consensus Participation Layer (ETH)</option>
+                            <option value="Admins">Core Administrative Cluster</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-5">
+                    <label for="message" class="form-label text-muted small text-uppercase fw-bold mb-2">Payload Content</label>
+                    <textarea name="message" id="message" class="form-control bg-dark bg-opacity-25 border-secondary border-opacity-50 text-white shadow-none p-3" rows="6" required placeholder="Draft your announcement here... Use professional and concise terminology."></textarea>
+                    <div class="mt-3 d-flex align-items-center text-muted small">
+                        <i class="fa-solid fa-circle-info me-2 text-accent"></i>
+                        <span>This transmission will be delivered to the secure notification vault of every target user.</span>
+                    </div>
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-accent py-3 fw-bold shadow-lg" style="border-radius: 12px; letter-spacing: 0.5px;">
+                        <i class="fa-solid fa-paper-plane me-2"></i> INITIATE BROADCAST
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="mt-4 p-4 border border-light border-opacity-10 rounded-4 bg-dark bg-opacity-10 small text-muted">
+            <h6 class="text-white small fw-bold mb-2"><i class="fa-solid fa-shield-halved me-2"></i> Security Protocol</h6>
+            Broadcast actions are immutable and logged in the <a asp-action="AuditLogs" class="text-accent text-decoration-none fw-bold">System Audit Ledger</a>. Ensure content accuracy before execution as transmissions cannot be redacted once dispatched.
+        </div>
+    </div>
+</div>

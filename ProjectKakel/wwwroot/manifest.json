@@ -1,0 +1,16 @@
+{
+  "name": "ProjectKakel",
+  "short_name": "ProjectKakel",
+  "description": "Premium Decentralized Finance & Wealth Management Platform",
+  "start_url": "/Dashboard",
+  "display": "standalone",
+  "background_color": "#0a0e1a",
+  "theme_color": "#6c63ff",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64",
+      "type": "image/x-icon"
+    }
+  ]
+}

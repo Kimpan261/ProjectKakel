@@ -1,0 +1,102 @@
+@model IEnumerable<ProjectKakel.Models.SystemSetting>
+
+@{
+    ViewData["Title"] = "System Architecture | ProjectKakel";
+}
+
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card-glass border-primary-glow p-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <div class="avatar bg-accent-soft me-3" style="width: 48px; height: 48px; font-size: 1.5rem; background: rgba(108, 99, 255, 0.1); color: var(--accent); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fa-solid fa-gears"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-0">System Configuration</h3>
+                        <p class="text-muted small mb-0">Manage global operational parameters and environmental variables.</p>
+                    </div>
+                </div>
+                <a asp-action="Index" class="btn btn-back" title="Back to Dashboard">
+                    <i class="fa fa-arrow-left"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card-glass p-5 mb-5 glass-glow">
+    <form asp-action="SaveSettings" method="post">
+        <div class="row g-4 mb-5">
+            @foreach (var setting in Model)
+            {
+                <div class="col-md-6">
+                    <div class="p-4 border border-light border-opacity-10 rounded-4 h-100 bg-dark bg-opacity-10 hover-border-accent transition-all">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h6 class="text-white fw-bold mb-1">@setting.Key</h6>
+                                @if (!string.IsNullOrEmpty(setting.Description))
+                                {
+                                    <p class="text-muted" style="font-size: 0.75rem; line-height: 1.4;">@setting.Description</p>
+                                }
+                            </div>
+                            <div class="text-accent small"><i class="fa-solid fa-sliders"></i></div>
+                        </div>
+                        
+                        <div class="mt-auto">
+                            @if (setting.Type == "Boolean")
+                            {
+                                <div class="form-check form-switch custom-switch p-0 d-flex align-items-center">
+                                    <input class="form-check-input ms-0 me-3 shadow-none bg-dark bg-opacity-50 border-secondary" type="checkbox" id="setting_@setting.Id" name="setting_@setting.Id" value="True" @(setting.Value == "True" ? "checked" : "")>
+                                    <input type="hidden" name="setting_@setting.Id" value="False" />
+                                    <label class="form-check-label text-muted small fw-bold" for="setting_@setting.Id">@(setting.Value == "True" ? "ENABLED" : "DISABLED")</label>
+                                </div>
+                            }
+                            else if (setting.Type == "Number")
+                            {
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text bg-dark bg-opacity-25 border-secondary border-opacity-50 text-muted"><i class="fa-solid fa-hashtag small"></i></span>
+                                    <input type="number" step="0.01" class="form-control bg-transparent text-white border-secondary border-opacity-50 shadow-none" name="setting_@setting.Id" value="@setting.Value" required>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text bg-dark bg-opacity-25 border-secondary border-opacity-50 text-muted"><i class="fa-solid fa-font small"></i></span>
+                                    <input type="text" class="form-control bg-transparent text-white border-secondary border-opacity-50 shadow-none" name="setting_@setting.Id" value="@setting.Value" required>
+                                </div>
+                            }
+                            <div class="text-end mt-3 border-top border-light border-opacity-5 pt-2">
+                                <small class="text-muted fst-italic" style="font-size: 0.65rem;">Sequence Update: @setting.LastUpdated.ToLocalTime().ToString("MMM dd, HH:mm")</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        
+        <div class="d-flex justify-content-between align-items-center pt-4 border-top border-light border-opacity-10">
+            <p class="text-muted small mb-0"><i class="fa-solid fa-lock me-2 text-warning"></i> Changes require administrative clearance and are logged permanently.</p>
+            <button type="submit" class="btn btn-accent px-5 py-2 fw-bold shadow-lg" style="border-radius: 10px;">
+                <i class="fa-solid fa-cloud-arrow-up me-2"></i> Commit Changes
+            </button>
+        </div>
+    </form>
+</div>
+
+<style>
+    .hover-border-accent { transition: border-color 0.3s ease, transform 0.3s ease; }
+    .hover-border-accent:hover {
+        border-color: rgba(108, 99, 255, 0.4) !important;
+        transform: translateY(-5px);
+    }
+    .custom-switch .form-check-input {
+        width: 3rem;
+        height: 1.5rem;
+        cursor: pointer;
+    }
+    .custom-switch .form-check-input:checked {
+        background-color: var(--accent);
+        border-color: var(--accent);
+    }
+</style>

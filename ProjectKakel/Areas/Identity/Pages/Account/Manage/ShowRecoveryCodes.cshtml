@@ -1,4 +1,4 @@
-﻿@page
+@page
 @model ShowRecoveryCodesModel
 @{
     ViewData["Title"] = "Recovery codes";
@@ -6,20 +6,47 @@
 }
 
 <partial name="_StatusMessage" for="StatusMessage" />
-<h3>@ViewData["Title"]</h3>
-<div class="alert alert-warning" role="alert">
-    <p>
-        <strong>Put these codes in a safe place.</strong>
-    </p>
-    <p>
-        If you lose your device and don't have the recovery codes you will lose access to your account.
-    </p>
-</div>
-<div class="row">
-    <div class="col-md-12">
-        @for (var row = 0; row < Model.RecoveryCodes.Length; row += 2)
-        {
-            <code class="recovery-code">@Model.RecoveryCodes[row]</code><text>&nbsp;</text><code class="recovery-code">@Model.RecoveryCodes[row + 1]</code><br />
-        }
+<div class="row g-4 mb-5">
+    <div class="col-lg-12">
+        <div class="card-glass p-4 border-primary-glow">
+            <div class="d-flex align-items-center mb-4">
+                <div class="avatar bg-accent-soft me-3" style="width: 48px; height: 48px; font-size: 1.5rem; background: rgba(108, 99, 255, 0.1); color: var(--accent); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fa-solid fa-key"></i>
+                </div>
+                <div>
+                    <h4 class="fw-bold mb-0">Recovery Codes</h4>
+                    <p class="text-muted small mb-0">Emergency Account Access</p>
+                </div>
+            </div>
+
+            <div class="alert alert-warning border-0 d-flex align-items-start mb-4" style="background: rgba(245, 158, 11, 0.05); color: #f59e0b; border-radius: 12px;" role="alert">
+                <i class="fa-solid fa-vault me-3 mt-1 fs-5"></i>
+                <div>
+                    <strong class="d-block mb-1">Store these securely!</strong>
+                    <span class="small text-white text-opacity-75">If you lose your 2FA device and don't have these codes, you will be locked out of your account permanently.</span>
+                </div>
+            </div>
+
+            <div class="bg-dark bg-opacity-50 p-4 rounded-4 border border-secondary border-opacity-25 shadow-inner">
+                <div class="row g-3">
+                    @for (var row = 0; row < Model.RecoveryCodes.Length; row += 2)
+                    {
+                        <div class="col-sm-6 text-center">
+                            <code class="recovery-code text-accent fs-5 fw-bold bg-transparent p-0" style="letter-spacing: 2px;">@Model.RecoveryCodes[row]</code>
+                        </div>
+                        <div class="col-sm-6 text-center">
+                            <code class="recovery-code text-accent fs-5 fw-bold bg-transparent p-0" style="letter-spacing: 2px;">@Model.RecoveryCodes[row + 1]</code>
+                        </div>
+                    }
+                </div>
+            </div>
+            
+            <div class="mt-4 d-flex justify-content-center">
+                <button class="btn btn-outline-light px-4 py-2" onclick="window.print()" style="border-radius: 10px; border-color: var(--border);">
+                    <i class="fa-solid fa-print me-2"></i> Print Codes
+                </button>
+                <a asp-page="./TwoFactorAuthentication" class="btn btn-accent ms-3 px-4 py-2 fw-bold" style="border-radius: 10px;">Done</a>
+            </div>
+        </div>
     </div>
 </div>

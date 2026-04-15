@@ -1,0 +1,235 @@
+@model ProjectKakel.Models.TransactionsViewModel
+
+@{
+    ViewData["Title"] = "Transactions";
+}
+
+<div class="page-hero mb-4 animate-fade-in delay-1">
+    <div>
+        <h1 class="page-title">Transaction History</h1>
+        <p class="page-subtitle">Your complete financial activity log</p>
+    </div>
+</div>
+
+<!-- Summary cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card-glass p-4 h-100">
+            <div class="stat-label">Total Credited</div>
+            <div class="stat-value" style="color:var(--green);font-size:1.4rem">+$@Model.TotalCredit.ToString("N2")</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-glass p-4 h-100">
+            <div class="stat-label">Total Debited</div>
+            <div class="stat-value" style="color:var(--red);font-size:1.4rem">-$@Model.TotalDebit.ToString("N2")</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-glass p-4 h-100 border-primary-glow">
+            <div class="stat-label">Net Balance</div>
+            @{
+                var net = Model.TotalCredit - Model.TotalDebit;
+                var netClass = net >= 0 ? "var(--green)" : "var(--red)";
+                var netSign  = net >= 0 ? "+" : "";
+            }
+            <div class="stat-value" style="color:@netClass;font-size:1.4rem">@netSign$@Math.Abs(net).ToString("N2")</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter bar -->
+<div class="card-glass mb-4">
+    <form method="get" action="/Transactions" class="filter-bar">
+        <div class="filter-group">
+            <label class="filter-label">Type</label>
+            <div class="btn-group-filter">
+                @foreach (var t in new[] { "All", "Credit", "Debit" })
+                {
+                    var active = (Model.SelectedType == t) || (t == "All" && string.IsNullOrEmpty(Model.SelectedType)) ? "active" : "";
+                    <a href="/Transactions?type=@t@(Model.SelectedCategoryId.HasValue ? "&categoryId=" + Model.SelectedCategoryId : "")"
+                       class="filter-btn @active">@t</a>
+                }
+            </div>
+        </div>
+        <div class="filter-group">
+            <label class="filter-label" for="catSelect">Category</label>
+            @{
+                var selCatId = Model.SelectedCategoryId;
+            }
+            <select id="catSelect" name="categoryId" class="filter-select" onchange="this.form.submit()">
+                @if (selCatId == null)
+                {
+                    <option value="0" selected>All Categories</option>
+                }
+                else
+                {
+                    <option value="0">All Categories</option>
+                }
+                @foreach (var cat in Model.Categories)
+                {
+                    if (selCatId == cat.Id)
+                    {
+                        <option value="@cat.Id" selected>@cat.CategoryName</option>
+                    }
+                    else
+                    {
+                        <option value="@cat.Id">@cat.CategoryName</option>
+                    }
+                }
+            </select>
+            <input type="hidden" name="type" value="@(Model.SelectedType ?? "All")" />
+        </div>
+        <span style="color:var(--text-muted);font-size:.85rem;align-self:center">
+            @Model.Transactions.Count result@(Model.Transactions.Count != 1 ? "s" : "")
+        </span>
+    </form>
+</div>
+
+<!-- Transactions table -->
+<div class="card-glass animate-fade-in delay-4">
+    @if (!Model.Transactions.Any())
+    {
+        <p style="color:var(--text-muted);text-align:center;padding:2rem">No transactions match your filters.</p>
+    }
+    else
+    {
+        <table class="tx-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <!-- Skeleton Body -->
+            <tbody id="skeletonBody">
+                @for(int i=0; i<6; i++) {
+                    <tr>
+                        <td><div class="skeleton-text" style="width: 80px;"></div></td>
+                        <td><div class="skeleton-text" style="width: 100px; height: 26px; border-radius: 12px;"></div></td>
+                        <td><div class="skeleton-text" style="width: 120px;"></div></td>
+                        <td><div class="skeleton-text" style="width: 180px;"></div></td>
+                        <td><div class="skeleton-text" style="width: 60px;"></div></td>
+                        <td><div class="skeleton-text" style="width: 100px; height: 26px; border-radius: 12px;"></div></td>
+                    </tr>
+                }
+            </tbody>
+            <!-- Actual Data Body -->
+            <tbody id="actualDataBody" style="display: none;">
+                @foreach (var tx in Model.Transactions)
+                {
+                    <tr>
+                        <td style="color:var(--text-muted); font-weight: 500;">@tx.Date.ToString("MMM dd, yyyy")</td>
+                        <td>
+                            <span class="type-pill @(tx.Type == "Credit" ? "pill-credit" : "pill-debit")" style="padding: 4px 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+                                @(tx.Type == "Credit" ? "Deposit/Gain" : "Withdrawal/Stake")
+                            </span>
+                        </td>
+                        <td class="font-weight-500">@tx.Category</td>
+                        <td style="color:var(--text-muted);font-size:.85rem;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+                            @tx.Description
+                        </td>
+                        <td style="font-weight:700; font-size: 1rem; color:@(tx.Type=="Credit" ? "var(--green)" : "var(--text-primary)")">
+                            @(tx.Type == "Credit" ? "+" : "-")$@tx.Amount.ToString("N2")
+                        </td>
+                        <td>
+                            @if(tx.Status == "Completed") {
+                                <span class="stat-badge badge-green"><i class="fa fa-check-circle me-1"></i> Completed</span>
+                            } else if (tx.Status == "Pending") {
+                                <span class="stat-badge" style="background: rgba(245, 158, 11, 0.15); color: var(--accent3);"><i class="fa fa-clock me-1"></i> Pending</span>
+                            } else {
+                                <span class="stat-badge badge-red"><i class="fa fa-circle-xmark me-1"></i> @tx.Status</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+@section Styles {
+<style>
+/* ── Page hero ── */
+.page-hero {
+    display: flex; align-items: center;
+    justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+}
+.page-title    { font-size: 1.6rem; font-weight: 700; color: var(--text-primary); margin: 0; }
+.page-subtitle { font-size: .875rem; color: var(--text-muted); margin: .2rem 0 0; }
+
+/* ── Filter bar ── */
+.filter-bar {
+    display: flex; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap;
+}
+.filter-group  { display: flex; flex-direction: column; gap: .4rem; }
+.filter-label  { font-size: .72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+
+.btn-group-filter { display: flex; gap: .3rem; }
+.filter-btn {
+    padding: .3rem .8rem; border-radius: 20px; font-size: .8rem; font-weight: 600;
+    color: var(--text-muted); background: var(--bg-card2);
+    border: 1px solid var(--border); text-decoration: none;
+    transition: all .15s ease;
+}
+.filter-btn:hover  { color: var(--text-primary); background: var(--bg-card); }
+.filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.filter-select {
+    background: var(--bg-card2); border: 1px solid var(--border);
+    color: var(--text-primary); border-radius: 8px; padding: .3rem .75rem;
+    font-size: .85rem; cursor: pointer; outline: none;
+    transition: border-color .15s;
+}
+.filter-select:hover  { border-color: var(--accent); }
+.filter-select option { background: var(--bg-card); }
+
+/* ── Transactions table ── */
+.tx-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+.tx-table th { 
+    color: var(--text-muted); 
+    font-size: .8rem; 
+    font-weight: 600; 
+    text-transform: uppercase; 
+    letter-spacing: .05em; 
+    padding: 0 16px 12px 16px; 
+    border-bottom: 1px solid var(--border); 
+}
+.tx-table tbody tr { 
+    background: var(--bg-card2); 
+    transition: background .2s ease, transform .2s ease; 
+}
+.tx-table tbody tr:hover { 
+    background: var(--bg-card); 
+    transform: scale(1.01); 
+}
+.tx-table td { 
+    padding: 16px; 
+    vertical-align: middle; 
+}
+.tx-table td:first-child { border-top-left-radius: 12px; border-bottom-left-radius: 12px; }
+.tx-table td:last-child { border-top-right-radius: 12px; border-bottom-right-radius: 12px; }
+
+.pill-credit { background: rgba(52, 211, 153, 0.15); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.3); border-radius: 12px; }
+.pill-debit { background: rgba(248, 113, 113, 0.15); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.3); border-radius: 12px; }
+.badge-green { background: rgba(52, 211, 153, 0.15); color: #34d399; padding: 4px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: 600; }
+.badge-red { background: rgba(248, 113, 113, 0.15); color: #f87171; padding: 4px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: 600; }
+</style>
+<script>
+    // Simulate data loading to show off the skeleton effect
+    document.addEventListener("DOMContentLoaded", function() {
+        setTimeout(function() {
+            var sBody = document.getElementById("skeletonBody");
+            var aBody = document.getElementById("actualDataBody");
+            if (sBody && aBody) {
+                sBody.style.display = 'none';
+                aBody.style.display = '';
+            }
+        }, 800); // 800ms shimmer effect before replacing with dom
+    });
+</script>
+}

@@ -1,4 +1,4 @@
-﻿using ProjectKakel.Models;
+using ProjectKakel.Models;
 using System;
 using System.ComponentModel.DataAnnotations;
 
@@ -21,8 +21,7 @@ public class Transactions
     public DateTime Date { get; set; } = DateTime.Now; // The date when the transaction was made, defaulting to the current date/time
 
     [Required]
-    [MaxLength(10)]
-    public string Type { get; set; } = string.Empty; // The type of transaction, such as "Credit" or "Debit"
+    public TransactionType Type { get; set; } = TransactionType.Credit; // The type of transaction
 
     [MaxLength(500)]
     public string? Description { get; set; } // A brief description or note about the transaction
@@ -59,4 +58,10 @@ public class AssetImpact
     public int Id { get; set; }
     [MaxLength(10)]
     public string? ImpactStatus { get; set; } // Yes or No
+}
+
+public enum TransactionType
+{
+    Credit,
+    Debit
 }

@@ -5,37 +5,46 @@
     ViewData["ActivePage"] = ManageNavPages.Email;
 }
 
-<h3>@ViewData["Title"]</h3>
+<h3 class="fw-bold mb-4">@ViewData["Title"]</h3>
 <partial name="_StatusMessage" for="StatusMessage" />
-<div class="row">
-    <div class="col-md-6">
-        <form id="email-form" method="post">
-            <div asp-validation-summary="All" class="text-danger" role="alert"></div>
-            @if (Model.IsEmailConfirmed)
-            {
-                <div class="form-floating mb-3 input-group">
-                    <input asp-for="Email" class="form-control" placeholder="Please enter your email." disabled />
-                        <div class="input-group-append">
-                            <span class="h-100 input-group-text text-success font-weight-bold">✓</span>
+
+<div class="row g-4 mb-5">
+    <div class="col-lg-8">
+        <div class="card-glass p-4">
+            <h5 class="fw-bold mb-4">Email Address</h5>
+            <form id="email-form" method="post">
+                <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+                
+                @if (Model.IsEmailConfirmed)
+                {
+                    <div class="form-floating mb-3 input-group outline-none">
+                        <input asp-for="Email" class="form-control bg-transparent text-light border-secondary" placeholder="Please enter your email." disabled />
+                        <div class="input-group-append" style="border: 1px solid var(--bs-secondary); border-left: none; border-radius: 0 0.375rem 0.375rem 0;">
+                            <span class="h-100 input-group-text bg-transparent text-success border-0 font-weight-bold d-flex align-items-center">
+                                <i class="fa-solid fa-check ms-1 me-1"></i>
+                            </span>
                         </div>
-                    <label asp-for="Email" class="form-label"></label>
+                        <label asp-for="Email" class="text-white-50"></label>
+                    </div>
+                }
+                else
+                {
+                    <div class="form-floating mb-3">
+                        <input asp-for="Email" class="form-control bg-transparent text-light border-secondary" placeholder="Please enter your email." disabled />
+                        <label asp-for="Email" class="text-white-50"></label>
+                        <button id="email-verification" type="submit" asp-page-handler="SendVerificationEmail" class="btn btn-link text-accent mt-2 p-0 border-0" style="text-decoration: none;">Send verification email</button>
+                    </div>
+                }
+                
+                <div class="form-floating mb-4">
+                    <input asp-for="Input.NewEmail" class="form-control bg-transparent text-light border-secondary" autocomplete="email" aria-required="true" placeholder="Please enter new email." />
+                    <label asp-for="Input.NewEmail" class="text-white-50"></label>
+                    <span asp-validation-for="Input.NewEmail" class="text-danger"></span>
                 </div>
-            }
-            else
-            {
-                <div class="form-floating mb-3">
-                    <input asp-for="Email" class="form-control" placeholder="Please enter your email." disabled />
-                    <label asp-for="Email" class="form-label"></label>
-                    <button id="email-verification" type="submit" asp-page-handler="SendVerificationEmail" class="btn btn-link">Send verification email</button>
-                </div>
-            }
-            <div class="form-floating mb-3">
-                <input asp-for="Input.NewEmail" class="form-control" autocomplete="email" aria-required="true" placeholder="Please enter new email." />
-                <label asp-for="Input.NewEmail" class="form-label"></label>
-                <span asp-validation-for="Input.NewEmail" class="text-danger"></span>
-            </div>
-            <button id="change-email-button" type="submit" asp-page-handler="ChangeEmail" class="w-100 btn btn-lg btn-primary">Change email</button>
-        </form>
+                
+                <button id="change-email-button" type="submit" asp-page-handler="ChangeEmail" class="btn btn-accent w-100 py-3 fw-bold" style="border-radius: 12px;">Change email</button>
+            </form>
+        </div>
     </div>
 </div>
 

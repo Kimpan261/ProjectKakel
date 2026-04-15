@@ -1,0 +1,125 @@
+@model ProjectKakel.Models.EmployeeDashboardViewModel
+@{
+    ViewData["Title"] = "Employee Workspace";
+}
+
+<div class="row">
+    <div class="col-12 mb-4">
+        <h1 class="page-title">Employee Dashboard</h1>
+        <p class="page-subtitle text-muted">Process user verifications and manage customer support requests.</p>
+    </div>
+</div>
+
+@if (TempData["StatusMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["StatusMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card-glass p-4 h-100 border-primary-glow">
+            <h4 class="text-muted mb-2">Total Active Users</h4>
+            <h2 class="display-5" style="color: var(--accent);">@Model.TotalActiveUsers</h2>
+            <p class="text-muted small mt-2">Total registered users</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-glass p-4 h-100">
+            <h4 class="text-muted mb-2">Verified Users</h4>
+            <h2 class="display-5" style="color: var(--accent2);">@Model.TotalVerifiedUsers</h2>
+            <p class="text-muted small mt-2">Fully verified (Identity & AML)</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-glass p-4 h-100">
+            <h4 class="text-muted mb-2">Pending KYC</h4>
+            <h2 class="display-5" style="color: var(--accent3);">@Model.TotalPendingKyc</h2>
+            <p class="text-muted small mt-2">Users requiring verification approval</p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-12">
+        <div class="card-glass p-4">
+            <h4 class="mb-4">Verification Queue</h4>
+            @if (Model.PendingKycUsers.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle custom-table">
+                        <thead>
+                            <tr class="text-muted">
+                                <th>User ID</th>
+                                <th>Email</th>
+                                <th>ID Verified</th>
+                                <th>AML Passed</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in Model.PendingKycUsers)
+                            {
+                                <tr>
+                                    <td><small class="text-muted">@user.Id.Substring(0, 8)...</small></td>
+                                    <td>@user.Email</td>
+                                    <td>
+                                        @if (user.IdentityVerified)
+                                        {
+                                            <span class="badge bg-success">Yes</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">No</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (user.AMLPassed)
+                                        {
+                                            <span class="badge bg-success">Yes</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">No</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <form asp-action="ReviewUser" method="post" class="m-0">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@user.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-success">Approve KYC</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">No pending verifications at this time.</p>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .custom-table {
+        background-color: transparent !important;
+    }
+    .custom-table th {
+        border-bottom: 2px solid var(--border);
+        background-color: transparent;
+    }
+    .custom-table td {
+        border-bottom: 1px solid var(--border);
+        background-color: transparent;
+        color: var(--text-primary);
+    }
+    .custom-table tbody tr:hover td {
+        background-color: var(--bg-card2);
+    }
+</style>

@@ -1,31 +1,54 @@
-﻿@page
+@page
 @model DeletePersonalDataModel
 @{
-    ViewData["Title"] = "Delete Personal Data";
+    ViewData["Title"] = "Delete Account";
     ViewData["ActivePage"] = ManageNavPages.PersonalData;
 }
 
-<h3>@ViewData["Title"]</h3>
-
-<div class="alert alert-warning" role="alert">
-    <p>
-        <strong>Deleting this data will permanently remove your account, and this cannot be recovered.</strong>
-    </p>
-</div>
-
-<div>
-    <form id="delete-user" method="post">
-        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-        @if (Model.RequirePassword)
-        {
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="Please enter your password." />
-                <label asp-for="Input.Password" class="form-label"></label>
-                <span asp-validation-for="Input.Password" class="text-danger"></span>
+<div class="row g-4 mb-5">
+    <div class="col-lg-12">
+        <div class="card-glass p-4 border-danger-glow" style="border-color: rgba(239, 68, 68, 0.3);">
+            <div class="d-flex align-items-center mb-4">
+                <div class="avatar me-3" style="width: 48px; height: 48px; font-size: 1.5rem; background: rgba(239, 68, 68, 0.1); color: var(--red); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fa-solid fa-user-slash"></i>
+                </div>
+                <div>
+                    <h4 class="fw-bold mb-0 text-danger">Confirm Deletion</h4>
+                    <p class="text-muted small mb-0">Identity & Data Removal</p>
+                </div>
             </div>
-        }
-        <button class="w-100 btn btn-lg btn-danger" type="submit">Delete data and close my account</button>
-    </form>
+
+            <div class="alert alert-danger bg-opacity-10 border-danger text-danger mb-4 d-flex align-items-start" role="alert" style="background-color: rgba(239, 68, 68, 0.05); border-radius: 12px;">
+                <i class="fa-solid fa-triangle-exclamation me-3 mt-1 fs-5"></i>
+                <div>
+                    <strong class="d-block mb-1">Permanent Removal</strong>
+                    <span class="small">Deleting your data is permanent and irreversible. All your investments, history, and preferences will be purged from our servers.</span>
+                </div>
+            </div>
+
+            <div class="manage-content-body mt-4">
+                <form id="delete-user" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+                    
+                    @if (Model.RequirePassword)
+                    {
+                        <div class="form-floating mb-4">
+                            <input asp-for="Input.Password" class="form-control bg-transparent text-light border-secondary shadow-none" autocomplete="current-password" aria-required="true" placeholder="Confirm your password" />
+                            <label asp-for="Input.Password" class="text-muted">Current Password</label>
+                            <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                        </div>
+                    }
+                    
+                    <button class="btn btn-danger w-100 py-3 fw-bold" style="border-radius: 12px; box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);" type="submit">
+                        <i class="fa-solid fa-trash-can me-2"></i> Delete Data & Close Account
+                    </button>
+                    <div class="text-center mt-3">
+                        <a asp-page="./PersonalData" class="text-muted small text-decoration-none hover-accent">Nevermind, keep my account</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
 
 @section Scripts {

@@ -1,0 +1,122 @@
+@model ProjectKakel.Models.FinancialsViewModel
+
+@{
+    ViewData["Title"] = "Financials";
+}
+
+<div class="page-hero mb-4">
+    <div>
+        <h1 class="page-title">Platform Financials</h1>
+        <p class="page-subtitle">Track revenue, profit, and investment term sheets</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card-glass text-center p-4">
+            <h5 class="text-muted fw-bold mb-3">Total Revenue</h5>
+            <h2 class="text-success mb-0">+$@Model.TotalRevenue.ToString("N2")</h2>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card-glass text-center p-4">
+            <h5 class="text-muted fw-bold mb-3">Total Profit</h5>
+            <h2 class="text-accent mb-0">+$@Model.TotalProfit.ToString("N2")</h2>
+        </div>
+    </div>
+</div>
+
+<div class="card-glass mb-4">
+    <h5 class="fw-bold mb-4">Latest Financial Reports</h5>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle custom-table mb-0">
+            <thead>
+                <tr>
+                    <th>Company/Project</th>
+                    <th>Date</th>
+                    <th>Revenue</th>
+                    <th>Expenses</th>
+                    <th class="text-end">Profit/Loss</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Financials.Any())
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-4">No financial data available.</td></tr>
+                }
+                @foreach (var fin in Model.Financials)
+                {
+                    <tr>
+                        <td class="fw-bold">@fin.Name</td>
+                        <td>@fin.ReportDate.ToString("MMM dd, yyyy")</td>
+                        <td class="text-success">+$@fin.Revenue.ToString("N2")</td>
+                        <td class="text-danger">-$@fin.Expenses.ToString("N2")</td>
+                        <td class="text-end">
+                            <span class="@(fin.Profit >= 0 ? "text-accent fw-bold" : "text-danger fw-bold")">
+                                @(fin.Profit >= 0 ? "+" : "-")$@Math.Abs(fin.Profit).ToString("N2")
+                            </span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card-glass">
+    <h5 class="fw-bold mb-4">Active Investment Conditions</h5>
+    <div class="row g-3">
+        @if (!Model.Conditions.Any())
+        {
+            <div class="col-12 text-center text-muted py-4">No active conditions listed.</div>
+        }
+        @foreach (var req in Model.Conditions)
+        {
+            <div class="col-lg-6">
+                <div class="p-3 border border-secondary rounded-4" style="background: rgba(255,255,255,0.01);">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="small text-muted text-uppercase fw-bold">ID: @req.OrganizationNumber</span>
+                        <span class="badge border border-primary text-primary bg-primary-soft">@req.InterestPaymentPlan</span>
+                    </div>
+                    <div class="fs-5 fw-bold mb-3">@req.LoanAmount</div>
+                    <div class="row text-muted small">
+                        <div class="col-6">APY: <span class="text-light fw-bold">@req.MonthlyInterest</span></div>
+                        <div class="col-6 text-end">Term: <span class="text-light fw-bold">@req.FlexibleTerm</span></div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+/* Utilities for visuals */
+.bg-primary-soft { background: rgba(59, 130, 246, 0.1); }
+
+/* Custom table styling */
+.custom-table {
+    background-color: transparent !important;
+}
+.custom-table th {
+    border-bottom: 2px solid var(--border);
+    background-color: transparent;
+    color: var(--text-muted);
+    font-size: .8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    padding-bottom: 12px;
+}
+.custom-table td {
+    border-bottom: 1px solid var(--border);
+    background-color: transparent;
+    color: var(--text-primary);
+    padding: 16px;
+}
+.custom-table tbody tr {
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.custom-table tbody tr:hover td {
+    background-color: var(--bg-card2);
+}
+</style>

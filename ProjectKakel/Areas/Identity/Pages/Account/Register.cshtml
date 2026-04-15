@@ -1,69 +1,111 @@
-﻿@page
+@page
 @model ProjectKakel.Areas.Identity.Pages.Account.RegisterModel
 @{
-    ViewData["Title"] = "Register";
+    ViewData["Title"] = SharedLocalizer["RegisterBanner"];
 }
 
-<h1>@ViewData["Title"]</h1>
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card-glass p-5 border-primary-glow">
+            <div class="text-center mb-4">
+                <div class="brand-logo mb-3" style="font-size: 2.5rem; font-weight: 700; color: var(--text-primary); d-flex align-items-center justify-content-center">
+                    <i class="fa-solid fa-hexagon-nodes" style="color: var(--accent); margin-right: 0.5rem;"></i>
+                    Kakel
+                </div>
+                <h2 class="fw-bold">@SharedLocalizer["CreateAccount"]</h2>
+                <p class="text-muted">@SharedLocalizer["PremiumTierApply"]</p>
+            </div>
 
-<div class="row">
-    <div class="col-md-4">
-        <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
-            <h2>Create a new account.</h2>
-            <hr />
-            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input!.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                <label asp-for="Input!.Email">Email</label>
-                <span asp-validation-for="Input!.Email" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input!.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label asp-for="Input!.Password">Password</label>
-                <span asp-validation-for="Input!.Password" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input!.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label asp-for="Input!.ConfirmPassword">Confirm Password</label>
-                <span asp-validation-for="Input!.ConfirmPassword" class="text-danger"></span>
-            </div>
-            <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
-        </form>
-    </div>
-    <div class="col-md-6 col-md-offset-2">
-        <section>
-            <h3>Use another service to register.</h3>
-            <hr />
-            @{
-                if ((Model.ExternalLogins?.Count ?? 0) == 0)
-                {
-                    <div>
-                        <p>
-                            There are no external authentication services configured. See this <a href="https://go.microsoft.com/fwlink/?LinkID=532715">
-                                article
-                                about setting up this ASP.NET application to support logging in via external services
-                            </a>.
-                        </p>
-                    </div>
-                }
-                else
-                {
-                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="form-horizontal">
-                        <div>
-                            <p>
-                                @foreach (var provider in Model.ExternalLogins!)
-                                {
-                                    <button type="submit" class="btn btn-primary" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">@provider.DisplayName</button>
-                                }
-                            </p>
+            <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+                
+                <div class="form-floating mb-3">
+                    <input asp-for="Input!.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" style="background-color: var(--bg-card2); border: 1px solid var(--border); color: var(--text-primary);" />
+                    <label asp-for="Input!.Email" style="color: var(--text-muted)">@SharedLocalizer["EmailAddress"]</label>
+                    <span asp-validation-for="Input!.Email" class="text-danger small"></span>
+                </div>
+                
+                <div class="form-floating mb-3 position-relative">
+                    <input asp-for="Input!.Password" class="form-control" id="passwordInput" autocomplete="new-password" aria-required="true" placeholder="password" style="background-color: var(--bg-card2); border: 1px solid var(--border); color: var(--text-primary);" />
+                    <label asp-for="Input!.Password" style="color: var(--text-muted)">@SharedLocalizer["Password"]</label>
+                    <span asp-validation-for="Input!.Password" class="text-danger small"></span>
+                    
+                    <!-- Password Strength Meter -->
+                    <div class="mt-2 px-1">
+                        <div class="progress" style="height: 6px; background-color: rgba(255,255,255,0.05); border-radius: 3px; overflow: visible;">
+                            <div id="strengthBar" class="progress-bar" role="progressbar" style="width: 0%; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 3px;"></div>
                         </div>
-                    </form>
-                }
-            }
-        </section>
+                        <div class="d-flex justify-content-between align-items-center mt-1">
+                            <div id="strengthText" class="small fw-bold" style="font-size: 0.7rem; color: var(--text-muted); transition: color 0.3s ease;">@SharedLocalizer["PasswordStrength"]</div>
+                            <div id="strengthPercent" class="small fw-bold" style="font-size: 0.7rem; color: var(--text-muted); opacity: 0.6;">0%</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-floating mb-4">
+                    <input asp-for="Input!.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" style="background-color: var(--bg-card2); border: 1px solid var(--border); color: var(--text-primary);" />
+                    <label asp-for="Input!.ConfirmPassword" style="color: var(--text-muted)">@SharedLocalizer["ConfirmPassword"]</label>
+                    <span asp-validation-for="Input!.ConfirmPassword" class="text-danger small"></span>
+                </div>
+                
+                <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary mb-3">@SharedLocalizer["RegisterBanner"] <i class="fa fa-arrow-right ms-2"></i></button>
+
+                <div class="text-center">
+                    <p class="text-muted small mb-0">
+                        @SharedLocalizer["AlreadyHaveAccount"] <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" style="color: var(--accent2); text-decoration: none; font-weight: 600;">@SharedLocalizer["SignIn"]</a>
+                    </p>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('passwordInput').addEventListener('input', function (e) {
+            const password = e.target.value;
+            const bar = document.getElementById('strengthBar');
+            const text = document.getElementById('strengthText');
+            const percent = document.getElementById('strengthPercent');
+            
+            let strength = 0;
+            if (password.length > 0) {
+                if (password.length >= 8) strength += 25;
+                if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength += 25;
+                if (password.match(/\d/)) strength += 25;
+                if (password.match(/[^a-zA-Z\d]/)) strength += 25;
+            }
+            
+            bar.style.width = strength + '%';
+            percent.innerText = strength + '%';
+            
+            if (password.length === 0) {
+                bar.className = 'progress-bar';
+                text.innerText = '@SharedLocalizer["PasswordStrength"]';
+                text.style.color = 'var(--text-muted)';
+                bar.style.boxShadow = 'none';
+            } else if (strength <= 25) {
+                bar.className = 'progress-bar bg-danger';
+                text.innerText = '@SharedLocalizer["StrengthWeak"]';
+                text.style.color = '#ef4444';
+                bar.style.boxShadow = '0 0 10px rgba(239, 68, 68, 0.4)';
+            } else if (strength <= 50) {
+                bar.className = 'progress-bar bg-warning';
+                text.innerText = '@SharedLocalizer["StrengthMedium"]';
+                text.style.color = '#f59e0b';
+                bar.style.boxShadow = '0 0 10px rgba(245, 158, 11, 0.4)';
+            } else if (strength <= 75) {
+                bar.className = 'progress-bar bg-info';
+                text.innerText = '@SharedLocalizer["StrengthStrong"]';
+                text.style.color = '#6c63ff';
+                bar.style.boxShadow = '0 0 10px rgba(108, 99, 255, 0.4)';
+            } else {
+                bar.className = 'progress-bar bg-success';
+                text.innerText = '@SharedLocalizer["StrengthPremium"]';
+                text.style.color = '#10b981';
+                bar.style.boxShadow = '0 0 15px rgba(16, 185, 129, 0.6)';
+            }
+        });
+    </script>
 }

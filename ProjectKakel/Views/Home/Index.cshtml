@@ -1,154 +1,321 @@
-﻿<!DOCTYPE html>
-<html lang="en">
-<head>
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<ProjectKakel.SharedResource> SharedLocalizer
+@{
+    ViewData["Title"] = SharedLocalizer["Home"];
+}
+
+<style>
+    /* ── Hero Section Animations & Base Styles ── */
+    .hero-section {
+        position: relative;
+        padding: 5rem 0;
+        overflow: hidden;
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+    }
+    .hero-glow-blob {
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(circle, rgba(108, 99, 255, 0.15) 0%, rgba(108, 99, 255, 0) 70%);
+        border-radius: 50%;
+        top: -100px;
+        right: -100px;
+        z-index: 0;
+        animation: rotateGlow 20s linear infinite;
+    }
+    .hero-glow-blob-2 {
+        position: absolute;
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(circle, rgba(52, 211, 153, 0.1) 0%, rgba(52, 211, 153, 0) 70%);
+        border-radius: 50%;
+        bottom: -50px;
+        left: -150px;
+        z-index: 0;
+        animation: rotateGlow 15s linear infinite reverse;
+    }
     
-</head>
-<body>
-    <section class="introduction">
-        <div class="row g-0 introduction-container">
-            <div class="col introduction-left">
-                <div class="container-sm">
-                    <h2>We've got you covered</h2>
-                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</p>
-                    <a href="#" class="button button-white-bg">Join now</a>
+    @@keyframes rotateGlow {
+        0% { transform: rotate(0deg) scale(1); }
+        50% { transform: rotate(180deg) scale(1.1); }
+        100% { transform: rotate(360deg) scale(1); }
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+    }
+    .hero-title {
+        font-size: 4.5rem;
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        margin-bottom: 1.5rem;
+    }
+    .hero-subtitle {
+        font-size: 1.25rem;
+        color: var(--text-muted);
+        max-width: 600px;
+        margin-bottom: 2.5rem;
+        line-height: 1.6;
+    }
+
+    /* ── Ticker & Value Cards ── */
+    .asset-card {
+        background: var(--bg-primary-trans);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 1.5rem;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+    .asset-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        border-color: var(--accent);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(108, 99, 255, 0.2);
+    }
+
+    /* ── Features Grid ── */
+    .feature-card {
+        background: var(--bg-primary-trans);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 2.5rem;
+        text-align: center;
+        height: 100%;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .feature-card:hover {
+        background: var(--bg-card);
+        transform: translateY(-12px) scale(1.03);
+        box-shadow: 0 20px 50px rgba(0,0,0,0.4), 0 0 30px rgba(108, 99, 255, 0.1);
+        border-color: var(--accent);
+    }
+    .feature-icon-wrapper {
+        width: 80px;
+        height: 80px;
+        background: rgba(108, 99, 255, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem auto;
+        border: 1px solid rgba(108, 99, 255, 0.2);
+    }
+    .feature-icon {
+        font-size: 2rem;
+        color: var(--accent);
+    }
+
+    /* ── Flow Timeline ── */
+    .step-card {
+        position: relative;
+        padding: 2rem;
+        background: transparent;
+        border-left: 2px solid rgba(108, 99, 255, 0.3);
+        margin-left: 20px;
+    }
+    .step-indicator {
+        position: absolute;
+        left: -21px;
+        top: 32px;
+        width: 40px;
+        height: 40px;
+        background: #0f1016;
+        border: 2px solid var(--accent);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: var(--accent);
+        box-shadow: 0 0 15px rgba(108, 99, 255, 0.4);
+    }
+
+    /* ── Responsive Overrides ── */
+    @@media (max-width: 991px) {
+        .hero-title { font-size: 3rem; }
+        .hero-section { text-align: center; }
+        .hero-assets { margin-top: 3rem; }
+        .btn-group { display: flex; flex-direction: column; width: 100%; gap: 1rem; }
+        .btn-hero { width: 100%; margin: 0 !important; }
+    }
+</style>
+
+<!-- 1. HERO SECTION -->
+<section class="hero-section">
+    <div class="hero-glow-blob"></div>
+    <div class="hero-glow-blob-2"></div>
+    
+    <div class="container hero-content">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-5 mb-lg-0">
+                <h1 class="hero-title gradient-text animate-fade-in">
+                    @SharedLocalizer["HomeHeroTitle"]
+                </h1>
+                <p class="hero-subtitle">@SharedLocalizer["HomeHeroSubtitle"]</p>
+                
+                <div class="btn-group gap-3">
+                    <a href="/Identity/Account/Register" class="btn btn-hero btn-hero-primary block">@SharedLocalizer["HomeStartEarning"]</a>
+                    <a href="#features" class="btn btn-hero btn-hero-primary block">@SharedLocalizer["HomeExploreFeatures"]</a>
                 </div>
             </div>
-            <div class="col introduction-right">
-                <div class="container-fluid introduction-right-top">
-                    <div class="container-sm">
-                        <p>What do we have to offer?</p>
-                        <h2><a href="#" class="button">Learn more</a></h2>
+            
+            <div class="col-lg-6 hero-assets">
+                <div class="row g-3">
+                    <!-- Floating Hero Image -->
+                    <div class="col-12 text-center position-relative">
+                        <!-- Subtle background glow for the image -->
+                        <div class="position-absolute top-50 start-50 translate-middle" style="width: 400px; height: 400px; background: radial-gradient(circle, rgba(108, 99, 255, 0.15) 0%, rgba(108, 99, 255, 0) 70%); border-radius: 50%; z-index: 0;"></div>
+                        
+                        <img src="~/img/hero_finance_balance.png" alt="Kakel Financial Balance" class="img-fluid floating-hero-img position-relative" style="max-height: 500px; z-index: 1; filter: drop-shadow(0 20px 30px rgba(0,0,0,0.5));" />
                     </div>
                 </div>
-                <div class="container-fluid introduction-right-bottom">
-                    <div class="container-sm">
-                        <p>What are you waiting for?</p>
-                        <h2><a href="#" class="button">Join today</a></h2>
-                    </div>
-                </div>
+            </div>
         </div>
-    </section>
-    <div class="container-sm g-0 navigation" role="navigation"> 
-        <nav class="navigation">
-            <a href="" class="button">Home</a>
-            <a href="#" class="button">Our offer</a>
-            <a href="#" class="button">Why us</a>
-            <a href="#" class="button">Contact</a>
-        </nav>
     </div>
-    <section class="fin-safety">
-        <div class="row g-0"> 
-            <div class="col fin-safety-left ">
-                <div class="container-sm">
-                    <h2>Your personal financial safety net online.</h2>
-                    <a href="#" class="button button-white-bg">Join now</a>
-                </div>
-            </div>
-            <div class="col fin-safety-right">
-                <div class="container-sm">
-                    <p>Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes.</p>
+</section>
+
+<!-- Custom Styles for Floating Animation -->
+<style>
+    .floating-hero-img {
+        animation: floatImg 6s ease-in-out infinite;
+    }
+    @@keyframes floatImg {
+        0% { transform: translateY(0px) scale(1); }
+        50% { transform: translateY(-20px) scale(1.02); }
+        100% { transform: translateY(0px) scale(1); }
+    }
+</style>
                 </div>
             </div>
         </div>
-    </section>
-    <section class="projects-carousel">
-        <div id="carouselControls" class="carousel slide h-100" data-bs-ride="carousel" data-bs-interval="100000">
-            <div class="carousel-inner h-100">
-                <div class="carousel-item w-100 h-100 active">
-                    <figure class="h-100">
-                        <img class="w-100" src="./img/Cooptva.jpg" alt="First project" title="First project">
-                        <caption>
-                            <p>~17 000 000$ capitalization</p>
-                            <p>Over 1 000 000$ dividends paid</p>
-                        </caption>
-                    </figure>
-                    <figure class="h-100">
-                        <img class="w-100" src="./img/Coopett.jpg" alt="Second project" title="Second project">
-                        <caption>
-                            <p>~17 000 000$ capitalization</p>
-                            <p>Over 1 000 000$ dividends paid</p>
-                        </caption>
-                    </figure>
-                    <figure class="h-100">
-                        <img class="w-100" src="./img/CoopTre.jpg" alt="Third project" title="Third project">
-                        <caption>
-                            <p>~17 000 000$ capitalization</p>
-                            <p>Over 1 000 000$ dividends paid</p>
-                        </caption>
-                    </figure>
-                </div>
-                <div class="carousel-item w-100 h-100">
-                    <figure class="h-100">
-                        <img class="w-100" src="./img/Coopett.jpg" alt="First project" title="First project">
-                        <caption>
-                            <p>~17 000 000$ capitalization</p>
-                            <p>Over 1 000 000$ dividends paid</p>
-                        </caption>
-                    </figure>
-                    <figure class="h-100">
-                        <img class="w-100" src="./img/Coopett.jpg" alt="Second project" title="Second project">
-                        <caption>
-                            <p>~17 000 000$ capitalization</p>
-                            <p>Over 1 000 000$ dividends paid</p>
-                        </caption>
-                    </figure>
-                    <figure class="h-100">
-                        <img class="w-100" src="./img/Coopett.jpg" alt="Third project" title="Third project">
-                        <caption>
-                            <p>~17 000 000$ capitalization</p>
-                            <p>Over 1 000 000$ dividends paid</p>
-                        </caption>
-                    </figure>
-                </div>
-                <div class="carousel-item w-100 h-100">
-                    <figure class="h-100">
-                        <img class="w-100" src="./img/CoopTre.jpg" alt="First project" title="First project">
-                        <caption>
-                            <p>~17 000 000$ capitalization</p>
-                            <p>Over 1 000 000$ dividends paid</p>
-                        </caption>
-                    </figure>
-                    <figure class="h-100">
-                        <img class="w-100" src="./img/CoopTre.jpg" alt="Second project" title="Second project">
-                        <caption>
-                            <p>~17 000 000$ capitalization</p>
-                            <p>Over 1 000 000$ dividends paid</p>
-                        </caption>
-                    </figure>
-                    <figure class="h-100">
-                        <img class="w-100" src="./img/CoopTre.jpg" alt="Third project" title="Third project">
-                        <caption>
-                            <p>~17 000 000$ capitalization</p>
-                            <p>Over 1 000 000$ dividends paid</p>
-                        </caption>
-                    </figure>
+    </div>
+</section>
+
+<!-- 2. FEATURES SECTION -->
+<section id="features" class="py-5 my-5">
+    <div class="container">
+        <div class="text-center mb-5 pb-3">
+            <h2 class="fw-bold" style="font-size: 2.5rem;">@SharedLocalizer["HomeFeaturesTitle"]</h2>
+            <p class="text-muted fs-5 max-w-700 mx-auto">@SharedLocalizer["HomeFeaturesSubtitle"]</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <i class="fa-solid fa-arrow-trend-up feature-icon"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">@SharedLocalizer["HomeFeatureEarnTitle"]</h4>
+                    <p class="text-muted mb-0">@SharedLocalizer["HomeFeatureEarnDesc"]</p>
                 </div>
             </div>
-            <a class="carousel-control-prev" href="#carouselControls" role="button" data-bs-slide="prev">
-                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-            </a>
-            <a class="carousel-control-next" href="#carouselControls" role="button" data-bs-slide="next">
-                <span class="carousel-control-next-icon" aria-hidden="true"></span>
-            </a>
+            
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <i class="fa-solid fa-hand-holding-dollar feature-icon"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">@SharedLocalizer["HomeFeatureBorrowTitle"]</h4>
+                    <p class="text-muted mb-0">@SharedLocalizer["HomeFeatureBorrowDesc"]</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <i class="fa-solid fa-rotate-right feature-icon"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">@SharedLocalizer["HomeFeatureSwapTitle"]</h4>
+                    <p class="text-muted mb-0">@SharedLocalizer["HomeFeatureSwapDesc"]</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <i class="fa-solid fa-shield-halved feature-icon"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">@SharedLocalizer["HomeFeatureSecureTitle"]</h4>
+                    <p class="text-muted mb-0">@SharedLocalizer["HomeFeatureSecureDesc"]</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <i class="fa-solid fa-id-card-clip feature-icon"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">@SharedLocalizer["HomeFeatureKYCTitle"]</h4>
+                    <p class="text-muted mb-0">@SharedLocalizer["HomeFeatureKYCDesc"]</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <i class="fa-solid fa-chart-line feature-icon"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">@SharedLocalizer["HomeFeatureRealtimeTitle"]</h4>
+                    <p class="text-muted mb-0">@SharedLocalizer["HomeFeatureRealtimeDesc"]</p>
+                </div>
+            </div>
         </div>
-    </section>
-    <section class="about">
-        <h2>About</h2>
-        <p>Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Donec quam felis, ultricies nec, pellentesque eu, pre.</p>
-    </section>
-    <section class="how-it-works">
-        <div class="row g-0">
-            <div class="col c1"><h2>How Does it Work?</h2></div>
-            <div class="col c2"><p>Answer a few questions about yourself.</p></div>
-            <div class="w-100 mobile-layout row-breaker"></div>
-            <div class="col c3"><p>Choose a plan.<br>Get a quote.</p></div>
-            <div class="w-100 desktop-layout row-breaker"></div>
-            <div class="col c4"><p>Answer some questions about your investment history.</p></div>
-            <div class="w-100 mobile-layout row-breaker"></div>
-            <div class="col c5"><p>Wait to get approved.</p></div>
-            <div class="col c6"><p>Done!</p></div>
+    </div>
+</section>
+
+<!-- 3. HOW IT WORKS SECTION -->
+<section class="py-5 mb-5" style="background: rgba(255,255,255,0.01); border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05);">
+    <div class="container py-4">
+        <div class="row align-items-center">
+            <div class="col-lg-5 mb-5 mb-lg-0">
+                <h2 class="fw-bold mb-4" style="font-size: 2.5rem;">@SharedLocalizer["HomeHowWorksTitle"]</h2>
+                <p class="text-muted fs-5 mb-4">@SharedLocalizer["HomeHowWorksSubtitle"]</p>
+                <a href="/Identity/Account/Register" class="btn btn-hero btn-hero-primary mt-2">@SharedLocalizer["HomeHowWorksBtn"]</a>
+            </div>
+            
+            <div class="col-lg-6 offset-lg-1">
+                <div class="step-card">
+                    <div class="step-indicator">1</div>
+                    <h4 class="fw-bold mb-2">@SharedLocalizer["HomeStep1Title"]</h4>
+                    <p class="text-muted mb-0">@SharedLocalizer["HomeStep1Desc"]</p>
+                </div>
+                
+                <div class="step-card">
+                    <div class="step-indicator">2</div>
+                    <h4 class="fw-bold mb-2">@SharedLocalizer["HomeStep2Title"]</h4>
+                    <p class="text-muted mb-0">@SharedLocalizer["HomeStep2Desc"]</p>
+                </div>
+                
+                <div class="step-card" style="border-left-color: transparent;">
+                    <div class="step-indicator">3</div>
+                    <h4 class="fw-bold mb-2 text-accent">@SharedLocalizer["HomeStep3Title"]</h4>
+                    <p class="text-muted mb-0">@SharedLocalizer["HomeStep3Desc"]</p>
+                </div>
+            </div>
         </div>
-    </section>
-    <div class="take-me-up"><a class="take-me-up" href="#">Take me up again!</a></div>
-</body>
-</html>
+    </div>
+</section>
+
+<!-- 4. FINAL CTA -->
+<section class="py-5 text-center mb-5">
+    <div class="container">
+        <div class="card-glass position-relative overflow-hidden p-5" style="border-color: rgba(108, 99, 255, 0.3);">
+            <!-- Glow background inside CTA -->
+            <div style="position: absolute; top: -50%; left: 50%; transform: translateX(-50%); width: 800px; height: 800px; background: radial-gradient(circle, rgba(108, 99, 255, 0.1) 0%, rgba(108, 99, 255, 0) 60%); z-index: 0; pointer-events: none;"></div>
+            
+            <div class="position-relative" style="z-index: 1;">
+                <h2 class="fw-bold mb-3" style="font-size: 2.5rem;">@SharedLocalizer["HomeCTATitle"]</h2>
+                <p class="text-muted fs-5 mb-5 max-w-700 mx-auto">@SharedLocalizer["HomeCTASubtitle"]</p>
+                <a href="/Identity/Account/Register" class="btn btn-hero btn-hero-primary" style="padding: 1.2rem 3rem; font-size: 1.25rem;">@SharedLocalizer["HomeCTABtn"]</a>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,4 +1,4 @@
-﻿@page
+@page
 @using Microsoft.AspNetCore.Http.Features
 @model TwoFactorAuthenticationModel
 @{
@@ -7,7 +7,38 @@
 }
 
 <partial name="_StatusMessage" for="StatusMessage" />
-<h3>@ViewData["Title"]</h3>
+
+<!-- Security Level Overview -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card-glass p-3 text-center h-100" style="border: 1px solid @(Model.Is2faEnabled ? "rgba(80,200,120,0.3)" : "rgba(255,180,50,0.3)");">
+            <div class="mb-2">
+                <i class="fa @(Model.Is2faEnabled ? "fa-shield-check" : "fa-shield-exclamation") fa-2x" style="color: @(Model.Is2faEnabled ? "#50c878" : "#ffb432");"></i>
+            </div>
+            <div class="fw-bold" style="color: @(Model.Is2faEnabled ? "#50c878" : "#ffb432");">@(Model.Is2faEnabled ? "Protected" : "At Risk")</div>
+            <div class="text-muted small">2FA Status</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-glass p-3 text-center h-100">
+            <div class="mb-2"><i class="fa fa-key fa-2x" style="color: var(--accent3);"></i></div>
+            <div class="fw-bold" style="color: var(--accent3);">@Model.RecoveryCodesLeft</div>
+            <div class="text-muted small">Recovery Codes Left</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-glass p-3 text-center h-100">
+            <div class="mb-2"><i class="fa @(Model.HasAuthenticator ? "fa-mobile-screen-button" : "fa-mobile") fa-2x" style="color: var(--accent2);"></i></div>
+            <div class="fw-bold" style="color: var(--accent2);">@(Model.HasAuthenticator ? "Configured" : "Not Set Up")</div>
+            <div class="text-muted small">Authenticator App</div>
+        </div>
+    </div>
+</div>
+
+<div class="card-glass p-4 mb-4">
+    <h3 class="card-title mb-4">
+        <i class="fa fa-shield-halved text-accent me-2"></i> @ViewData["Title"]
+    </h3>
 @{
     var consentFeature = HttpContext.Features.Get<ITrackingConsentFeature>();
     @if (consentFeature?.CanTrack ?? true)
@@ -16,55 +47,60 @@
         {
             if (Model.RecoveryCodesLeft == 0)
             {
-                <div class="alert alert-danger">
-                    <strong>You have no recovery codes left.</strong>
-                    <p>You must <a asp-page="./GenerateRecoveryCodes">generate a new set of recovery codes</a> before you can log in with a recovery code.</p>
+                <div class="alert alert-danger bg-danger text-white border-0">
+                    <strong><i class="fa fa-triangle-exclamation me-2"></i> You have no recovery codes left.</strong>
+                    <p class="mb-0 mt-2">You must <a asp-page="./GenerateRecoveryCodes" class="text-white text-decoration-underline fw-bold">generate a new set of recovery codes</a> before you can log in with a recovery code.</p>
                 </div>
             }
             else if (Model.RecoveryCodesLeft == 1)
             {
-                <div class="alert alert-danger">
-                    <strong>You have 1 recovery code left.</strong>
-                    <p>You can <a asp-page="./GenerateRecoveryCodes">generate a new set of recovery codes</a>.</p>
+                <div class="alert alert-danger bg-danger text-white border-0">
+                    <strong><i class="fa fa-triangle-exclamation me-2"></i> You have 1 recovery code left.</strong>
+                    <p class="mb-0 mt-2">You can <a asp-page="./GenerateRecoveryCodes" class="text-white text-decoration-underline fw-bold">generate a new set of recovery codes</a>.</p>
                 </div>
             }
             else if (Model.RecoveryCodesLeft <= 3)
             {
-                <div class="alert alert-warning">
-                    <strong>You have @Model.RecoveryCodesLeft recovery codes left.</strong>
-                    <p>You should <a asp-page="./GenerateRecoveryCodes">generate a new set of recovery codes</a>.</p>
+                <div class="alert alert-warning border-0" style="background: rgba(255, 193, 7, 0.2); color: #ffc107;">
+                    <strong><i class="fa fa-circle-exclamation me-2"></i> You have @Model.RecoveryCodesLeft recovery codes left.</strong>
+                    <p class="mb-0 mt-2">You should <a asp-page="./GenerateRecoveryCodes" class="text-warning text-decoration-underline fw-bold">generate a new set of recovery codes</a>.</p>
                 </div>
             }
 
-            if (Model.IsMachineRemembered)
-            {
-                <form method="post" style="display: inline-block">
-                    <button type="submit" class="btn btn-primary">Forget this browser</button>
-                </form>
-            }
-            <a asp-page="./Disable2fa" class="btn btn-primary">Disable 2FA</a>
-            <a asp-page="./GenerateRecoveryCodes" class="btn btn-primary">Reset recovery codes</a>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                @if (Model.IsMachineRemembered)
+                {
+                    <form method="post" style="display: inline-block">
+                        <button type="submit" class="btn btn-outline-warning"><i class="fa fa-laptop-code me-1"></i> Forget this browser</button>
+                    </form>
+                }
+                <a asp-page="./Disable2fa" class="btn btn-outline-danger"><i class="fa fa-lock-open me-1"></i> Disable 2FA</a>
+                <a asp-page="./GenerateRecoveryCodes" class="btn btn-outline-info"><i class="fa fa-key me-1"></i> Reset recovery codes</a>
+            </div>
         }
 
-        <h4>Authenticator app</h4>
-        @if (!Model.HasAuthenticator)
-        {
-            <a id="enable-authenticator" asp-page="./EnableAuthenticator" class="btn btn-primary">Add authenticator app</a>
-        }
-        else
-        {
-            <a id="enable-authenticator" asp-page="./EnableAuthenticator" class="btn btn-primary">Set up authenticator app</a>
-            <a id="reset-authenticator" asp-page="./ResetAuthenticator" class="btn btn-primary">Reset authenticator app</a>
-        }
+        <h5 class="mb-3 text-white">Authenticator app</h5>
+        <div class="d-flex flex-wrap gap-2">
+            @if (!Model.HasAuthenticator)
+            {
+                <a id="enable-authenticator" asp-page="./EnableAuthenticator" class="btn btn-primary"><i class="fa fa-qrcode me-2"></i> Add authenticator app</a>
+            }
+            else
+            {
+                <a id="enable-authenticator" asp-page="./EnableAuthenticator" class="btn btn-primary"><i class="fa fa-qrcode me-2"></i> Set up authenticator app</a>
+                <a id="reset-authenticator" asp-page="./ResetAuthenticator" class="btn btn-outline-secondary"><i class="fa fa-rotate-right me-2"></i> Reset authenticator app</a>
+            }
+        </div>
     }
     else
     {
-        <div class="alert alert-danger">
-            <strong>Privacy and cookie policy have not been accepted.</strong>
-            <p>You must accept the policy before you can enable two factor authentication.</p>
+        <div class="alert alert-danger bg-danger text-white border-0">
+            <strong><i class="fa fa-triangle-exclamation me-2"></i> Privacy and cookie policy have not been accepted.</strong>
+            <p class="mb-0 mt-2">You must accept the policy before you can enable two factor authentication.</p>
         </div>
     }
 }
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

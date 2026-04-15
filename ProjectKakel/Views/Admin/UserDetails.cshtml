@@ -1,0 +1,201 @@
+@model ProjectKakel.Models.ApplicationUser
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ProjectKakel.Models.ApplicationUser> UserManager
+@{
+    ViewData["Title"] = SharedLocalizer["UserProfileDetail"];
+    var roles = ViewData["Roles"] as IList<string> ?? new List<string>();
+    var isLockedOut = await UserManager.IsLockedOutAsync(Model);
+}
+
+<div class="container-fluid px-0">
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <div class="card-glass border-primary-glow p-4">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <div class="avatar bg-accent me-4" style="width: 64px; height: 64px; font-size: 2rem; border-radius: 16px;">
+                            @(Model.Email?.Substring(0, 1).ToUpper() ?? "U")
+                        </div>
+                        <div>
+                            <h2 class="fw-bold mb-0">@Model.Email</h2>
+                            <p class="text-muted small mb-0"><i class="fa-solid fa-id-badge me-1"></i> ID: @Model.Id</p>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a asp-action="Users" class="btn btn-back" title="Back to Users List">
+                            <i class="fa fa-arrow-left"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="card-glass h-100 p-4">
+                <div class="section-header border-bottom border-light border-opacity-10 pb-3 mb-4">
+                    <h5 class="section-title mb-0"><i class="fa-solid fa-user-gear text-accent me-2"></i> @SharedLocalizer["AccountInfo"]</h5>
+                </div>
+                
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="stat-label">@SharedLocalizer["SecurityStatus"]</div>
+                        <div class="mt-2">
+                            @if (isLockedOut)
+                            {
+                                <span class="badge-red px-3 py-2 rounded-pill fw-bold" style="background: rgba(239, 68, 68, 0.15); font-size: 0.85rem;">
+                                    <i class="fa-solid fa-ban me-2"></i> @SharedLocalizer["LockedOutBanned"]
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge-green px-3 py-2 rounded-pill fw-bold" style="background: rgba(16, 185, 129, 0.15); font-size: 0.85rem;">
+                                    <i class="fa-solid fa-circle-check me-2"></i> @SharedLocalizer["AccountActive"]
+                                </span>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="stat-label">@SharedLocalizer["AssignedRoles"]</div>
+                        <div class="d-flex flex-wrap gap-2 mt-2">
+                            @if (roles.Any())
+                            {
+                                @foreach (var role in roles)
+                                {
+                                    <span class="badge-blue px-2 py-1 rounded small fw-bold">@role</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted small fst-italic">@SharedLocalizer["NoRolesActive"]</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="stat-label">@SharedLocalizer["VerificationCompliance"]</div>
+                        <div class="card bg-dark bg-opacity-25 border-light border-opacity-10 rounded-4 p-3 mt-2">
+                            <div class="row g-3">
+                                <div class="col-sm-6">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="fa-solid @(Model.IdentityVerified ? "fa-circle-check text-green" : "fa-circle-xmark text-muted") me-2"></i>
+                                        <span class="small @(Model.IdentityVerified ? "text-light" : "text-muted")">@SharedLocalizer["IdentityVerification"]</span>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <i class="fa-solid @(Model.AMLPassed ? "fa-circle-check text-green" : "fa-circle-xmark text-muted") me-2"></i>
+                                        <span class="small @(Model.AMLPassed ? "text-light" : "text-muted")">@SharedLocalizer["AmlCheck"]</span>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="fa-solid @(Model.IsNotPoliticalPerson ? "fa-circle-check text-green" : "fa-circle-xmark text-muted") me-2"></i>
+                                        <span class="small @(Model.IsNotPoliticalPerson ? "text-light" : "text-muted")">@SharedLocalizer["NotPep"]</span>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <i class="fa-solid @(Model.RegulatoryTermsAcceptedAt.HasValue ? "fa-circle-check text-green" : "fa-circle-xmark text-muted") me-2"></i>
+                                        <span class="small @(Model.RegulatoryTermsAcceptedAt.HasValue ? "text-light" : "text-muted")">@SharedLocalizer["ComplianceTermsAccepted"]</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card-glass border-danger-glow h-100 p-4" style="border-color: rgba(239, 68, 68, 0.2);">
+                <div class="section-header border-bottom border-danger border-opacity-10 pb-3 mb-4">
+                    <h5 class="section-title text-danger mb-0"><i class="fa-solid fa-shield-halved me-2"></i> @SharedLocalizer["SecurityControls"]</h5>
+                </div>
+                
+                <form asp-action="ToggleUserLockout" method="post" class="mt-2">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    @if (isLockedOut)
+                    {
+                        <div class="alert alert-danger bg-opacity-10 border-0 small mb-4" style="background: rgba(239, 68, 68, 0.05);">
+                            @SharedLocalizer["UserSuspendedMsg"]
+                        </div>
+                        <button type="submit" class="btn btn-hero-primary w-100 py-3" style="background: linear-gradient(135deg, var(--green), #00d4aa); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);">
+                            <i class="fa-solid fa-unlock me-2"></i> @SharedLocalizer["RestoreAccount"]
+                        </button>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning bg-opacity-10 border-0 small mb-4" style="background: rgba(245, 158, 11, 0.05); color: var(--accent3);">
+                            @SharedLocalizer["SuspendUserWarnMsg"]
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100 py-3 fw-bold" style="border-radius: 12px; box-shadow: 0 8px 20px rgba(239, 68, 68, 0.2);" onclick="return confirm('@SharedLocalizer["SuspendUserConfirm", Model.Email]');">
+                            <i class="fa-solid fa-user-slash me-2"></i> @SharedLocalizer["SuspendUser"]
+                        </button>
+                    }
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <div class="card-glass p-0 overflow-hidden">
+                <div class="p-4 border-bottom border-light border-opacity-10">
+                    <h5 class="section-title mb-0"><i class="fa-solid fa-wallet text-accent me-2"></i> @SharedLocalizer["FinancialLedger"]</h5>
+                </div>
+                
+                <div class="p-4">
+                    <form asp-action="UpdateUserBalances" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-4">
+                                <label class="stat-label">@SharedLocalizer["AvailableBalance"]</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-dark border-secondary text-muted">SEK</span>
+                                    <input type="number" step="0.01" name="availableBalance" class="form-control bg-transparent text-white border-secondary shadow-none" value="@Model.AvailableBalance.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" required />
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="stat-label">@SharedLocalizer["InvestedCapital"]</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-dark border-secondary text-muted">SEK</span>
+                                    <input type="number" step="0.01" name="investedBalance" class="form-control bg-transparent text-white border-secondary shadow-none" value="@Model.InvestedBalance.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" required />
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="stat-label">@SharedLocalizer["CurrentDebtLiability"]</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-dark border-secondary text-muted">SEK</span>
+                                    <input type="number" step="0.01" name="currentDebt" class="form-control bg-transparent text-white border-secondary shadow-none" value="@Model.CurrentDebt.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" required />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stat-label mb-3">@SharedLocalizer["CryptoAssets"]</div>
+                        <div class="row g-4 mb-5">
+                            <div class="col-md-6">
+                                <label class="text-muted small d-block mb-1">@SharedLocalizer["EthLiquid"]</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-dark border-secondary text-white"><i class="fab fa-ethereum"></i></span>
+                                    <input type="number" step="0.000000000000000001" name="ethereumBalance" class="form-control bg-transparent text-white border-secondary shadow-none" value="@Model.EthereumBalance.ToString(System.Globalization.CultureInfo.InvariantCulture)" required />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-muted small d-block mb-1">@SharedLocalizer["StakedAssetsVeth"]</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-dark border-secondary text-white"><i class="fa-solid fa-layer-group"></i></span>
+                                    <input type="number" step="0.000000000000000001" name="stakedEthereum" class="form-control bg-transparent text-white border-secondary shadow-none" value="@Model.StakedEthereum.ToString(System.Globalization.CultureInfo.InvariantCulture)" required />
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top border-light border-opacity-10">
+                            <span class="text-muted small"><i class="fa-solid fa-circle-info me-1"></i> @SharedLocalizer["AccountingVerifyMsg"]</span>
+                            <button type="submit" class="btn btn-hero-primary px-5" onclick="return confirm('@SharedLocalizer["ConfirmLedgerAdjustment", Model.Email]');">
+                                <i class="fa-solid fa-floppy-disk me-2"></i> @SharedLocalizer["UpdateBalanceSheets"]
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

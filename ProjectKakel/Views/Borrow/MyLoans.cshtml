@@ -1,0 +1,145 @@
+@using ProjectKakel.Models
+@model IEnumerable<LoanRecord>
+@{
+    ViewData["Title"] = "My Loans";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    const decimal EthPriceUsd = 3200.50m;
+}
+
+<style>
+    .loan-card {
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 20px;
+        padding: 1.75rem;
+        margin-bottom: 1.25rem;
+        transition: border-color 0.2s;
+    }
+    .loan-card:hover { border-color: rgba(108,99,255,0.3); }
+    .loan-card.paid-off { border-color: rgba(40,220,140,0.25); }
+    .loan-card.defaulted { border-color: rgba(255,95,95,0.35); }
+    .ltv-bar { height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+    .ltv-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+    .repay-form { background: rgba(108,99,255,0.07); border: 1px solid rgba(108,99,255,0.2); border-radius: 14px; padding: 1.25rem; }
+</style>
+
+<div class="container-fluid px-4 py-4">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h3 class="fw-bold text-white mb-1">@SharedLocalizer["MyLoans"]</h3>
+            <p class="text-muted small mb-0">@SharedLocalizer["MyLoansSubtitle"]</p>
+        </div>
+        <a asp-controller="Borrow" asp-action="Index" class="btn btn-sm btn-outline-light px-4">
+            <i class="bi bi-plus-lg me-1"></i>@SharedLocalizer["NewLoan"]
+        </a>
+    </div>
+
+    @if (TempData["StatusMessage"] != null)
+    {
+        var msg = TempData["StatusMessage"]!.ToString()!;
+        var isError = msg.StartsWith("Error");
+        <div class="alert @(isError ? "alert-danger" : "alert-success") alert-dismissible fade show mb-4" role="alert">
+            @msg
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-bank2 fs-1 text-muted"></i>
+            <p class="text-muted mt-3">@SharedLocalizer["NoActiveLoans"]</p>
+        </div>
+    }
+    else
+    {
+        foreach (var loan in Model)
+        {
+            var ltvPercent = loan.CollateralEthAmount > 0
+                ? (double)(loan.OutstandingBalance / (loan.CollateralEthAmount * EthPriceUsd)) * 100
+                : 0;
+            var ltvColor = ltvPercent < 50 ? "#28dc8c" : ltvPercent < 75 ? "#f5a623" : "#ff5f5f";
+            var statusClass = loan.Status == LoanStatus.PaidOff ? "paid-off" : loan.Status == LoanStatus.Defaulted ? "defaulted" : "";
+            var statusBadge = loan.Status == LoanStatus.Active ? "badge bg-primary bg-opacity-25 text-primary"
+                            : loan.Status == LoanStatus.PaidOff ? "badge bg-success bg-opacity-25 text-success"
+                            : "badge bg-danger bg-opacity-25 text-danger";
+
+            <div class="loan-card @statusClass">
+                <div class="row gy-3">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div style="width:44px;height:44px;background:linear-gradient(135deg,#6c63ff,#4facfe);border-radius:12px;display:flex;align-items:center;justify-content:center;">
+                                <i class="bi bi-bank text-white"></i>
+                            </div>
+                            <div>
+                                <div class="fw-semibold text-white">@SharedLocalizer["LoanNumber"]@loan.Id</div>
+                                <span class="@statusBadge px-2 py-1 small border border-opacity-25">@SharedLocalizer[loan.Status.ToString()]</span>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 text-center mb-3">
+                            <div class="col-4">
+                                <div class="text-muted small">@SharedLocalizer["Principal"]</div>
+                                <div class="fw-bold text-white">$@loan.Principal.ToString("N2")</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-muted small">@SharedLocalizer["Outstanding"]</div>
+                                <div class="fw-bold @(loan.OutstandingBalance > loan.Principal ? "text-warning" : "text-white")">$@loan.OutstandingBalance.ToString("N2")</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-muted small">@SharedLocalizer["Rate"]</div>
+                                <div class="fw-bold text-white">@loan.AnnualInterestRate%</div>
+                            </div>
+                        </div>
+
+                        <div class="mb-2">
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>@SharedLocalizer["LtvRatio"]</span>
+                                <span style="color:@ltvColor">@ltvPercent.ToString("F1")%</span>
+                            </div>
+                            <div class="ltv-bar">
+                                <div class="ltv-fill" style="width:@Math.Min(ltvPercent,100)%;background:@ltvColor"></div>
+                            </div>
+                        </div>
+                        <div class="text-muted small">
+                            @SharedLocalizer["CollateralHeader"] @loan.CollateralEthAmount.ToString("F4") ETH ·
+                            @SharedLocalizer["StartedHeader"] @loan.StartDate.ToString("MMM dd, yyyy")
+                        </div>
+                    </div>
+
+                    @if (loan.Status == LoanStatus.Active)
+                    {
+                        <div class="col-md-6">
+                            <div class="repay-form">
+                                <div class="fw-semibold text-white mb-2 small">@SharedLocalizer["MakeRepayment"]</div>
+                                <form asp-action="RepayLoan" asp-controller="Borrow" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="loanId" value="@loan.Id" />
+                                    <div class="input-group mb-2">
+                                        <span class="input-group-text bg-transparent border-secondary text-muted">$</span>
+                                        <input type="number" name="amount" class="form-control bg-transparent text-white border-secondary"
+                                               min="1" max="@loan.OutstandingBalance" step="0.01"
+                                               placeholder="@SharedLocalizer["AmountToRepay"]" required />
+                                    </div>
+                                    <button type="submit" class="btn btn-sm w-100 fw-semibold"
+                                            style="background:linear-gradient(135deg,#28dc8c,#4facfe);border:none;border-radius:8px;color:#fff;">
+                                        <i class="bi bi-arrow-down-circle me-1"></i>@SharedLocalizer["Repay"]
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                    else if (loan.Status == LoanStatus.PaidOff)
+                    {
+                        <div class="col-md-6 d-flex align-items-center justify-content-center">
+                            <div class="text-center">
+                                <i class="bi bi-check-circle-fill text-success fs-2"></i>
+                                <div class="text-success small mt-2">@SharedLocalizer["PaidOffOn"] @loan.PaidOffDate?.ToString("MMM dd, yyyy")</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>

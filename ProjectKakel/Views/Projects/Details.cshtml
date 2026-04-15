@@ -1,0 +1,250 @@
+@model ProjectKakel.Models.ProjectCardViewModel
+
+@{
+    ViewData["Title"] = "Asset Details: " + Model.CompanyName;
+}
+
+<div class="row g-4 mt-2">
+    <!-- Left Column: Asset Info & Chart -->
+    <div class="col-lg-8">
+        <div class="d-flex align-items-center mb-4">
+            <a href="@Url.Action("Index", "Projects")" class="btn-back me-3">
+                <i class="fa fa-arrow-left"></i>
+            </a>
+            <div class="avatar bg-accent me-3" style="width: 50px; height: 50px; font-size: 1.5rem;">
+                @(Model.CompanyName.Substring(0,1).ToUpper())
+            </div>
+            <div>
+                <h2 class="mb-0 text-primary fw-bold" style="font-size: 1.8rem;">@Model.CompanyName</h2>
+                <span class="text-muted small">@Model.AreaName &bull; Risk: @Model.Risk</span>
+            </div>
+            <div class="ms-auto text-end">
+                <div class="text-accent fw-bold" style="font-size: 1.8rem;">@Model.InterestRate%</div>
+                <div class="small text-muted">@Model.InterestType APY</div>
+            </div>
+        </div>
+
+        <!-- Chart Placeholder -->
+        <div class="card-glass mb-4" style="padding: 2rem;">
+            <div class="d-flex justify-content-between mb-3">
+                <h5 class="m-0 fw-bold">Performance History</h5>
+                <div class="btn-group-filter">
+                    <button class="filter-btn">1W</button>
+                    <button class="filter-btn active">1M</button>
+                    <button class="filter-btn">1Y</button>
+                    <button class="filter-btn">ALL</button>
+                </div>
+            </div>
+            <div style="height: 300px; width: 100%; position: relative;">
+                <canvas id="performanceChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Asset Details -->
+        <div class="card-glass mb-4">
+            <h5 class="fw-bold mb-3">Asset Information</h5>
+            <p class="text-muted" style="line-height: 1.6;">
+                @Model.CompanyDescription
+            </p>
+            <div class="row g-3 mt-3">
+                <div class="col-md-6">
+                    <ul class="list-unstyled mb-0">
+                        <li class="d-flex justify-content-between py-2 theme-border-bottom">
+                            <span class="text-muted small text-uppercase">Loan Amount</span>
+                            <span class="fw-bold">@Model.LoanAmount</span>
+                        </li>
+                        <li class="d-flex justify-content-between py-2 theme-border-bottom">
+                            <span class="text-muted small text-uppercase">Loan Owner</span>
+                            <span class="fw-bold">@Model.LoanOwner</span>
+                        </li>
+                        <li class="d-flex justify-content-between py-2">
+                            <span class="text-muted small text-uppercase">Date of Sign</span>
+                            <span class="fw-bold">@Model.DateOfSign</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <ul class="list-unstyled mb-0">
+                        <li class="d-flex justify-content-between py-2 theme-border-bottom">
+                            <span class="text-muted small text-uppercase">LTV</span>
+                            <span class="fw-bold text-accent">@Model.LTV</span>
+                        </li>
+                        <li class="d-flex justify-content-between py-2 theme-border-bottom">
+                            <span class="text-muted small text-uppercase">Securities</span>
+                            <span class="fw-bold">@Model.Securities</span>
+                        </li>
+                        <li class="d-flex justify-content-between py-2">
+                            <span class="text-muted small text-uppercase">Extension</span>
+                            <span class="fw-bold">@Model.ExtensionPossibility</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Buy / Sell / Swap -->
+    <div class="col-lg-4">
+        <div class="card-glass sticky-top" style="top: 100px;">
+            <ul class="nav nav-pills mb-3 w-100 d-flex gap-2" id="tradeTabs" role="tablist">
+                <li class="nav-item flex-fill" role="presentation">
+                    <button class="nav-link w-100 active premium-tab" id="buy-tab" data-bs-toggle="tab" data-bs-target="#buy" type="button" role="tab" style="font-weight: 600; border-radius: 12px; transition: 0.3s;">Buy</button>
+                </li>
+                <li class="nav-item flex-fill" role="presentation">
+                    <button class="nav-link w-100 premium-tab" id="sell-tab" data-bs-toggle="tab" data-bs-target="#sell" type="button" role="tab" style="font-weight: 600; border-radius: 12px; transition: 0.3s;">Sell</button>
+                </li>
+            </ul>
+
+            <div class="tab-content mt-4" id="tradeTabsContent">
+                <!-- Buy Tab -->
+                <div class="tab-pane fade show active" id="buy" role="tabpanel">
+                    <div class="form-group mb-3 position-relative">
+                        <label class="small text-muted mb-1 text-uppercase">You Pay</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent text-muted border-end-0" style="border-color: var(--border)!important;">$</span>
+                            <input type="number" id="payAmount" class="form-control bg-transparent border-start-0 theme-text theme-border" style="font-size: 1.5rem; font-weight: 600; box-shadow: none;" placeholder="0.00" step="0.01" />
+                        </div>
+                    </div>
+                    
+                    <div class="text-center text-muted my-2"><i class="fa fa-arrow-down"></i></div>
+
+                    <div class="form-group mb-4 position-relative">
+                        <label class="small text-muted mb-1 text-uppercase">You Receive (Est.)</label>
+                        <div class="input-group">
+                            <input type="number" id="receiveUnits" class="form-control bg-transparent border-end-0 theme-text theme-border" readonly style="font-size: 1.5rem; font-weight: 600; box-shadow: none;" placeholder="0" />
+                            <span class="input-group-text bg-transparent text-accent fw-bold border-start-0" style="border-color: var(--border)!important;">Units</span>
+                        </div>
+                    </div>
+
+                    <button id="previewBtn" class="btn btn-hero btn-hero-primary w-100 py-3 fw-bold" style="font-size: 1.1rem; border-radius: 12px;">
+                        Preview Purchase
+                    </button>
+                </div>
+                
+                <!-- Sell Tab -->
+                <div class="tab-pane fade" id="sell" role="tabpanel">
+                    <div class="text-center py-5">
+                       <i class="fa fa-lock text-muted mb-3" style="font-size: 2rem;"></i>
+                       <h6 class="text-muted">No holdings found.</h6>
+                       <p class="small text-muted">Purchase this asset first to sell.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4 pt-3 theme-border border-top">
+                <div class="d-flex justify-content-between small text-muted mb-2">
+                    <span>Net Balance:</span>
+                    <span class="fw-bold" style="color: var(--text-primary);">$@Model.AvailableBalance.ToString("N2")</span>
+                </div>
+                <div class="d-flex justify-content-between small text-muted">
+                    <span>Transaction Fee (Excl. Gas):</span>
+                    <span class="fw-bold" style="color: var(--text-primary);">0.5%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Dummy chart implementation
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(59, 130, 246, 0.5)'); // --accent
+        gradient.addColorStop(1, 'rgba(59, 130, 246, 0.0)');
+
+        const myChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: @Html.Raw(Model.ChartLabelsJson),
+                datasets: [{
+                    label: 'Asset Performance ($)',
+                    data: @Html.Raw(Model.ChartValuesJson),
+                    borderColor: '#3b82f6',
+                    backgroundColor: gradient,
+                    borderWidth: 3,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#3b82f6',
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { 
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: window.getChartThemeColors().tooltipBg,
+                        titleColor: window.getChartThemeColors().ticks,
+                        bodyColor: window.getChartThemeColors().tooltipText,
+                        borderColor: 'rgba(255,255,255,0.1)',
+                        borderWidth: 1
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { 
+                            display: true,
+                            color: window.getChartThemeColors().grid,
+                            drawBorder: false
+                        },
+                        ticks: { 
+                            color: window.getChartThemeColors().ticks,
+                            font: { size: 11 }
+                        }
+                    },
+                    y: {
+                        grid: { 
+                            display: true,
+                            color: window.getChartThemeColors().grid,
+                            drawBorder: false
+                        },
+                        ticks: { 
+                            color: window.getChartThemeColors().ticks,
+                            font: { size: 11 }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Investment Estimation Logic
+        const payInput = document.getElementById('payAmount');
+        const receiveInput = document.getElementById('receiveUnits');
+        const previewBtn = document.getElementById('previewBtn');
+        const unitPrice = 1.0; 
+
+        if (payInput && receiveInput) {
+            payInput.addEventListener('input', function() {
+                const amount = parseFloat(this.value) || 0;
+                console.log("Estimation trigger: payAmount=", amount);
+                receiveInput.value = (amount / unitPrice).toFixed(2);
+                
+                const balance = @Model.AvailableBalance.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                if (amount > balance) {
+                    previewBtn.disabled = true;
+                    previewBtn.innerText = 'Insufficient Balance';
+                    this.style.color = 'var(--red)';
+                } else {
+                    previewBtn.disabled = amount <= 0;
+                    previewBtn.innerText = 'Preview Purchase';
+                    this.style.color = 'var(--text-primary)';
+                }
+            });
+        }
+
+        previewBtn.addEventListener('click', function() {
+            const amount = parseFloat(payInput.value) || 0;
+            if (amount > 0) {
+                showToast(`Purchase request for $${amount.toLocaleString()} submitted for review.`, 'success');
+            } else {
+                showToast('Please enter a valid amount.', 'error');
+            }
+        });
+
+        // Tab style toggling is now handled via CSS classes (.premium-tab)
+    </script>
+}

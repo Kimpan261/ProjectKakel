@@ -1,0 +1,168 @@
+@model IEnumerable<ProjectKakel.Models.ApplicationUser>
+
+@{
+    ViewData["Title"] = "Compliance Control Hub";
+}
+
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card-glass border-primary-glow p-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <div class="avatar bg-accent-soft me-3" style="width: 48px; height: 48px; font-size: 1.5rem; background: rgba(108, 99, 255, 0.1); color: var(--accent); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-0">Compliance Queue</h3>
+                        <p class="text-muted small mb-0">Identity verification and AML screening center.</p>
+                    </div>
+                </div>
+                <a asp-action="Index" class="btn btn-back" title="Back to Dashboard">
+                    <i class="fa fa-arrow-left"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card-glass p-0 mb-5 overflow-hidden glass-glow">
+    <div class="p-4 border-bottom border-light border-opacity-10">
+        <form method="get" class="row g-3">
+            <div class="col-md-6 col-lg-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-dark bg-opacity-25 border-secondary border-opacity-50 text-muted">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </span>
+                    <input type="text" name="searchQuery" value="@ViewData["SearchQuery"]" class="form-control bg-transparent text-white border-secondary border-opacity-50 shadow-none" placeholder="Search by email or ID...">
+                    @if (!string.IsNullOrEmpty(ViewData["SearchQuery"]?.ToString()))
+                    {
+                        <a asp-action="ComplianceQueue" class="btn btn-outline-secondary border-opacity-50 border-start-0">
+                            <i class="fa-solid fa-xmark"></i>
+                        </a>
+                    }
+                </div>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-accent px-4 fw-bold">Apply Filter</button>
+            </div>
+        </form>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="table table-hover table-dark mb-0 align-middle" style="background: transparent;">
+            <thead class="bg-dark bg-opacity-25">
+                <tr class="text-muted small" style="font-size: 0.75rem;">
+                    <th class="ps-4 border-0">USER IDENTITY</th>
+                    <th class="border-0">DOCUMENTATION</th>
+                    <th class="border-0">IDENTITY STATUS</th>
+                    <th class="border-0">AML SCREENING</th>
+                    <th class="text-end pe-4 border-0">CONTROLS</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr class="border-light border-opacity-5">
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar bg-accent me-2" style="width: 32px; height: 32px; font-size: 0.8rem; border-radius: 8px;">
+                                    @(user.Email?.Substring(0, 1).ToUpper() ?? "U")
+                                </div>
+                                <span class="fw-bold small text-light">@user.Email</span>
+                            </div>
+                        </td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(user.KycDocumentPath))
+                            {
+                                <a href="@user.KycDocumentPath" target="_blank" class="text-accent text-decoration-none small fw-bold hover-underline">
+                                    <i class="fa-solid fa-file-invoice me-1"></i> Review ID
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-muted small fst-italic"><i class="fa-solid fa-circle-exclamation me-1"></i> No Document</span>
+                            }
+                        </td>
+                        <td>
+                            @if (user.IdentityVerified)
+                            {
+                                <span class="badge-green rounded-pill px-2 py-1 small fw-bold"><i class="fa-solid fa-check me-1"></i> Verified</span>
+                            }
+                            else
+                            {
+                                <span class="badge-blue rounded-pill px-2 py-1 small fw-bold"><i class="fa-solid fa-clock me-1"></i> Pending</span>
+                            }
+                        </td>
+                        <td>
+                            @if (user.AMLPassed)
+                            {
+                                <span class="badge-green rounded-pill px-2 py-1 small fw-bold"><i class="fa-solid fa-shield-check me-1"></i> Passed</span>
+                            }
+                            else
+                            {
+                                <span class="badge-blue rounded-pill px-2 py-1 small fw-bold"><i class="fa-solid fa-magnifying-glass-shield me-1"></i> Screening</span>
+                            }
+                        </td>
+                        <td class="text-end pe-4">
+                            <div class="d-flex justify-content-end gap-2">
+                                @if (!user.IdentityVerified)
+                                {
+                                    <form asp-action="ApproveCompliance" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@user.Id" />
+                                        <input type="hidden" name="type" value="Identity" />
+                                        <button type="submit" class="btn btn-sm btn-outline-success border-opacity-50 px-3" onclick="return confirm('Verify @user.Email?');">
+                                            Verify
+                                        </button>
+                                    </form>
+                                }
+                                @if (!user.AMLPassed)
+                                {
+                                    <form asp-action="ApproveCompliance" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@user.Id" />
+                                        <input type="hidden" name="type" value="AML" />
+                                        <button type="submit" class="btn btn-sm btn-outline-success border-opacity-50 px-3" onclick="return confirm('Clear AML for @user.Email?');">
+                                            Clear AML
+                                        </button>
+                                    </form>
+                                }
+                                <a asp-action="UserDetails" asp-route-id="@user.Id" class="btn btn-icon-only text-muted hover-accent" title="View Full Details">
+                                    <i class="fa-solid fa-chevron-right"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            <i class="fa-solid fa-check-double fa-3x mb-3 text-green text-opacity-50"></i>
+                            <h5 class="text-white">All Clear</h5>
+                            <p class="text-muted small mb-0">No users currently require compliance validation.</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .table-hover tbody tr:hover {
+        background: rgba(255, 255, 255, 0.02) !important;
+    }
+    .btn-icon-only {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        transition: all 0.2s;
+    }
+    .btn-icon-only:hover {
+        background: rgba(108, 99, 255, 0.1);
+        color: var(--accent) !important;
+    }
+</style>

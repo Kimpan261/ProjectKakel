@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 #nullable disable
 
@@ -43,6 +43,13 @@ namespace ProjectKakel.Areas.Identity.Pages.Account.Manage
         ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
         ///     directly from your code. This API may change or be removed in future releases.
         /// </summary>
+        public byte[] ProfilePictureData { get; set; }
+        public string ProfileIconData { get; set; }
+
+        /// <summary>
+        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
+        ///     directly from your code. This API may change or be removed in future releases.
+        /// </summary>
         [BindProperty]
         public InputModel Input { get; set; }
 
@@ -59,6 +66,12 @@ namespace ProjectKakel.Areas.Identity.Pages.Account.Manage
             [Phone]
             [Display(Name = "Phone number")]
             public string PhoneNumber { get; set; }
+
+            [Display(Name = "Profile Picture")]
+            public Microsoft.AspNetCore.Http.IFormFile ProfilePicture { get; set; }
+
+            [Display(Name = "Profile Icon")]
+            public string ProfileIcon { get; set; }
         }
 
         private async Task LoadAsync(ApplicationUser user)
@@ -67,10 +80,13 @@ namespace ProjectKakel.Areas.Identity.Pages.Account.Manage
             var phoneNumber = await _userManager.GetPhoneNumberAsync(user);
 
             Username = userName;
+            ProfilePictureData = user.ProfilePicture;
+            ProfileIconData = user.ProfileIcon;
 
             Input = new InputModel
             {
-                PhoneNumber = phoneNumber
+                PhoneNumber = phoneNumber,
+                ProfileIcon = user.ProfileIcon
             };
         }
 
@@ -110,6 +126,24 @@ namespace ProjectKakel.Areas.Identity.Pages.Account.Manage
                     return RedirectToPage();
                 }
             }
+
+            // Handle Profile Picture Upload
+            if (Input.ProfilePicture != null && Input.ProfilePicture.Length > 0)
+            {
+                using (var dataStream = new System.IO.MemoryStream())
+                {
+                    await Input.ProfilePicture.CopyToAsync(dataStream);
+                    user.ProfilePicture = dataStream.ToArray();
+                }
+            }
+
+            // Handle Profile Icon Selection
+            if (Input.ProfileIcon != user.ProfileIcon)
+            {
+                user.ProfileIcon = Input.ProfileIcon;
+            }
+
+            await _userManager.UpdateAsync(user);
 
             await _signInManager.RefreshSignInAsync(user);
             StatusMessage = "Your profile has been updated";

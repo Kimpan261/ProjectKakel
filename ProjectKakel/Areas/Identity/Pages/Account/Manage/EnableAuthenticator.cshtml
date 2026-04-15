@@ -1,53 +1,111 @@
-﻿@page
+@page
 @model EnableAuthenticatorModel
 @{
-    ViewData["Title"] = "Configure authenticator app";
+    ViewData["Title"] = "Configure Authenticator";
     ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
 }
 
 <partial name="_StatusMessage" for="StatusMessage" />
-<h3>@ViewData["Title"]</h3>
-<div>
-    <p>To use an authenticator app go through the following steps:</p>
-    <ol class="list">
-        <li>
-            <p>
-                Download a two-factor authenticator app like Microsoft Authenticator for
-                <a href="https://go.microsoft.com/fwlink/?Linkid=825072">Android</a> and
-                <a href="https://go.microsoft.com/fwlink/?Linkid=825073">iOS</a> or
-                Google Authenticator for
-                <a href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2&amp;hl=en">Android</a> and
-                <a href="https://itunes.apple.com/us/app/google-authenticator/id388497605?mt=8">iOS</a>.
-            </p>
-        </li>
-        <li>
-            <p>Scan the QR Code or enter this key <kbd>@Model.SharedKey</kbd> into your two factor authenticator app. Spaces and casing do not matter.</p>
-            <div class="alert alert-info">Learn how to <a href="https://go.microsoft.com/fwlink/?Linkid=852423">enable QR code generation</a>.</div>
-            <div id="qrCode"></div>
-            <div id="qrCodeData" data-url="@Model.AuthenticatorUri"></div>
-        </li>
-        <li>
-            <p>
-                Once you have scanned the QR code or input the key above, your two factor authentication app will provide you
-                with a unique code. Enter the code in the confirmation box below.
-            </p>
-            <div class="row">
-                <div class="col-md-6">
-                    <form id="send-code" method="post">
-                        <div class="form-floating mb-3">
-                            <input asp-for="Input.Code" class="form-control" autocomplete="off" placeholder="Please enter the code."/>
-                            <label asp-for="Input.Code" class="control-label form-label">Verification Code</label>
-                            <span asp-validation-for="Input.Code" class="text-danger"></span>
-                        </div>
-                        <button type="submit" class="w-100 btn btn-lg btn-primary">Verify</button>
-                        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-                    </form>
+
+<div class="row g-4 mb-5">
+    <div class="col-lg-12">
+        <div class="card-glass p-1 border-primary-glow">
+            <div class="p-4 border-bottom border-light">
+                <div class="d-flex align-items-center">
+                    <div class="avatar bg-accent-soft me-3" style="width: 48px; height: 48px; font-size: 1.5rem; background: rgba(108, 99, 255, 0.1); color: var(--accent); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fa-solid fa-qrcode"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold mb-0">Enable 2FA</h4>
+                        <p class="text-muted small mb-0">Secure your account with an authenticator app</p>
+                    </div>
                 </div>
             </div>
-        </li>
-    </ol>
+
+            <div class="p-4">
+                <div class="row g-4">
+                    <div class="col-md-7">
+                        <div class="steps-container">
+                            <div class="step-item mb-4">
+                                <h6 class="fw-bold text-light d-flex align-items-center">
+                                    <span class="badge bg-accent me-2" style="width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-size: 0.75rem;">1</span>
+                                    Download App
+                                </h6>
+                                <p class="text-muted small mb-0 ms-4 ps-1">
+                                    Install a 2FA app like <strong>Microsoft Authenticator</strong> or <strong>Google Authenticator</strong> from your device's app store.
+                                </p>
+                            </div>
+
+                            <div class="step-item mb-4">
+                                <h6 class="fw-bold text-light d-flex align-items-center">
+                                    <span class="badge bg-accent me-2" style="width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-size: 0.75rem;">2</span>
+                                    Scan QR Code
+                                </h6>
+                                <p class="text-muted small mb-3 ms-4 ps-1">
+                                    Open your app and scan the code on the right, or enter this manual key:
+                                </p>
+                                <div class="ms-4 ps-1">
+                                    <div class="d-flex align-items-center gap-2 bg-dark bg-opacity-50 p-2 rounded border border-secondary border-opacity-25" style="max-width: fit-content;">
+                                        <code class="text-accent fw-bold" style="letter-spacing: 1px;">@Model.SharedKey</code>
+                                        <button class="btn btn-sm btn-link text-muted p-0" onclick="navigator.clipboard.writeText('@Model.SharedKey'); showToast('Key copied to clipboard', 'info');" title="Copy Key">
+                                            <i class="fa-solid fa-copy"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="step-item">
+                                <h6 class="fw-bold text-light d-flex align-items-center">
+                                    <span class="badge bg-accent me-2" style="width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-size: 0.75rem;">3</span>
+                                    Verify Code
+                                </h6>
+                                <p class="text-muted small mb-3 ms-4 ps-1">
+                                    Enter the 6-digit confirmation code generated by your app below.
+                                </p>
+                                <div class="ms-4 ps-1">
+                                    <form id="send-code" method="post">
+                                        <div class="form-floating mb-3">
+                                            <input asp-for="Input.Code" class="form-control bg-transparent text-white border-secondary shadow-none" autocomplete="off" placeholder="000000" maxlength="6" />
+                                            <label asp-for="Input.Code" class="text-muted">Verification Code</label>
+                                            <span asp-validation-for="Input.Code" class="text-danger small"></span>
+                                        </div>
+                                        <button type="submit" class="btn btn-accent w-100 py-3 fw-bold" style="border-radius: 12px; box-shadow: 0 8px 20px rgba(108, 99, 255, 0.2);">
+                                            Activate 2FA
+                                        </button>
+                                        <div asp-validation-summary="ModelOnly" class="text-danger small mt-2" role="alert"></div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-5 d-flex flex-column align-items-center justify-content-center">
+                        <div class="qr-wrapper p-3 bg-white rounded-4 shadow-lg mb-3" style="border: 4px solid var(--accent);">
+                            <div id="qrCode"></div>
+                        </div>
+                        <div id="qrCodeData" data-url="@Model.AuthenticatorUri"></div>
+                        <p class="text-muted small text-center"><i class="fa-solid fa-camera me-1"></i> Scan with your mobile device</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/qrcode.min.js"></script>
+    <script>
+        (function () {
+            var uri = document.getElementById('qrCodeData').getAttribute('data-url');
+            new QRCode(document.getElementById('qrCode'), {
+                text: uri,
+                width: 220,
+                height: 220,
+                colorDark: '#0a0e1a',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        })();
+    </script>
 }

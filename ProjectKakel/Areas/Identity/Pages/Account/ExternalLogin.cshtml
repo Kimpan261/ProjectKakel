@@ -1,30 +1,33 @@
-﻿@page
+@page
 @model ExternalLoginModel
 @{
     ViewData["Title"] = "Register";
 }
 
-<h1>@ViewData["Title"]</h1>
-<h2 id="external-login-title">Associate your @Model.ProviderDisplayName account.</h2>
-<hr />
-
-<p id="external-login-description" class="text-info">
-    You've successfully authenticated with <strong>@Model.ProviderDisplayName</strong>.
-    Please enter an email address for this site below and click the Register button to finish
-    logging in.
-</p>
-
-<div class="row">
-    <div class="col-md-4">
-        <form asp-page-handler="Confirmation" asp-route-returnUrl="@Model.ReturnUrl" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Email" class="form-control" autocomplete="email" placeholder="Please enter your email."/>
-                <label asp-for="Input.Email" class="form-label"></label>
-                <span asp-validation-for="Input.Email" class="text-danger"></span>
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card-glass p-5 border-primary-glow">
+            <div class="text-center mb-4">
+                <i class="fa-solid fa-link fa-3x text-accent mb-3"></i>
+                <h2 id="external-login-title" class="fw-bold">Associate Account</h2>
+                <p id="external-login-description" class="text-info small">
+                    You've successfully authenticated with <strong>@Model.ProviderDisplayName</strong>.
+                    Please enter an email address for this site below and click the Register button to finish logging in.
+                </p>
             </div>
-            <button type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
-        </form>
+            
+            <form asp-page-handler="Confirmation" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+                
+                <div class="form-floating mb-4">
+                    <input asp-for="Input.Email" class="form-control" autocomplete="email" placeholder="Please enter your email." style="background-color: var(--bg-card2); border: 1px solid var(--border); color: var(--text-primary);" />
+                    <label asp-for="Input.Email" style="color: var(--text-muted)">Email Address</label>
+                    <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                </div>
+                
+                <button type="submit" class="w-100 btn btn-lg btn-primary">Register <i class="fa fa-arrow-right ms-2"></i></button>
+            </form>
+        </div>
     </div>
 </div>
 

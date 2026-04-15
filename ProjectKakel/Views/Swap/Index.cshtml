@@ -1,0 +1,417 @@
+@model ProjectKakel.Models.SwapViewModel
+@{
+    ViewData["Title"] = "Crypto Exchange";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex align-items-center gap-3">
+            <div>
+                <h1 class="page-title gradient-text mb-0">Crypto Exchange</h1>
+                <p class="page-subtitle">Instantly swap between Fiat and Ethereum — zero platform fees</p>
+            </div>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <span class="badge d-flex align-items-center gap-2 px-3 py-2" style="background: rgba(80,200,120,0.15); color: #50c878; border: 1px solid rgba(80,200,120,0.3); border-radius: 20px; font-size: 0.8rem;">
+                    <span class="swap-pulse-dot" style="width:8px;height:8px;border-radius:50%;background:#50c878;display:inline-block;animation:pulseDot 1.5s infinite;"></span>
+                    Live Market
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- LEFT: Price Chart Panel -->
+    <div class="col-lg-7">
+        <div class="card-glass p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-4">
+                <div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fa-brands fa-ethereum fa-lg" style="color: var(--accent3);"></i>
+                        <span class="fw-bold fs-5">ETH / USD</span>
+                    </div>
+                    <div class="mt-1">
+                        <span class="fs-2 fw-bold" id="chartCurrentPrice">@Model.CurrentExchangeRate.ToString("C")</span>
+                        <span class="ms-2 small text-success" id="chartPriceChange">
+                            <i class="fa fa-arrow-trend-up me-1"></i>+2.34%
+                        </span>
+                    </div>
+                </div>
+                <div class="d-flex gap-1" id="chartPeriodBtns">
+                    <button class="btn btn-sm chart-period-btn active" data-period="1d">1D</button>
+                    <button class="btn btn-sm chart-period-btn" data-period="1w">1W</button>
+                    <button class="btn btn-sm chart-period-btn" data-period="1m">1M</button>
+                </div>
+            </div>
+            <div style="position: relative; height: 360px; border-radius: 12px; overflow: hidden;">
+                <!-- TradingView Advanced Chart Widget -->
+                <div class="tradingview-widget-container" style="height:100%;width:100%">
+                    <div class="tradingview-widget-container__widget" style="height:calc(100% - 32px);width:100%"></div>
+                    <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+                    {
+                        "height": "360",
+                        "symbol": "BINANCE:ETHUSD",
+                        "interval": "60",
+                        "timezone": "Etc/UTC",
+                        "theme": "dark",
+                        "style": "1",
+                        "locale": "en",
+                        "allow_symbol_change": false,
+                        "calendar": false,
+                        "hide_top_toolbar": false,
+                        "hide_legend": false,
+                        "backgroundColor": "rgba(13,13,30,0)",
+                        "gridColor": "rgba(255,255,255,0.04)",
+                        "hide_side_toolbar": true,
+                        "save_image": false,
+                        "studies": ["Volume@tv-basicstudies"],
+                        "no_referral_id": true
+                    }
+                    </script>
+                </div>
+            </div>
+            <div class="d-flex justify-content-between mt-3 pt-3 border-top border-secondary">
+                <div class="text-center">
+                    <div class="text-muted small mb-1">24H High</div>
+                    <div class="fw-bold text-success" id="price24High">—</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-muted small mb-1">24H Low</div>
+                    <div class="fw-bold text-danger" id="price24Low">—</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-muted small mb-1">Your ETH</div>
+                    <div class="fw-bold" style="color: var(--accent3);">@Model.CurrentEthBalance.ToString("F4") ETH</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-muted small mb-1">Your Fiat</div>
+                    <div class="fw-bold" style="color: var(--accent);">@Model.CurrentFiatBalance.ToString("C")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: Swap Form Panel -->
+    <div class="col-lg-5">
+        <div class="card-glass h-100 p-0 overflow-hidden">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success bg-success bg-opacity-10 border-success text-success alert-dismissible fade show mx-4 mt-4 mb-0" role="alert">
+                    <i class="fa-solid fa-circle-check me-2"></i> @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <div class="swap-tabs d-flex border-bottom border-white border-opacity-10">
+                <button type="button" class="swap-tab-btn active w-50 py-3 border-0 bg-transparent text-white fw-bold" id="tabMarket">Market</button>
+                <button type="button" class="swap-tab-btn w-50 py-3 border-0 bg-transparent text-muted fw-bold" id="tabLimit">Limit</button>
+            </div>
+
+            <form asp-action="ExecuteSwap" method="post" id="swapForm" class="p-4">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <input type="hidden" id="hdnExchangeRate" value="@Model.CurrentExchangeRate.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                <input type="hidden" id="hdnFiatBal" value="@Model.CurrentFiatBalance.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                <input type="hidden" id="hdnEthBal" value="@Model.CurrentEthBalance.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                <input type="hidden" asp-for="OrderType" id="hdnOrderType" />
+
+                <!-- Direction Toggle -->
+                <div class="mb-4">
+                    <label class="form-label text-muted small fw-semibold text-uppercase tracking-wide mb-2">Swap Direction</label>
+                    <div class="d-flex gap-2">
+                        <input type="radio" class="btn-check" name="Direction" id="dirFiatToEth" value="FiatToEthereum" @(Model.Direction == SwapDirection.FiatToEthereum ? "checked" : "")>
+                        <label class="btn btn-outline-light w-100 py-3 rounded-3 swap-dir-btn" for="dirFiatToEth">
+                            <i class="fa-solid fa-money-bill-wave text-success d-block mb-1"></i>
+                            <small>Fiat <i class="fa-solid fa-arrow-right mx-1"></i> ETH</small>
+                        </label>
+                        <input type="radio" class="btn-check" name="Direction" id="dirEthToFiat" value="EthereumToFiat" @(Model.Direction == SwapDirection.EthereumToFiat ? "checked" : "")>
+                        <label class="btn btn-outline-light w-100 py-3 rounded-3 swap-dir-btn" for="dirEthToFiat">
+                            <i class="fa-brands fa-ethereum text-info d-block mb-1"></i>
+                            <small>ETH <i class="fa-solid fa-arrow-right mx-1"></i> Fiat</small>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- You Pay -->
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <label class="form-label text-muted small fw-semibold text-uppercase mb-0">You Pay</label>
+                        <span class="small text-muted">Balance: <span id="lblAvailableBalance" class="fw-bold text-white">—</span></span>
+                    </div>
+                    <div class="swap-input-box d-flex align-items-center gap-2 p-3 rounded-3" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);">
+                        <span id="currencyPrefix" class="fw-bold fs-5 text-muted" style="min-width: 20px;">$</span>
+                        <input asp-for="Amount" type="number" step="0.00000001" min="0" class="form-control bg-transparent border-0 text-white shadow-none fs-4 fw-bold p-0" placeholder="0.00" id="swapAmount" style="outline: none;">
+                        <button class="btn btn-sm px-2 py-1 fw-bold" type="button" id="btnMax" style="background: rgba(108,99,255,0.2); color: var(--accent); border: 1px solid rgba(108,99,255,0.4); border-radius: 8px; font-size: 0.7rem;">MAX</button>
+                    </div>
+                    <span asp-validation-for="Amount" class="text-danger small mt-1 d-block"></span>
+                </div>
+
+                <!-- Limit Order Specific: Target Price -->
+                <div class="mb-3 d-none" id="limitOrderFields">
+                    <div class="d-flex justify-content-between mb-2">
+                        <label class="form-label text-muted small fw-semibold text-uppercase mb-0">Target Price (USD)</label>
+                        <span class="small text-muted">Current: <span class="fw-bold text-white">$@Model.CurrentExchangeRate.ToString("N2")</span></span>
+                    </div>
+                    <div class="swap-input-box d-flex align-items-center gap-2 p-3 rounded-3" style="background: rgba(108,99,255,0.03); border: 1px solid rgba(108,99,255,0.2);">
+                        <span class="fw-bold fs-5 text-muted" style="min-width: 20px;">$</span>
+                        <input asp-for="TargetPrice" type="number" step="0.01" class="form-control bg-transparent border-0 text-white shadow-none fs-4 fw-bold p-0" placeholder="0.00" id="targetPriceInput" value="@Model.CurrentExchangeRate.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)">
+                    </div>
+                    <span asp-validation-for="TargetPrice" class="text-danger small mt-1 d-block"></span>
+                </div>
+
+                <!-- Swap Arrow Divider -->
+                <div class="text-center my-2" style="position: relative;">
+                    <div class="swap-arrow-btn d-inline-flex justify-content-center align-items-center rounded-circle" id="swapArrowBtn"
+                         style="width: 42px; height: 42px; background: var(--bg-card2); border: 2px solid var(--border); cursor: pointer; transition: all 0.3s ease;">
+                        <i class="fa-solid fa-arrow-down-arrow-up" style="color: var(--accent);"></i>
+                    </div>
+                </div>
+
+                <!-- You Receive -->
+                <div class="mb-4">
+                    <label class="form-label text-muted small fw-semibold text-uppercase mb-2">You Receive (Estimated)</label>
+                    <div class="p-3 rounded-3" style="background: rgba(108,99,255,0.07); border: 1px solid rgba(108,99,255,0.2);">
+                        <div class="fs-4 fw-bold" id="expectedOutput" style="color: var(--accent);">0.000000</div>
+                        <div class="text-muted small mt-1" id="outputCurrencyLabel">ETH</div>
+                    </div>
+                </div>
+
+                <!-- Rate Summary -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center py-2 border-top border-secondary border-opacity-25">
+                        <span class="text-muted small">Exchange Rate</span>
+                        <span class="small fw-bold">1 ETH = @Model.CurrentExchangeRate.ToString("C")</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center py-2 border-top border-secondary border-opacity-25">
+                        <span class="text-muted small">Platform Fee</span>
+                        <span class="small fw-bold text-success"><i class="fa fa-check me-1"></i>0%</span>
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <div>
+                    <button type="submit" id="swapSubmitBtn" class="btn btn-primary btn-lg w-100 fw-bold py-3 rounded-3" style="background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; transition: all 0.3s;">
+                        <i class="fa fa-repeat me-2"></i> <span id="submitBtnText">Execute Swap</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .swap-pulse-dot { animation: pulseDot 1.5s ease-in-out infinite; }
+    @@keyframes pulseDot {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(0.7); }
+    }
+    .chart-period-btn {
+        background: rgba(255,255,255,0.04);
+        color: var(--text-muted);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 8px;
+        font-size: 0.75rem;
+        padding: 4px 10px;
+        transition: all 0.2s;
+    }
+    .chart-period-btn.active, .chart-period-btn:hover {
+        background: rgba(108,99,255,0.25);
+        color: var(--accent);
+        border-color: rgba(108,99,255,0.5);
+    }
+    .swap-arrow-btn:hover {
+        background: rgba(108,99,255,0.2) !important;
+        border-color: var(--accent) !important;
+        transform: rotate(180deg);
+    }
+    #swapSubmitBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(108,99,255,0.4);
+    }
+    .swap-input-box:focus-within {
+        border-color: rgba(108,99,255,0.5) !important;
+        box-shadow: 0 0 0 3px rgba(108,99,255,0.15);
+    }
+    .swap-tab-btn {
+        transition: all 0.3s;
+        border-bottom: 2px solid transparent !important;
+        position: relative;
+    }
+    .swap-tab-btn.active {
+        color: var(--accent) !important;
+        border-bottom: 2px solid var(--accent) !important;
+        background: rgba(108,99,255,0.05) !important;
+    }
+    .swap-tab-btn:hover:not(.active) {
+        color: #fff !important;
+        background: rgba(255,255,255,0.02);
+    }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const rate = parseFloat(document.getElementById('hdnExchangeRate').value);
+        const fiatBal = parseFloat(document.getElementById('hdnFiatBal').value);
+        const ethBal = parseFloat(document.getElementById('hdnEthBal').value);
+        const amountInput = document.getElementById('swapAmount');
+        const expectedOutput = document.getElementById('expectedOutput');
+        const prefix = document.getElementById('currencyPrefix');
+        const availableLabel = document.getElementById('lblAvailableBalance');
+        const outputLabel = document.getElementById('outputCurrencyLabel');
+        const radioFiatToEth = document.getElementById('dirFiatToEth');
+        const radioEthToFiat = document.getElementById('dirEthToFiat');
+        const btnMax = document.getElementById('btnMax');
+        
+        // Limit Order Elements
+        const hdnOrderType = document.getElementById('hdnOrderType');
+        const tabMarket = document.getElementById('tabMarket');
+        const tabLimit = document.getElementById('tabLimit');
+        const limitFields = document.getElementById('limitOrderFields');
+        const targetPriceInput = document.getElementById('targetPriceInput');
+        const submitBtnText = document.getElementById('submitBtnText');
+
+        function isFiatToEth() { return radioFiatToEth.checked; }
+        function isLimitOrder() { return hdnOrderType.value === 'Limit'; }
+
+        function updateUI() {
+            const ftoe = isFiatToEth();
+            const isLimit = isLimitOrder();
+            
+            prefix.innerText = ftoe ? '$' : 'Ξ';
+            outputLabel.innerText = ftoe ? 'ETH' : 'USD';
+            availableLabel.innerText = ftoe
+                ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(fiatBal)
+                : ethBal.toFixed(6) + ' ETH';
+            
+            const amount = parseFloat(amountInput.value) || 0;
+            const executionPrice = isLimit ? (parseFloat(targetPriceInput.value) || rate) : rate;
+            
+            const result = ftoe ? amount / executionPrice : amount * executionPrice;
+            expectedOutput.innerText = ftoe
+                ? result.toFixed(6)
+                : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(result);
+        }
+
+        function setOrderType(type) {
+            hdnOrderType.value = type;
+            if (type === 'Limit') {
+                tabLimit.classList.add('active');
+                tabLimit.classList.remove('text-muted');
+                tabMarket.classList.remove('active');
+                tabMarket.classList.add('text-muted');
+                limitFields.classList.remove('d-none');
+                submitBtnText.innerText = 'Place Limit Order';
+            } else {
+                tabMarket.classList.add('active');
+                tabMarket.classList.remove('text-muted');
+                tabLimit.classList.remove('active');
+                tabLimit.classList.add('text-muted');
+                limitFields.classList.add('d-none');
+                submitBtnText.innerText = 'Execute Swap';
+            }
+            updateUI();
+        }
+
+        amountInput.addEventListener('input', updateUI);
+        targetPriceInput.addEventListener('input', updateUI);
+        
+        tabMarket.addEventListener('click', () => setOrderType('Market'));
+        tabLimit.addEventListener('click', () => setOrderType('Limit'));
+
+        radioFiatToEth.addEventListener('change', function() { amountInput.value = ''; updateUI(); });
+        radioEthToFiat.addEventListener('change', function() { amountInput.value = ''; updateUI(); });
+        btnMax.addEventListener('click', function() {
+            amountInput.value = isFiatToEth() ? fiatBal : ethBal;
+            updateUI();
+        });
+
+        // Swap arrow flip shortcut
+        document.getElementById('swapArrowBtn')?.addEventListener('click', function() {
+            if (radioFiatToEth.checked) { radioEthToFiat.checked = true; }
+            else { radioFiatToEth.checked = true; }
+            amountInput.value = '';
+            updateUI();
+        });
+
+        // --- Price Chart ---
+        function generatePriceHistory(basePrice, points, volatility) {
+            const data = [], labels = [];
+            let price = basePrice * (1 - volatility * 0.5);
+            const now = new Date();
+            for (let i = points - 1; i >= 0; i--) {
+                price += (Math.random() - 0.48) * basePrice * volatility;
+                price = Math.max(price, basePrice * 0.8);
+                data.push(parseFloat(price.toFixed(2)));
+                const d = new Date(now.getTime() - i * (86400000 / points));
+                labels.push(d.getHours().toString().padStart(2,'0') + ':00');
+            }
+            data[data.length - 1] = basePrice;
+            return { data, labels };
+        }
+
+        let currentHistory = generatePriceHistory(rate, 48, 0.02);
+        const high24 = Math.max(...currentHistory.data);
+        const low24 = Math.min(...currentHistory.data);
+        document.getElementById('price24High').innerText = '$' + high24.toLocaleString('en-US', {minimumFractionDigits:2});
+        document.getElementById('price24Low').innerText = '$' + low24.toLocaleString('en-US', {minimumFractionDigits:2});
+        document.getElementById('chartCurrentPrice').innerText = '$' + rate.toLocaleString('en-US', {minimumFractionDigits:2});
+
+        const priceCtx = document.getElementById('priceChart');
+        let priceChart;
+        if (priceCtx) {
+            const gradient = priceCtx.getContext('2d').createLinearGradient(0, 0, 0, 280);
+            gradient.addColorStop(0, 'rgba(108,99,255,0.4)');
+            gradient.addColorStop(1, 'rgba(108,99,255,0)');
+
+            priceChart = new Chart(priceCtx, {
+                type: 'line',
+                data: {
+                    labels: currentHistory.labels,
+                    datasets: [{
+                        label: 'ETH Price',
+                        data: currentHistory.data,
+                        borderColor: 'rgba(108,99,255,1)',
+                        backgroundColor: gradient,
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        pointHoverRadius: 5,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { mode: 'index', intersect: false, callbacks: { label: ctx => ' $' + ctx.raw.toLocaleString('en-US', {minimumFractionDigits:2}) } }
+                    },
+                    scales: {
+                        x: { grid: { color: window.getChartThemeColors().grid }, ticks: { color: window.getChartThemeColors().ticks, maxTicksLimit: 8, font: { size: 10 } } },
+                        y: { grid: { color: window.getChartThemeColors().grid }, ticks: { color: window.getChartThemeColors().ticks, callback: v => '$' + v.toLocaleString(), font: { size: 10 } } }
+                    },
+                    interaction: { intersect: false, mode: 'index' }
+                }
+            });
+        }
+
+        // Period buttons
+        document.querySelectorAll('.chart-period-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.chart-period-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                const period = this.dataset.period;
+                let points = 48, volatility = 0.02;
+                if (period === '1w') { points = 84; volatility = 0.04; }
+                if (period === '1m') { points = 90; volatility = 0.08; }
+                const h = generatePriceHistory(rate, points, volatility);
+                priceChart.data.labels = h.labels;
+                priceChart.data.datasets[0].data = h.data;
+                priceChart.update('active');
+            });
+        });
+
+        updateUI();
+    });
+    </script>
+}

@@ -1,0 +1,87 @@
+@model IEnumerable<ProjectKakel.Models.Interest>
+@{
+    ViewData["Title"] = "Interest Rates";
+}
+
+<div class="page-hero mb-4 d-flex justify-content-between align-items-center">
+    <div>
+        <h1 class="page-title"><i class="fa fa-percent me-2 text-accent"></i> Interest Management</h1>
+        <p class="page-subtitle">Configure system-wide interest rates and types</p>
+    </div>
+    <a asp-action="Create" class="btn btn-hero btn-hero-primary"><i class="fa fa-plus me-2"></i> Add New Rate</a>
+</div>
+
+<div class="card-glass mb-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle custom-table mb-0">
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Rate</th>
+                    <th>Effective Date</th>
+                    <th>End Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-4">No interest rates configured.</td></tr>
+                }
+                @foreach (var item in Model)
+                {
+                    bool isActive = item.EffectiveDate <= DateTime.Now && (item.EndDate == null || item.EndDate > DateTime.Now);
+                    <tr>
+                        <td class="fw-bold">@(string.IsNullOrEmpty(item.InterestType) ? "Standard" : item.InterestType)</td>
+                        <td class="text-accent fw-bold">@item.IntrestRate.ToString("0.##")%</td>
+                        <td>@item.EffectiveDate.ToString("MMM dd, yyyy")</td>
+                        <td class="text-muted">@(item.EndDate.HasValue ? item.EndDate.Value.ToString("MMM dd, yyyy") : "Ongoing")</td>
+                        <td>
+                            @if (isActive)
+                            {
+                                <span class="badge badge-green"><i class="fa fa-check-circle me-1"></i> Active</span>
+                            }
+                            else if (item.EffectiveDate > DateTime.Now)
+                            {
+                                <span class="badge badge-blue"><i class="fa fa-clock me-1"></i> Scheduled</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-red"><i class="fa fa-times-circle me-1"></i> Expired</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+/* Custom table styling from Financials */
+.custom-table {
+    background-color: transparent !important;
+}
+.custom-table th {
+    border-bottom: 2px solid var(--border);
+    background-color: transparent;
+    color: var(--text-muted);
+    font-size: .8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    padding-bottom: 12px;
+}
+.custom-table td {
+    border-bottom: 1px solid var(--border);
+    background-color: transparent;
+    color: var(--text-primary);
+    padding: 16px;
+}
+.custom-table tbody tr {
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.custom-table tbody tr:hover td {
+    background-color: var(--bg-card2);
+}
+</style>

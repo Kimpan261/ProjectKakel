@@ -1,4 +1,4 @@
-﻿@page
+@page
 @model ResetAuthenticatorModel
 @{
     ViewData["Title"] = "Reset authenticator key";
@@ -6,19 +6,35 @@
 }
 
 <partial name="_StatusMessage" for="StatusMessage" />
-<h3>@ViewData["Title"]</h3>
-<div class="alert alert-warning" role="alert">
-    <p>
-        <span class="glyphicon glyphicon-warning-sign"></span>
-        <strong>If you reset your authenticator key your authenticator app will not work until you reconfigure it.</strong>
-    </p>
-    <p>
-        This process disables 2FA until you verify your authenticator app.
-        If you do not complete your authenticator app configuration you may lose access to your account.
-    </p>
-</div>
-<div>
-    <form id="reset-authenticator-form" method="post">
-        <button id="reset-authenticator-button" class="btn btn-danger" type="submit">Reset authenticator key</button>
-    </form>
+<div class="row g-4 mb-5">
+    <div class="col-lg-12">
+        <div class="card-glass p-4 border-primary-glow">
+            <div class="d-flex align-items-center mb-4">
+                <div class="avatar bg-accent-soft me-3" style="width: 48px; height: 48px; font-size: 1.5rem; background: rgba(108, 99, 255, 0.1); color: var(--accent); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fa-solid fa-rotate"></i>
+                </div>
+                <div>
+                    <h4 class="fw-bold mb-0">Reset Keys</h4>
+                    <p class="text-muted small mb-0">Authenticator Reconfiguration</p>
+                </div>
+            </div>
+
+            <div class="alert alert-warning border-0 d-flex align-items-start" style="background: rgba(245, 158, 11, 0.05); color: #f59e0b; border-radius: 12px;" role="alert">
+                <i class="fa-solid fa-circle-exclamation me-3 mt-1 fs-5"></i>
+                <div>
+                    <strong class="d-block mb-1">Configuration Required</strong>
+                    <span class="small text-white text-opacity-75">Resetting your keys will invalidate all current instances of your authenticator app. You will need to scan a new QR code to regain 2FA functionality.</span>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <form id="reset-authenticator-form" method="post">
+                    <button id="reset-authenticator-button" class="btn btn-danger px-4 py-2 fw-bold" style="border-radius: 10px; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.2);" type="submit">
+                        <i class="fa-solid fa-trash-arrow-up me-2"></i> Reset Authenticator Keys
+                    </button>
+                    <a asp-page="./TwoFactorAuthentication" class="btn btn-outline-light ms-2 px-4 py-2" style="border-radius: 10px; border-color: var(--border);">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>

@@ -1,0 +1,41 @@
+@{
+    ViewData["Title"] = "Deposit Successful";
+}
+
+<style>
+    .success-card {
+        background: var(--bg-card);
+        border: 1px solid var(--green);
+        border-radius: 20px;
+        padding: 3rem 2rem;
+        text-align: center;
+        max-width: 480px;
+        margin: 4rem auto;
+        backdrop-filter: blur(12px);
+    }
+    .checkmark {
+        width: 72px; height: 72px;
+        background: linear-gradient(135deg,#28dc8c,#4facfe);
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        margin: 0 auto 1.5rem;
+        animation: pop 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @@keyframes pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+</style>
+
+<div class="success-card">
+    <div class="checkmark">
+        <i class="bi bi-check-lg text-on-accent fs-2"></i>
+    </div>
+    <h4 class="fw-bold theme-text mb-2">Payment Confirmed!</h4>
+    <p class="text-muted">Your deposit is being processed. Your balance will be updated within a few seconds once Stripe confirms the payment.</p>
+    @if (!string.IsNullOrEmpty(ViewBag.SessionId as string))
+    {
+        <p class="small text-muted mt-2">Session: <code class="text-secondary">@ViewBag.SessionId</code></p>
+    }
+    <div class="mt-4 d-flex gap-3 justify-content-center">
+        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-theme btn-sm px-4">Go to Dashboard</a>
+        <a asp-controller="Payment" asp-action="Deposit" class="btn btn-sm px-4" style="background:var(--bg-accent-gradient);color:var(--text-on-accent);border:none;border-radius:10px;">Deposit Again</a>
+    </div>
+</div>

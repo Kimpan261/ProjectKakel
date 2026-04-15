@@ -1,0 +1,63 @@
+@model IEnumerable<ProjectKakel.Models.Organization>
+@{
+    ViewData["Title"] = "Organizations";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex align-items-center justify-content-between">
+            <div>
+                <h1 class="page-title gradient-text mb-0">Organization Management</h1>
+                <p class="page-subtitle theme-text-muted">Manage shared portfolios and institutional team accounts</p>
+            </div>
+            <a asp-action="Create" class="btn btn-hero-primary rounded-pill px-4 py-2 fw-bold shadow-sm">
+                <i class="fa fa-plus me-2"></i> Create Organization
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    @if (!Model.Any())
+    {
+        <div class="col-12 text-center py-5">
+            <div class="card-glass py-5">
+                <i class="fa-solid fa-users-rectangle fa-4x mb-3 text-muted opacity-50"></i>
+                <h3 class="theme-text">No Organizations Yet</h3>
+                <p class="theme-text-muted">Create an organization to share portfolios with family or team members.</p>
+                <a asp-action="Create" class="btn btn-outline-theme rounded-pill mt-2">Get Started</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        @foreach (var org in Model)
+        {
+            <div class="col-md-4">
+                <div class="card-glass p-4 h-100 d-flex flex-column hov-translate theme-border">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="org-avatar" style="width: 48px; height: 48px; background: var(--bg-card2); border: 1px solid var(--border); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fa-solid fa-building-columns fs-4 text-accent"></i>
+                        </div>
+                        <span class="badge badge-blue">Enterprise</span>
+                    </div>
+                    <h4 class="theme-text mb-1 fw-bold">@org.Name</h4>
+                    <p class="theme-text-muted small mb-4 flex-grow-1">@org.Description</p>
+                    <div class="d-flex justify-content-between align-items-center mt-3 pt-3 theme-border-top">
+                        <div class="small theme-text-muted">
+                            <i class="fa fa-calendar-day me-1"></i> @org.CreatedAt.ToString("MMM yyyy")
+                        </div>
+                        <a asp-action="Details" asp-route-id="@org.Id" class="btn btn-sm btn-link text-accent fw-bold text-decoration-none p-0">
+                            Management <i class="fa fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<style>
+    .hov-translate { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .hov-translate:hover { transform: translateY(-5px); }
+</style>

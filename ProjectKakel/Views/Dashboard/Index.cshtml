@@ -1,33 +1,299 @@
-﻿@model IEnumerable<ProjectKakel.Models.ApplicationUser>
+@model ProjectKakel.Models.DashboardViewModel
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<ProjectKakel.SharedResource> SharedLocalizer
 
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = SharedLocalizer["Dashboard"];
+    var labelsJson  = System.Text.Json.JsonSerializer.Serialize(Model.GrowthLabels);
+    var valuesJson  = System.Text.Json.JsonSerializer.Serialize(Model.GrowthValues);
+    var catLabels   = System.Text.Json.JsonSerializer.Serialize(Model.CategoryLabels);
+    var catAmounts  = System.Text.Json.JsonSerializer.Serialize(Model.CategoryAmounts);
+    var isNewUser = Model.TotalPortfolio == 0 && !Model.RecentTransactions.Any();
+}
+<!-- ══ TOP STAT CARDS ══ -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card-glass p-4 h-100 position-relative overflow-hidden glass-glow">
+            <div class="stat-skeleton"><div class="skeleton w-75 mb-2" style="height: 15px;"></div><div class="skeleton w-100" style="height: 35px;"></div></div>
+            <div class="stat-content" style="display:none">
+                <div class="stat-label mb-2 text-uppercase">@SharedLocalizer["TotalPortfolio"]</div>
+                <h2 class="fw-bold mb-1">@Model.TotalPortfolio.ToString("C2")</h2>
+                <div class="d-flex align-items-center gap-2 mt-2">
+                    <span class="badge @(Model.EthereumPnL >= 0 ? "badge-green" : "badge-red") rounded-pill px-2 py-1 small fw-bold">
+                        <i class="fa-solid @(Model.EthereumPnL >= 0 ? "fa-arrow-up" : "fa-arrow-down") me-1"></i>
+                        @Math.Abs(Model.EthereumPnLPercent / 100).ToString("P2")
+                    </span>
+                    <span class="text-muted small">@SharedLocalizer["ETH PnL"]</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card-glass p-4 h-100 position-relative glass-glow">
+            <div class="stat-skeleton"><div class="skeleton w-75 mb-2" style="height: 15px;"></div><div class="skeleton w-100" style="height: 35px;"></div></div>
+            <div class="stat-content" style="display:none">
+                <div class="stat-label mb-2 text-uppercase">@SharedLocalizer["AvailableBalance"]</div>
+                <h2 class="fw-bold mb-1">@Model.AvailableBalance.ToString("C2")</h2>
+                <p class="text-muted small mb-0 mt-2">@SharedLocalizer["ReadyToInvest"]</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card-glass p-4 h-100 position-relative glass-glow">
+            <div class="stat-skeleton"><div class="skeleton w-75 mb-2" style="height: 15px;"></div><div class="skeleton w-100" style="height: 35px;"></div></div>
+            <div class="stat-content" style="display:none">
+                <div class="stat-label mb-2 text-uppercase">@SharedLocalizer["InvestedCapital"]</div>
+                <h2 class="fw-bold mb-1">@Model.InvestedBalance.ToString("C2")</h2>
+                <div class="d-flex align-items-center gap-2 mt-2">
+                    <span class="text-accent small fw-bold">@Model.ActiveProjects</span>
+                    <span class="text-muted small">@SharedLocalizer["ActiveProjects"]</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card-glass p-4 h-100 position-relative glass-glow">
+            <div class="stat-skeleton"><div class="skeleton w-75 mb-2" style="height: 15px;"></div><div class="skeleton w-100" style="height: 35px;"></div></div>
+            <div class="stat-content" style="display:none">
+                <div class="stat-label mb-2 text-uppercase">@SharedLocalizer["StakedCapital"]</div>
+                <h2 class="fw-bold mb-1">@Model.StakedVaultBalance.ToString("C2")</h2>
+                <p class="text-muted small mb-0 mt-2">@SharedLocalizer["LockedAssets"]</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ CHARTS SECTION ══ -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card-glass p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0">@SharedLocalizer["InvestmentGrowth"]</h5>
+            </div>
+            <div style="position: relative; height: 320px;">
+                <div id="growth-skeleton" class="skeleton h-100 w-100"></div>
+                <canvas id="growthChart" style="display:none"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card-glass p-4 h-100">
+            <h5 class="fw-bold mb-4">@SharedLocalizer["ByCategory"]</h5>
+            <div style="position: relative; height: 320px;">
+                <div id="donut-skeleton" class="skeleton h-100 w-100"></div>
+                <canvas id="donutChart" style="display:none"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card-glass p-4 h-100">
+            <h5 class="fw-bold mb-4">@SharedLocalizer["PortfolioAllocation"]</h5>
+            <div style="position: relative; height: 260px;">
+                <div id="allocation-skeleton" class="skeleton h-100 w-100"></div>
+                <canvas id="allocationChart" style="display:none"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card-glass p-0 h-100 overflow-hidden">
+            <div class="p-4 border-bottom border-light border-opacity-10 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0">@SharedLocalizer["RecentTransactions"]</h5>
+                <a asp-controller="Transactions" asp-action="Index" class="btn btn-link text-accent text-decoration-none small">@SharedLocalizer["ViewAll"]</a>
+            </div>
+            <div id="tx-skeleton" class="p-4">
+                <div class="skeleton mb-3" style="height: 45px; width: 100%;"></div>
+                <div class="skeleton mb-3" style="height: 45px; width: 100%;"></div>
+                <div class="skeleton mb-3" style="height: 45px; width: 100%;"></div>
+                <div class="skeleton" style="height: 45px; width: 100%;"></div>
+            </div>
+            <div id="tx-content" class="table-responsive" style="display:none">
+                <table class="table table-hover mb-0 align-middle" style="background: transparent;">
+                    <tbody>
+                        @foreach (var tx in Model.RecentTransactions)
+                        {
+                            <tr class="theme-border-bottom">
+                                <td class="ps-4">
+                                    <div class="avatar bg-accent-soft rounded-circle d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; color: var(--accent);">
+                                        <i class="fa-solid @(tx.Type == "Deposit" || tx.Type == "Investment" ? "fa-arrow-down" : "fa-arrow-up")"></i>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold small theme-text">@tx.Type</div>
+                                    <div class="theme-text-muted" style="font-size: 0.7rem;">@tx.Date.ToString("MMM dd, yyyy")</div>
+                                </td>
+                                <td>
+                                    <span class="badge @(tx.Status == "Completed" || tx.Status == "Success" ? "badge-green" : "badge-orange") rounded-pill px-2 py-1 small">@tx.Status</span>
+                                </td>
+                                <td class="text-end pe-4 fw-bold @((tx.Type == "Deposit" || tx.Type == "Yield") ? "text-green" : "theme-text")">
+                                    @((tx.Type == "Deposit" || tx.Type == "Yield") ? "+" : "")@tx.Amount.ToString("C2")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+@if (isNewUser)
+{
+    <text>
+    document.addEventListener("DOMContentLoaded", function() {
+        console.log("Welcome Modal Logic: isNewUser=true. welcomeShown=", localStorage.getItem('welcomeShown'));
+        if (!localStorage.getItem('welcomeShown_v3')) {
+            const welcomeModalEl = document.getElementById('welcomeModal');
+            if (welcomeModalEl) {
+                const welcomeModal = new bootstrap.Modal(welcomeModalEl);
+                welcomeModal.show();
+                localStorage.setItem('welcomeShown_v3', 'true');
+            } else {
+                console.error("Welcome Modal element not found in DOM!");
+            }
+        }
+    });
+    </text>
+}
+console.log("Dashboard Scripts Tag Executing...");
+
+if (typeof Chart === 'undefined') {
+    console.error("Chart.js failed to load globally!");
+} else {
+    console.log("Chart.js library detected:", typeof Chart);
 }
 
-<h1>Dashboard</h1>
+// ── Growth line chart ──
+try {
+    const ctx = document.getElementById('growthChart');
+    if (ctx) {
+        console.log("Growth Canvas Found. Dimensions:", ctx.offsetWidth, "x", ctx.offsetHeight);
+        const labels  = @Html.Raw(labelsJson);
+        const values  = @Html.Raw(valuesJson);
+        console.log("Growth Data check:", labels.length, "labels");
+        
+        window.growthChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels,
+                datasets: [{
+                    label: '@SharedLocalizer["InvestedBalanceOverTime"]',
+                    data: values,
+                    borderColor: '#6c63ff',
+                    backgroundColor: 'rgba(108,99,255,0.08)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#6c63ff',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { ticks: { color: window.getChartThemeColors().ticks, maxTicksLimit: 8 }, grid: { color: window.getChartThemeColors().grid }, border: { color: window.getChartThemeColors().border } },
+                    y: { ticks: { color: window.getChartThemeColors().ticks, callback: v => '$'+v.toLocaleString() }, grid: { color: window.getChartThemeColors().grid }, border: { color: window.getChartThemeColors().border } }
+                }
+            }
+        });
+        document.getElementById('growth-skeleton').style.display = 'none';
+        ctx.style.display = 'block';
+        console.log("Growth Chart successfully created.");
+    }
+} catch (err) {
+    console.error("Critical error in Growth Chart script:", err);
+}
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Email</th>
-            <th>UserName</th>
-            <th>Available Balance</th>
-            <th>Invested Balance</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var user in Model)
-        {
-            <tr>
-                <td>@user.Email</td>
-                <td>@user.UserName</td>
-                <td>@user.AvailableBalance</td>
-                <td>@user.InvestedBalance</td>
-                <td>
-                    <a asp-action="Details" asp-route-id="@user.Id" class="btn btn-primary">Details</a>
-                </td>
-            </tr>
+// ── Category donut ──
+try {
+    const ctx = document.getElementById('donutChart');
+    if (ctx) {
+        const labels  = @Html.Raw(catLabels);
+        const amounts = @Html.Raw(catAmounts);
+        console.log("Donut Data check:", labels.length, "labels");
+        
+        if (labels && labels.length > 0) {
+            window.donutChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels,
+                    datasets: [{
+                        data: amounts,
+                        backgroundColor: ['#6c63ff','#00d4aa','#f59e0b','#ef4444','#3b82f6'],
+                        borderWidth: 0, hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#94a3b8', boxWidth: 10, padding: 14, font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+            ctx.style.display = 'block';
+            console.log("Donut Chart successfully created.");
         }
-    </tbody>
-</table>
+        document.getElementById('donut-skeleton').style.display = 'none';
+    }
+} catch (err) {
+    console.error("Critical error in Donut Chart script:", err);
+}
+
+// ── Allocation Pie Chart ──
+try {
+    const ctx = document.getElementById('allocationChart');
+    if (ctx) {
+        window.allocationChart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: ['@SharedLocalizer["CashInvested"]', '@SharedLocalizer["SavingsVault"]', '@SharedLocalizer["Ethereum"]'],
+                datasets: [{
+                    data: [
+                        @((Model.AvailableBalance + Model.InvestedBalance).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)),
+                        @(Model.StakedVaultBalance.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)),
+                        @(Model.EthereumValueUsd.ToString("F2", System.Globalization.CultureInfo.InvariantCulture))
+                    ],
+                    backgroundColor: ['#6c63ff', '#00d4aa', '#3b82f6'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+        document.getElementById('allocation-skeleton').style.display = 'none';
+        ctx.style.display = 'block';
+        console.log("Allocation Chart successfully created.");
+    }
+} catch (err) {
+    console.error("Critical error in Allocation Chart script:", err);
+}
+
+// ── Reveal content ──
+setTimeout(() => {
+    document.querySelectorAll('.stat-skeleton').forEach(el => el.style.display = 'none');
+    document.querySelectorAll('.stat-content').forEach(el => el.style.display = 'block');
+    const txSk = document.getElementById('tx-skeleton');
+    const txCt = document.getElementById('tx-content');
+    if (txSk) txSk.style.display = 'none';
+    if (txCt) txCt.style.display = 'block';
+}, 800);
+</script>
+}

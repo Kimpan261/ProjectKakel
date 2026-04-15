@@ -1,0 +1,120 @@
+@model ProjectKakel.Models.Organization
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card-glass p-0">
+            <div class="p-4 theme-border-bottom d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="org-icon-large" style="width: 64px; height: 64px; background: var(--bg-card2); border: 1px solid var(--border); border-radius: 16px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fa-solid fa-building-columns fs-2 text-accent"></i>
+                    </div>
+                    <div>
+                        <h1 class="h3 theme-text mb-0">@Model.Name</h1>
+                        <p class="theme-text-muted small mb-0">Enterprise ID: #@Model.Id.ToString("D5") — Created @Model.CreatedAt.ToString("MMM dd, yyyy")</p>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-theme btn-sm rounded-pill px-3"><i class="fa fa-gear me-1"></i> Settings</button>
+                    <a asp-action="Index" class="btn btn-hero-primary btn-sm rounded-pill px-3 shadow-none">Back to List</a>
+                </div>
+            </div>
+            <div class="p-4" style="background: var(--bg-card2); border-radius: 0 0 20px 20px;">
+                <p class="theme-text mb-0" style="opacity: 0.8;">@Model.Description</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <!-- Dashboard Summary -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="card-glass p-3 h-100 theme-border">
+                    <div class="theme-text-muted small mb-1">Organization Liquidity</div>
+                    <div class="h4 theme-text mb-0">$0.00</div>
+                    <div class="small text-success-theme mt-1"><i class="fa fa-circle-check me-1"></i> Pool Initialized</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card-glass p-3 h-100 theme-border">
+                    <div class="theme-text-muted small mb-1">Total Members</div>
+                    <div class="h4 theme-text mb-0">@Model.OrganizationUsers.Count</div>
+                    <div class="small theme-text-muted mt-1">Multi-sig status: Inactive</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Members List -->
+        <div class="card-glass">
+            <div class="p-3 theme-border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 theme-text">Organization Members</h5>
+                <button class="btn btn-sm btn-accent rounded-pill px-3"><i class="fa fa-user-plus me-1"></i> Invite</button>
+            </div>
+            <div class="table-responsive">
+                <table class="table theme-table table-hover mb-0">
+                    <thead>
+                        <tr class="theme-text-muted small border-bottom-0">
+                            <th>Member</th>
+                            <th>Role</th>
+                            <th>Joined</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model.OrganizationUsers)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="rounded-circle theme-text d-flex align-items-center justify-content-center" style="width:32px; height:32px; font-size: 0.8rem; background: var(--bg-card2); border: 1px solid var(--border);">
+                                            @(user.User?.Email?.Substring(0, 1).ToUpper() ?? "U")
+                                        </div>
+                                        <div>
+                                            <div class="theme-text small fw-bold">@user.User?.Email</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="badge @(user.Role == OrganizationRole.Admin ? "bg-accent" : "bg-secondary")">@user.Role</span></td>
+                                <td class="text-muted small">@user.JoinedAt.ToString("MMM dd, yyyy")</td>
+                                <td class="text-end">
+                                    <button class="btn btn-sm btn-link text-muted p-0"><i class="fa fa-ellipsis-vertical"></i></button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card-glass p-4 sticky-top" style="top: 20px;">
+            <h5 class="theme-text mb-3">Enterprise Features</h5>
+            <div class="d-flex gap-3 mb-4">
+                <div class="featured-icon" style="color: var(--accent);"><i class="fa-solid fa-shield-halved fs-3"></i></div>
+                <div>
+                    <h6 class="theme-text mb-1 fw-bold">Shared Governance</h6>
+                    <p class="theme-text-muted small mb-0">Multi-admin approval for high-value liquidations and swaps enabled.</p>
+                </div>
+            </div>
+            <div class="d-flex gap-3 mb-4">
+                <div class="featured-icon" style="color: var(--accent2);"><i class="fa-solid fa-chart-pie fs-3"></i></div>
+                <div>
+                    <h6 class="theme-text mb-1 fw-bold">Pooled Analytics</h6>
+                    <p class="theme-text-muted small mb-0">View aggregate risk and yield metrics across all sub-accounts.</p>
+                </div>
+            </div>
+            <div class="d-flex gap-3">
+                <div class="featured-icon" style="color: var(--accent3);"><i class="fa-solid fa-vault fs-3"></i></div>
+                <div>
+                    <h6 class="theme-text mb-1 fw-bold">Institutional Yield</h6>
+                    <p class="theme-text-muted small mb-0">Direct integration with external DeFi yield aggregators for higher APY.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,1116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Dashboard" xml:space="preserve">
+    <value>Översikt</value>
+  </data>
+  <data name="Projects" xml:space="preserve">
+    <value>Projekt</value>
+  </data>
+  <data name="Transactions" xml:space="preserve">
+    <value>Transaktioner</value>
+  </data>
+  <data name="Security" xml:space="preserve">
+    <value>Säkerhet</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Språk</value>
+  </data>
+  <data name="HomeHeroTitle" xml:space="preserve">
+    <value>Frigör Kraften&lt;br/&gt;i Digital Avkastning.</value>
+  </data>
+  <data name="HomeHeroSubtitle" xml:space="preserve">
+    <value>Tjäna ränta på dina tillgångar dagligen, få tillgång till omedelbara kryptokrediter och låna kontanter mot din portfölj till marknadsledande räntor. Upplev sann finansiell frihet.</value>
+  </data>
+  <data name="HomeStartEarning" xml:space="preserve">
+    <value>Börja Tjäna Nu</value>
+  </data>
+  <data name="HomeExploreFeatures" xml:space="preserve">
+    <value>Utforska Funktioner</value>
+  </data>
+  <data name="HomeFeaturesTitle" xml:space="preserve">
+    <value>En Komplett Finansiell Arsenal</value>
+  </data>
+  <data name="HomeFeaturesSubtitle" xml:space="preserve">
+    <value>Allt du behöver för att växa, hantera och låna mot din digitala rikedom på en och samma säkra plattform.</value>
+  </data>
+  <data name="Portfolio" xml:space="preserve">
+    <value>Portfölj</value>
+  </data>
+  <data name="Earn" xml:space="preserve">
+    <value>Tjäna</value>
+  </data>
+  <data name="Borrow" xml:space="preserve">
+    <value>Låna</value>
+  </data>
+  <data name="Exchange" xml:space="preserve">
+    <value>Växla</value>
+  </data>
+  <data name="Options" xml:space="preserve">
+    <value>Alternativ</value>
+  </data>
+  <data name="Verification" xml:space="preserve">
+    <value>Verifiering</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Hem</value>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>Aviseringar</value>
+  </data>
+  <data name="MarkAllRead" xml:space="preserve">
+    <value>Markera alla som lästa</value>
+  </data>
+  <data name="NoNotifications" xml:space="preserve">
+    <value>Inga nya aviseringar</value>
+  </data>
+  <data name="SystemManagement" xml:space="preserve">
+    <value>Systemhantering</value>
+  </data>
+  <data name="ManagerView" xml:space="preserve">
+    <value>Chefsöversikt</value>
+  </data>
+  <data name="EmployeeView" xml:space="preserve">
+    <value>Anställdas Vy</value>
+  </data>
+  <data name="ProjectManagement" xml:space="preserve">
+    <value>Projekthantering</value>
+  </data>
+  <data name="UserDashboard" xml:space="preserve">
+    <value>Användaröversikt</value>
+  </data>
+  <data name="VerificationQueue" xml:space="preserve">
+    <value>Verifieringskö</value>
+  </data>
+  <data name="HomeFeatureEarnTitle" xml:space="preserve">
+    <value>Högavkastande Sparande</value>
+  </data>
+  <data name="HomeFeatureEarnDesc" xml:space="preserve">
+    <value>Sätt in dina digitala tillgångar och tjäna ränta på ränta som betalas ut dagligen. Inga bindningstider, ta ut när som helst.</value>
+  </data>
+  <data name="HomeFeatureBorrowTitle" xml:space="preserve">
+    <value>Snabblån</value>
+  </data>
+  <data name="HomeFeatureBorrowDesc" xml:space="preserve">
+    <value>Få kontanter eller stablecoins direkt genom att använda din krypto som säkerhet utan att sälja den. Njut av räntor så låga som 0%.</value>
+  </data>
+  <data name="HomeFeatureSwapTitle" xml:space="preserve">
+    <value>Smidiga Byten</value>
+  </data>
+  <data name="HomeFeatureSwapDesc" xml:space="preserve">
+    <value>Byt mellan 500+ marknadspar direkt utan dolda avgifter och med djup likviditetsdirigering.</value>
+  </data>
+  <data name="HomeFeatureSecureTitle" xml:space="preserve">
+    <value>Extra Hög Säkerhet</value>
+  </data>
+  <data name="HomeFeatureSecureDesc" xml:space="preserve">
+    <value>Tillgångarna är säkrade. Vi följer strikt MiCA-förordningarna och GDPR-standarderna.</value>
+  </data>
+  <data name="HomeFeatureKYCTitle" xml:space="preserve">
+    <value>Snabb KYC</value>
+  </data>
+  <data name="HomeFeatureKYCDesc" xml:space="preserve">
+    <value>Bli kund på några minuter med vårt automatiserade verifieringsflöde. Få full tillgång till premiumgränser direkt.</value>
+  </data>
+  <data name="HomeFeatureRealtimeTitle" xml:space="preserve">
+    <value>Realtidsekonomi</value>
+  </data>
+  <data name="HomeFeatureRealtimeDesc" xml:space="preserve">
+    <value>Spåra plattformens hälsa och bevis-på-reserver direkt från din översikt med maximal transparens.</value>
+  </data>
+  <data name="HomeHowWorksTitle" xml:space="preserve">
+    <value>Börja Tjäna På Några Minuter</value>
+  </data>
+  <data name="HomeHowWorksSubtitle" xml:space="preserve">
+    <value>Vår strömlinjeformade onboarding-process säkerställer att du kan sätta dina tillgångar i arbete nästan omedelbart, utan den traditionella bankfriktionen.</value>
+  </data>
+  <data name="HomeHowWorksBtn" xml:space="preserve">
+    <value>Öppna Ditt Konto</value>
+  </data>
+  <data name="HomeStep1Title" xml:space="preserve">
+    <value>Skapa Konto</value>
+  </data>
+  <data name="HomeStep1Desc" xml:space="preserve">
+    <value>Registrera dig med din e-post och säkra ditt konto med Tvåfaktorsautentisering (2FA).</value>
+  </data>
+  <data name="HomeStep2Title" xml:space="preserve">
+    <value>Verifiera Identitet</value>
+  </data>
+  <data name="HomeStep2Desc" xml:space="preserve">
+    <value>Slutför en snabb automatiserad KYC-kontroll för att låsa upp dina insättnings- och uttagsgränser.</value>
+  </data>
+  <data name="HomeStep3Title" xml:space="preserve">
+    <value>Sätt in &amp; Tjäna</value>
+  </data>
+  <data name="HomeStep3Desc" xml:space="preserve">
+    <value>Överför dina digitala tillgångar och se din portfölj växa dagligen.</value>
+  </data>
+  <data name="HomeCTATitle" xml:space="preserve">
+    <value>Redo att uppgradera din förmögenhetsförvaltning?</value>
+  </data>
+  <data name="HomeCTASubtitle" xml:space="preserve">
+    <value>Gå med tusentals användare som maximerar sin portföljpotential med Kakel.</value>
+  </data>
+  <data name="HomeCTABtn" xml:space="preserve">
+    <value>Skapa Gratis Konto</value>
+  </data>
+  <data name="SavingsVault" xml:space="preserve">
+    <value>Sparkonto</value>
+  </data>
+  <data name="EarnAPY" xml:space="preserve">
+    <value>Tjäna 5% APY på ditt lediga USD-saldo med daglig ränta på ränta.</value>
+  </data>
+  <data name="VaultBalance" xml:space="preserve">
+    <value>Kontosaldo</value>
+  </data>
+  <data name="TotalYieldEarned" xml:space="preserve">
+    <value>Total Avkastning</value>
+  </data>
+  <data name="DepositToVault" xml:space="preserve">
+    <value>Sätt in på Kontot</value>
+  </data>
+  <data name="WithdrawFromVault" xml:space="preserve">
+    <value>Ta ut från Kontot</value>
+  </data>
+  <data name="StartEarningAccount" xml:space="preserve">
+    <value>Börja Tjäna</value>
+  </data>
+  <data name="SecuritySettings" xml:space="preserve">
+    <value>Säkerhetsinställningar</value>
+  </data>
+  <data name="TwoFactorAuth" xml:space="preserve">
+    <value>Tvåfaktorsautentisering (2FA)</value>
+  </data>
+  <data name="Enable2FA" xml:space="preserve">
+    <value>Aktivera 2FA</value>
+  </data>
+  <data name="Disable2FA" xml:space="preserve">
+    <value>Inaktivera 2FA</value>
+  </data>
+  <data name="AssetAllocation" xml:space="preserve">
+    <value>Tillgångsfördelning</value>
+  </data>
+  <data name="CashInvested" xml:space="preserve">
+    <value>Kontanter &amp; Investeringar</value>
+  </data>
+  <data name="Ethereum" xml:space="preserve">
+    <value>Ethereum</value>
+  </data>
+  <data name="AllAssets" xml:space="preserve">
+    <value>Över Alla Tillgångar</value>
+  </data>
+  <data name="SecurityAuditTrail" xml:space="preserve">
+    <value>Säkerhetshistorik</value>
+  </data>
+  <data name="Timestamp" xml:space="preserve">
+    <value>Tidpunkt</value>
+  </data>
+  <data name="Action" xml:space="preserve">
+    <value>Åtgärd</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Detaljer</value>
+  </data>
+  <data name="IpAddress" xml:space="preserve">
+    <value>IP-Adress</value>
+  </data>
+  <data name="KycQueue" xml:space="preserve">
+    <value>KYC-kö</value>
+  </data>
+  <data name="MyLoans" xml:space="preserve">
+    <value>Mina Lån</value>
+  </data>
+  <data name="Deposit" xml:space="preserve">
+    <value>Insättning</value>
+  </data>
+  <data name="VerifiedAccount" xml:space="preserve">
+    <value>Verifierat Konto</value>
+  </data>
+  <data name="VerifiedPro" xml:space="preserve">
+    <value>Verifierat Proffs</value>
+  </data>
+  <data name="StandardAccount" xml:space="preserve">
+    <value>Standardkonto</value>
+  </data>
+  <data name="RightsReserved" xml:space="preserve">
+    <value>Med ensamrätt</value>
+  </data>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Välkommen till ProjectKakel</value>
+  </data>
+  <data name="WelcomeSubtitle" xml:space="preserve">
+    <value>Kom igång genom att sätta in tillgångar eller utforska projekt.</value>
+  </data>
+  <data name="StartWithDeposit" xml:space="preserve">
+    <value>Börja med Insättning</value>
+  </data>
+  <data name="BrowseProjects" xml:space="preserve">
+    <value>Visa Projekt</value>
+  </data>
+  <data name="MaybeLater" xml:space="preserve">
+    <value>Kanske senare</value>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="PortfolioGrowth" xml:space="preserve">
+    <value>Portföljutveckling</value>
+  </data>
+  <data name="PortfolioGrowthDesc" xml:space="preserve">
+    <value>Följ hur din investering utvecklas över tid</value>
+  </data>
+  <data name="CurrentBalance" xml:space="preserve">
+    <value>Aktuellt Saldo</value>
+  </data>
+  <data name="LatestValue" xml:space="preserve">
+    <value>Senaste värdet</value>
+  </data>
+  <data name="TotalGain" xml:space="preserve">
+    <value>Total Vinst</value>
+  </data>
+  <data name="PeakBalance" xml:space="preserve">
+    <value>Högsta Saldo</value>
+  </data>
+  <data name="HighestInPeriod" xml:space="preserve">
+    <value>Högsta under perioden</value>
+  </data>
+  <data name="DataPoints" xml:space="preserve">
+    <value>Datapunkter</value>
+  </data>
+  <data name="DaysTracked" xml:space="preserve">
+    <value>Dagar spårade</value>
+  </data>
+  <data name="InvestedBalanceOverTime" xml:space="preserve">
+    <value>Investerat Saldo Över Tid</value>
+  </data>
+  <data name="Start" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="End" xml:space="preserve">
+    <value>Slut</value>
+  </data>
+  <data name="NoPortfolioData" xml:space="preserve">
+    <value>Inga data tillgängliga för denna period än.</value>
+  </data>
+  <data name="StartInvestingPrompt" xml:space="preserve">
+    <value>Börja investera för att se din tillväxt här.</value>
+  </data>
+  <data name="GrowthInsights" xml:space="preserve">
+    <value>Tillväxtinsikter</value>
+  </data>
+  <data name="CryptoExposure" xml:space="preserve">
+    <value>Kryptonexponering (USD)</value>
+  </data>
+  <data name="TraditionalStaking" xml:space="preserve">
+    <value>Traditionell Staking</value>
+  </data>
+  <data name="AllTimePeak" xml:space="preserve">
+    <value>Högsta genom tiderna</value>
+  </data>
+  <data name="RegulatoryStatus" xml:space="preserve">
+    <value>Regulatorisk Status</value>
+  </data>
+  <data name="MiCACompliant" xml:space="preserve">
+    <value>MiCA-kompatibel</value>
+  </data>
+  <data name="PortfolioDiversifiedMsg" xml:space="preserve">
+    <value>Din portfölj är diversifierad över {0} tillgångsslag.</value>
+  </data>
+  <data name="EthereumConstitutesMsg" xml:space="preserve">
+    <value>Ethereum utgör {0}% av din totala förmögenhet.</value>
+  </data>
+  <data name="RiskWarningMsg" xml:space="preserve">
+    <value>Riskvarning: Historisk avkastning är ingen garanti för framtida resultat. Följer EU:s och svenska FI:s regleringar.</value>
+  </data>
+  <data name="FlexibleCash" xml:space="preserve">
+    <value>Flexibla Kontanter</value>
+  </data>
+  <data name="StakedCapital" xml:space="preserve">
+    <value>Stakat Kapital</value>
+  </data>
+  <data name="RealEstate" xml:space="preserve">
+    <value>Fastigheter</value>
+  </data>
+  <data name="SharpeRatio" xml:space="preserve">
+    <value>Sharperatio</value>
+  </data>
+  <data name="RiskAdjustedReturn" xml:space="preserve">
+    <value>Riskjusterad Avkastning</value>
+  </data>
+  <data name="AnnualizedVolatility" xml:space="preserve">
+    <value>Årlig Volatilitet</value>
+  </data>
+  <data name="PortfolioStability" xml:space="preserve">
+    <value>Portföljstabilitet</value>
+  </data>
+  <data name="RiskRating" xml:space="preserve">
+    <value>Riskbetyg</value>
+  </data>
+  <data name="AssessmentProfile" xml:space="preserve">
+    <value>Bedömningsprofil</value>
+  </data>
+  <data name="Institutional" xml:space="preserve">
+    <value>Institutionell</value>
+  </data>
+  <data name="ExportCSV" xml:space="preserve">
+    <value>Exportera CSV</value>
+  </data>
+  <data name="Credit" xml:space="preserve">
+    <value>Kredit</value>
+  </data>
+  <data name="Debit" xml:space="preserve">
+    <value>Debit</value>
+  </data>
+  <data name="MaxDrawdown" xml:space="preserve">
+    <value>Maximal Nedgång</value>
+  </data>
+  <data name="VaultDistribution" xml:space="preserve">
+    <value>Kontofördelning</value>
+  </data>
+  <data name="PlatformOverview" xml:space="preserve">
+    <value>Plattformöversikt</value>
+  </data>
+  <data name="SystemHealthDesc" xml:space="preserve">
+    <value>Systemstatus och finansiella ögonblicksbilder i realtid.</value>
+  </data>
+  <data name="TotalNetworkUsers" xml:space="preserve">
+    <value>Totalt Antal Användare</value>
+  </data>
+  <data name="VerifiedUsersMsg" xml:space="preserve">
+    <value>{0} KYC Verifierade</value>
+  </data>
+  <data name="PendingUsersMsg" xml:space="preserve">
+    <value>{0} Väntande</value>
+  </data>
+  <data name="FiatAssetsAUM" xml:space="preserve">
+    <value>Fiat-tillgångar (AUM)</value>
+  </data>
+  <data name="SystemLiability" xml:space="preserve">
+    <value>Systemansvar</value>
+  </data>
+  <data name="SystemLiabilityDesc" xml:space="preserve">
+    <value>Samlad skuld över hela plattformen</value>
+  </data>
+  <data name="UserAdmin" xml:space="preserve">
+    <value>Användaradministration</value>
+  </data>
+  <data name="Compliance" xml:space="preserve">
+    <value>Efterlevnad</value>
+  </data>
+  <data name="GlobalMessage" xml:space="preserve">
+    <value>Globalt Meddelande</value>
+  </data>
+  <data name="PlatformSettings" xml:space="preserve">
+    <value>Plattforminställningar</value>
+  </data>
+  <data name="FullActivityHistory" xml:space="preserve">
+    <value>Fullständig Aktivitetshistorik</value>
+  </data>
+  <data name="CreateAccount" xml:space="preserve">
+    <value>Skapa Konto</value>
+  </data>
+  <data name="PremiumTierApply" xml:space="preserve">
+    <value>Börja ansöka om premium-nivån idag.</value>
+  </data>
+  <data name="AlreadyHaveAccount" xml:space="preserve">
+    <value>Har du redan ett konto?</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Logga in</value>
+  </data>
+  <data name="EmailAddress" xml:space="preserve">
+    <value>E-postadress</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Lösenord</value>
+  </data>
+  <data name="ConfirmPassword" xml:space="preserve">
+    <value>Bekräfta Lösenord</value>
+  </data>
+  <data name="RegisterBanner" xml:space="preserve">
+    <value>Registrera</value>
+  </data>
+  <data name="WelcomeBack" xml:space="preserve">
+    <value>Välkommen tillbaka</value>
+  </data>
+  <data name="SignInToManage" xml:space="preserve">
+    <value>Logga in för att hantera dina tillgångar.</value>
+  </data>
+  <data name="ForgotPasswordPrompt" xml:space="preserve">
+    <value>Glömt lösenordet?</value>
+  </data>
+  <data name="DontHaveAccount" xml:space="preserve">
+    <value>Har du inget konto?</value>
+  </data>
+  <data name="ApplyNow" xml:space="preserve">
+    <value>Ansök nu</value>
+  </data>
+  <data name="LoginTitle" xml:space="preserve">
+    <value>Logga in</value>
+  </data>
+  <data name="KycReviewQueue" xml:space="preserve">
+    <value>Granskningskö för KYC</value>
+  </data>
+  <data name="PendingVerificationCount" xml:space="preserve">
+    <value>{0} väntande verifiering(ar)</value>
+  </data>
+  <data name="AllCaughtUp" xml:space="preserve">
+    <value>Allt klart!</value>
+  </data>
+  <data name="NoPendingKyc" xml:space="preserve">
+    <value>Det finns inga väntande KYC-inlämningar att granska för tillfället.</value>
+  </data>
+  <data name="ViewDoc" xml:space="preserve">
+    <value>Visa verifieringsdokument</value>
+  </data>
+  <data name="NoFileUploaded" xml:space="preserve">
+    <value>Ingen fil uppladdad</value>
+  </data>
+  <data name="ApproveIdentityFor" xml:space="preserve">
+    <value>Godkänn identitet för {0}?</value>
+  </data>
+  <data name="Approve" xml:space="preserve">
+    <value>Godkänn</value>
+  </data>
+  <data name="Reject" xml:space="preserve">
+    <value>Neka</value>
+  </data>
+  <data name="RejectKyc" xml:space="preserve">
+    <value>Neka KYC</value>
+  </data>
+  <data name="RejectKycReasonPrompt" xml:space="preserve">
+    <value>Du nekar identitetsverifieringen för {0}. Ange en tydlig anledning för användaren.</value>
+  </data>
+  <data name="ProvideReason" xml:space="preserve">
+    <value>Ange en anledning...</value>
+  </data>
+  <data name="RejectionReason" xml:space="preserve">
+    <value>Anledning till avslag</value>
+  </data>
+  <data name="ConfirmRejection" xml:space="preserve">
+    <value>Bekräfta avslag</value>
+  </data>
+  <data name="UserProfileDetail" xml:space="preserve">
+    <value>Användarprofildetaljer</value>
+  </data>
+  <data name="AccountInfo" xml:space="preserve">
+    <value>Kontoinformation</value>
+  </data>
+  <data name="SecurityStatus" xml:space="preserve">
+    <value>Säkerhetsstatus</value>
+  </data>
+  <data name="LockedOutBanned" xml:space="preserve">
+    <value>Låst / Bannlyst</value>
+  </data>
+  <data name="AccountActive" xml:space="preserve">
+    <value>Konto Aktivt</value>
+  </data>
+  <data name="AssignedRoles" xml:space="preserve">
+    <value>Tilldelade Roller</value>
+  </data>
+  <data name="NoRolesActive" xml:space="preserve">
+    <value>Inga aktiva roller</value>
+  </data>
+  <data name="VerificationCompliance" xml:space="preserve">
+    <value>Verifiering &amp; Efterlevnad</value>
+  </data>
+  <data name="IdentityVerification" xml:space="preserve">
+    <value>Identitetsverifiering</value>
+  </data>
+  <data name="AmlCheck" xml:space="preserve">
+    <value>Anti-Penningtvätt (AML)</value>
+  </data>
+  <data name="NotPep" xml:space="preserve">
+    <value>Ej en politiskt utsatt person (PEP)</value>
+  </data>
+  <data name="ComplianceTermsAccepted" xml:space="preserve">
+    <value>Efterlevnadsvillkor accepterade</value>
+  </data>
+  <data name="SecurityControls" xml:space="preserve">
+    <value>Säkerhetskontroller</value>
+  </data>
+  <data name="UserSuspendedMsg" xml:space="preserve">
+    <value>Denna användare är avstängd och kan inte komma åt plattformens funktioner.</value>
+  </data>
+  <data name="RestoreAccount" xml:space="preserve">
+    <value>Återställ Konto</value>
+  </data>
+  <data name="SuspendUserWarnMsg" xml:space="preserve">
+    <value>Att stänga av denna användare kommer omedelbart att återkalla alla aktiva sessioner och åtkomst.</value>
+  </data>
+  <data name="SuspendUser" xml:space="preserve">
+    <value>Stäng av Användare</value>
+  </data>
+  <data name="SuspendUserConfirm" xml:space="preserve">
+    <value>Stäng av {0}?</value>
+  </data>
+  <data name="FinancialLedger" xml:space="preserve">
+    <value>Finansiella Saldon &amp; Huvudbok</value>
+  </data>
+  <data name="AvailableBalance" xml:space="preserve">
+    <value>Tillgängligt Saldo</value>
+  </data>
+  <data name="InvestedCapital" xml:space="preserve">
+    <value>Investerat Kapital</value>
+  </data>
+  <data name="CurrentDebtLiability" xml:space="preserve">
+    <value>Nuvarande Skuld / Ansvar</value>
+  </data>
+  <data name="CryptoAssets" xml:space="preserve">
+    <value>Kryptovalutatillgångar</value>
+  </data>
+  <data name="EthLiquid" xml:space="preserve">
+    <value>Ethereum (ETH) Likvid</value>
+  </data>
+  <data name="StakedAssetsVeth" xml:space="preserve">
+    <value>Stakat Kapital (vETH)</value>
+  </data>
+  <data name="AccountingVerifyMsg" xml:space="preserve">
+    <value>Ändringar kräver bokföringsverifiering.</value>
+  </data>
+  <data name="UpdateBalanceSheets" xml:space="preserve">
+    <value>Uppdatera Balansräkningar</value>
+  </data>
+  <data name="ConfirmLedgerAdjustment" xml:space="preserve">
+    <value>Bekräfta kontojustering för {0}?</value>
+  </data>
+  <data name="SystemAuditTitle" xml:space="preserve">
+    <value>Systemgranskning | ProjectKakel</value>
+  </data>
+  <data name="AuditLogsDesc" xml:space="preserve">
+    <value>Spårbara plattformsåtgärder och administratörstelemetri.</value>
+  </data>
+  <data name="FilterPlaceholder" xml:space="preserve">
+    <value>Filtrera efter användare, åtgärd eller nyckelord...</value>
+  </data>
+  <data name="ExecuteSearch" xml:space="preserve">
+    <value>Utför sökning</value>
+  </data>
+  <data name="EventTimestamp" xml:space="preserve">
+    <value>HÄNDELSETID</value>
+  </data>
+  <data name="Initiator" xml:space="preserve">
+    <value>INITIATOR</value>
+  </data>
+  <data name="ActionHeader" xml:space="preserve">
+    <value>ÅTGÄRD</value>
+  </data>
+  <data name="EventDescription" xml:space="preserve">
+    <value>HÄNDELSEBESKRIVNING</value>
+  </data>
+  <data name="NetworkOrigin" xml:space="preserve">
+    <value>NÄTVERKSURSPRUNG</value>
+  </data>
+  <data name="RootSystem" xml:space="preserve">
+    <value>ROTSYSTEM</value>
+  </data>
+  <data name="NoEntriesRecorded" xml:space="preserve">
+    <value>Inga poster registrerade</value>
+  </data>
+  <data name="SystemLedgerEmpty" xml:space="preserve">
+    <value>Systemhuvudboken är för närvarande tom för denna sökning.</value>
+  </data>
+  <data name="Prev" xml:space="preserve">
+    <value>Föreg</value>
+  </data>
+  <data name="TotalPortfolio" xml:space="preserve">
+    <value>Total Portfölj</value>
+  </data>
+
+  <data name="InvestmentGrowth" xml:space="preserve">
+    <value>Investeringstillväxt</value>
+  </data>
+
+  <data name="AssessmentRating" xml:space="preserve">
+    <value>Bedömningsbetyg</value>
+  </data>
+  <data name="BorrowFunds" xml:space="preserve">
+    <value>Låna Medel</value>
+  </data>
+  <data name="BorrowDesc" xml:space="preserve">
+    <value>Få omedelbar tillgång till likviditet mot din portfölj eller baserat på ditt kreditbetyg.</value>
+  </data>
+  <data name="EthereumCollateral" xml:space="preserve">
+    <value>Ethereum-säkerhet</value>
+  </data>
+  <data name="BorrowingCapacity" xml:space="preserve">
+    <value>Lånekapacitet</value>
+  </data>
+  <data name="CurrentDebt" xml:space="preserve">
+    <value>Aktuell Skuld</value>
+  </data>
+  <data name="RequestLoanCollateral" xml:space="preserve">
+    <value>Begär ett lån via säkerhet</value>
+  </data>
+  <data name="LoanAmount" xml:space="preserve">
+    <value>Lånebelopp</value>
+  </data>
+  <data name="ReasonForLoan" xml:space="preserve">
+    <value>Anledning till lån (Valfritt)</value>
+  </data>
+  <data name="TermsConditions" xml:space="preserve">
+    <value>Regler &amp; Villkor</value>
+  </data>
+  <data name="LiquidationRisk" xml:space="preserve">
+    <value>Likvidationsrisk</value>
+  </data>
+  <data name="DigitalSignature" xml:space="preserve">
+    <value>Digital Signatur</value>
+  </data>
+  <data name="SignContractRequestLoan" xml:space="preserve">
+    <value>Signera kontrakt &amp; begär lån</value>
+  </data>
+  <data name="EarnRewards" xml:space="preserve">
+    <value>Tjäna Belöningar</value>
+  </data>
+  <data name="EarnRewardsDesc" xml:space="preserve">
+    <value>Sätt in medel eller satsa ditt kapital för att börja tjäna passiv inkomst.</value>
+  </data>
+  <data name="AutoInvestStaking" xml:space="preserve">
+    <value>Auto-Investering Staking</value>
+  </data>
+  <data name="EnabledOptimizing" xml:space="preserve">
+    <value>Aktiverad - Optimerar avkastning</value>
+  </data>
+  <data name="DisabledManual" xml:space="preserve">
+    <value>Inaktiverad - Manuell kontroll</value>
+  </data>
+  <data name="RegulatoryCompliance" xml:space="preserve">
+    <value>Regelefterlevnad</value>
+  </data>
+
+  <data name="ProfessionalInvestorStatus" xml:space="preserve">
+    <value>Status som professionell investerare</value>
+  </data>
+  <data name="RiskWarning" xml:space="preserve">
+    <value>Riskvarning: Priser på kryptotillgångar är volatila.</value>
+  </data>
+
+  <data name="FiatStaking" xml:space="preserve">
+    <value>Fiat-staking</value>
+  </data>
+  <data name="EthereumStaking" xml:space="preserve">
+    <value>Ethereum-staking</value>
+  </data>
+  <data name="AddLiquidity" xml:space="preserve">
+    <value>Lägg till likviditet</value>
+  </data>
+  <data name="StartFiatStaking" xml:space="preserve">
+    <value>Starta fiat-staking</value>
+  </data>
+  <data name="StakeEthereum" xml:space="preserve">
+    <value>Satsa Ethereum</value>
+  </data>
+  <data name="DepositUSD" xml:space="preserve">
+    <value>Sätt in USD</value>
+  </data>
+
+
+
+
+
+  <data name="PrincipalProtected" xml:space="preserve">
+    <value>Kapitalskyddad</value>
+  </data>
+  <data name="RememberMe" xml:space="preserve">
+    <value>Kom ihåg mig?</value>
+  </data>
+
+  <data name="InvestmentGrowthHistory" xml:space="preserve">
+    <value>Historik för Investeringstillväxt</value>
+  </data>
+  <data name="RecentTransactions" xml:space="preserve">
+    <value>Senaste transaktioner</value>
+  </data>
+  <data name="ViewAll" xml:space="preserve">
+    <value>Visa alla</value>
+  </data>
+  <data name="ByCategory" xml:space="preserve">
+    <value>Per kategori</value>
+  </data>
+  <data name="TotalEarned" xml:space="preserve">
+    <value>Totalt intjänat</value>
+  </data>
+  <data name="TotalSpent" xml:space="preserve">
+    <value>Totalt spenderat</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Datum</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Typ</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Kategori</value>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Belopp</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>Slutförd</value>
+  </data>
+  <data name="Pending" xml:space="preserve">
+    <value>Väntande</value>
+  </data>
+  <data name="Approved" xml:space="preserve">
+    <value>Godkänd</value>
+  </data>
+  <data name="Rejected" xml:space="preserve">
+    <value>Avvisad</value>
+  </data>
+  <data name="Last30DataPoints" xml:space="preserve">
+    <value>Senaste 30 datapunkterna</value>
+  </data>
+  <data name="TotalCollateral" xml:space="preserve">
+    <value>Total säkerhet</value>
+  </data>
+  <data name="InterestRate" xml:space="preserve">
+    <value>Räntesats</value>
+  </data>
+  <data name="MonthlyPayment" xml:space="preserve">
+    <value>Månadsbetalning</value>
+  </data>
+  <data name="ImportantInformation" xml:space="preserve">
+    <value>Viktig Information</value>
+  </data>
+  <data name="ReviewAccept" xml:space="preserve">
+    <value>Granska &amp; Acceptera</value>
+  </data>
+  <data name="APR" xml:space="preserve">
+    <value>Årlig Ränta</value>
+  </data>
+  <data name="StakingDetails" xml:space="preserve">
+    <value>Staking-detaljer</value>
+  </data>
+  <data name="Available" xml:space="preserve">
+    <value>Tillgänglig</value>
+  </data>
+  <data name="UseMax" xml:space="preserve">
+    <value>Använd max</value>
+  </data>
+  <data name="LtvDesc" xml:space="preserve">
+    <value>Baserat på 50% LTV av säkerhet.</value>
+  </data>
+  <data name="OutstandingPrincipal" xml:space="preserve">
+    <value>Total utestående kapitalskuld.</value>
+  </data>
+  <data name="LoanReasonPlaceholder" xml:space="preserve">
+    <value>t.ex. Hemrenovering, skuldsanering, företagsexpansion...</value>
+  </data>
+  <data name="EarningAprMsg" xml:space="preserve">
+    <value>Tjänar {0}% Årlig Ränta</value>
+  </data>
+  <data name="AmountToStake" xml:space="preserve">
+    <value>Belopp att låsa (stake)</value>
+  </data>
+  <data name="AvailableBalanceLabel" xml:space="preserve">
+    <value>Tillgängligt saldo</value>
+  </data>
+  <data name="UpdatesEvery24Hours" xml:space="preserve">
+    <value>Uppdateras var 24:e timme</value>
+  </data>
+  <data name="ComplianceDesc" xml:space="preserve">
+    <value>I enlighet med MiCA-förordningen (Markets in Crypto-Assets), vänligen granska och acceptera de senaste regulatoriska upplysningarna och riskvarningarna före högavkastningsoperationer.</value>
+  </data>
+  <data name="InterestPayment" xml:space="preserve">
+    <value>Ränteutbetalning</value>
+  </data>
+  <data name="Withdrawal" xml:space="preserve">
+    <value>Uttag</value>
+  </data>
+  <data name="Investment" xml:space="preserve">
+    <value>Investering</value>
+  </data>
+  <data name="Transfer" xml:space="preserve">
+    <value>Överföring</value>
+  </data>
+  <data name="Yield" xml:space="preserve">
+    <value>Avkastning</value>
+  </data>
+  <data name="TotalToRepay" xml:space="preserve">
+    <value>Totalt att återbetala</value>
+  </data>
+  <data name="Free" xml:space="preserve">
+    <value>Gratis</value>
+  </data>
+  <data name="AcceptTermsMsg" xml:space="preserve">
+    <value>Acceptera villkoren ovan för att aktivera ETH-staking</value>
+  </data>
+  <data name="DepositAmount" xml:space="preserve">
+    <value>Insättningsbelopp</value>
+  </data>
+  <data name="AddFiatDesc" xml:space="preserve">
+    <value>Lägg till fiat-medel direkt.</value>
+  </data>
+  <data name="FiatStakingDesc" xml:space="preserve">
+    <value>Medel redo för traditionell staking.</value>
+  </data>
+  <data name="EthStakingDesc" xml:space="preserve">
+    <value>Global likviditet tillgänglig för staking.</value>
+  </data>
+  <data name="EthereumBalanceLabel" xml:space="preserve">
+    <value>Ethereum-saldo</value>
+  </data>
+  <data name="EstimatedRewards" xml:space="preserve">
+    <value>Estimerad avkastning</value>
+  </data>
+  <data name="NetworkFee" xml:space="preserve">
+    <value>Nätverksavgift</value>
+  </data>
+  <data name="InstantDisbursement" xml:space="preserve">
+    <value>Omedelbar utbetalning vid godkännande</value>
+  </data>
+  <data name="NoEarlyRepaymentFees" xml:space="preserve">
+    <value>Inga avgifter för förtidslösen</value>
+  </data>
+  <data name="FlexibleInstallments" xml:space="preserve">
+    <value>Flexibla månadsbetalningar</value>
+  </data>
+  <data name="MissedPaymentWarning" xml:space="preserve">
+    <value>Missade betalningar kan påverka ditt kreditbetyg</value>
+  </data>
+  <data name="NeedHelpWithApplication" xml:space="preserve">
+    <value>Behöver du hjälp med din ansökan?</value>
+  </data>
+  <data name="SupportTeamAssistance" xml:space="preserve">
+    <value>Kontakta vårt supportteam för assistans dygnet runt.</value>
+  </data>
+  <data name="TimestampHeader" xml:space="preserve">
+    <value>TIDSSTÄMPEL</value>
+  </data>
+  <data name="IdentityHeader" xml:space="preserve">
+    <value>IDENTITET</value>
+  </data>
+
+  <data name="DetailsHeader" xml:space="preserve">
+    <value>DETALJER</value>
+  </data>
+  <data name="SystemLabel" xml:space="preserve">
+    <value>SYSTEM</value>
+  </data>
+  <data name="AuditLogs" xml:space="preserve">
+    <value>Granskningsloggar</value>
+  </data>
+  <data name="UserVerificationMetrics" xml:space="preserve">
+    <value>Statistik för användarverifiering</value>
+  </data>
+  <data name="TreasuryAllocation" xml:space="preserve">
+    <value>Treasury-allokering</value>
+  </data>
+  <data name="ActiveLoans" xml:space="preserve">
+    <value>Aktiva lån</value>
+  </data>
+  <data name="Exposure" xml:space="preserve">
+    <value>Exponering</value>
+  </data>
+  <data name="HealthDashboard" xml:size="preserve">
+    <value>Hälsoinstrumentpanel</value>
+  </data>
+  <data name="PaymentGateway" xml:space="preserve">
+    <value>Betalningsport</value>
+  </data>
+  <data name="SandboxLabel" xml:space="preserve">
+    <value>SANDLÅDA</value>
+  </data>
+  <data name="StripeConsole" xml:space="preserve">
+    <value>Stripe-konsol</value>
+  </data>
+  <data name="KycApproved" xml:space="preserve">
+    <value>KYC Godkänd</value>
+  </data>
+  <data name="KycRejected" xml:space="preserve">
+    <value>KYC Avvisad</value>
+  </data>
+  <data name="UserLocked" xml:space="preserve">
+    <value>Användare låst</value>
+  </data>
+  <data name="UserBanned" xml:space="preserve">
+    <value>Användare bannlyst</value>
+  </data>
+  <data name="UserDirectory" xml:space="preserve">
+    <value>Användarkatalog</value>
+  </data>
+  <data name="UserDirectoryDesc" xml:space="preserve">
+    <value>Översikt över plattformens användarkonton och saldon.</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Sök på e-post eller användarnamn...</value>
+  </data>
+  <data name="IdentityHeaderSmall" xml:space="preserve">
+    <value>IDENTITET</value>
+  </data>
+  <data name="AccountStatusHeader" xml:space="preserve">
+    <value>KONTOSTATUS</value>
+  </data>
+  <data name="FiatAvailHeader" xml:space="preserve">
+    <value>FIAT (TILLG.)</value>
+  </data>
+  <data name="FiatInvHeader" xml:space="preserve">
+    <value>FIAT (INV.)</value>
+  </data>
+  <data name="EthAssetsHeader" xml:space="preserve">
+    <value>ETH-TILLGÅNGAR</value>
+  </data>
+  <data name="ManagementHeader" xml:space="preserve">
+    <value>HANTERING</value>
+  </data>
+  <data name="Banned" xml:space="preserve">
+    <value>Bannlyst</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Aktiv</value>
+  </data>
+  <data name="Manage" xml:space="preserve">
+    <value>Hantera</value>
+  </data>
+  <data name="NoMatchesFound" xml:space="preserve">
+    <value>Inga matchningar hittades</value>
+  </data>
+  <data name="AdjustSearchCriteria" xml:space="preserve">
+    <value>Försök att justera dina sökkriterier.</value>
+  </data>
+  <data name="UserManagement" xml:space="preserve">
+    <value>Användarhantering</value>
+  </data>
+  <data name="BackToDashboard" xml:space="preserve">
+    <value>Tillbaka till instrumentpanelen</value>
+  </data>
+
+  <data name="UserUnlocked" xml:space="preserve">
+    <value>Användare upplåst</value>
+  </data>
+  <data name="Interest Payment" xml:space="preserve">
+    <value>Räntebetalning</value>
+  </data>
+
+  <data name="Balance" xml:space="preserve">
+    <value>Saldo</value>
+  </data>
+
+  <data name="BorrowResponsibly" xml:space="preserve">
+    <value>Att låna ansvarsfullt hjälper dig att öka din förmögenhet samtidigt som du behåller likviditeten. Se våra villkor för mer information.</value>
+  </data>
+
+
+  <data name="EstimatedEarnings" xml:space="preserve">
+    <value>Uppskattad förtjänst</value>
+  </data>
+
+  <data name="TotalCollateralDesc" xml:space="preserve">
+    <value>Total säkerhet för upplåning.</value>
+  </data>
+  <data name="InterestRateApr" xml:space="preserve">
+    <value>{0}% Årlig Ränta</value>
+  </data>
+  <data name="BorrowTermsTitle" xml:space="preserve">
+    <value>Regler &amp; Villkor</value>
+  </data>
+  <data name="BorrowTermsIntro" xml:space="preserve">
+    <value>Genom att gå vidare med detta kryptolån godkänner du följande villkor:</value>
+  </data>
+  <data name="BorrowTermsCollateral" xml:space="preserve">
+    <value>Säkerhetskrav: Din Ethereum-säkerhet garanterar detta lån.</value>
+  </data>
+  <data name="BorrowTermsLiquidationDetail" xml:space="preserve">
+    <value>Likvidationsrisk: Om dina säkerhetstillgångar tappar för mycket i värde och belåningsgraden (LTV) överstiger 80 %, likvideras kontraktet och lånet betalas automatiskt tillbaka med dina tillgångar.</value>
+  </data>
+  <data name="BorrowTermsRates" xml:space="preserve">
+    <value>Räntesatser: Den årliga räntan är fast på 5,9 %.</value>
+  </data>
+  <data name="BorrowTermsRepaymentDetail" xml:space="preserve">
+    <value>Återbetalning: Missade betalningar kan leda till delvis likvidation eller påverka ditt kreditbetyg.</value>
+  </data>
+  <data name="BorrowTermsBinding" xml:space="preserve">
+    <value>Detta utgör ett juridiskt bindande avtal mellan dig och Kakel Financial Services.</value>
+  </data>
+  <data name="BorrowTermsAccept" xml:space="preserve">
+    <value>Jag har läst, förstått och godkänner likvidationsklausulen och villkoren.</value>
+  </data>
+  <data name="BorrowSignaturePlaceholder" xml:space="preserve">
+    <value>Skriv ditt fullständiga juridiska namn för att signera...</value>
+  </data>
+  <data name="BeaconChain" xml:space="preserve">
+    <value>Beacon Chain</value>
+  </data>
+
+  <data name="MyLoansSubtitle" xml:space="preserve">
+    <value>Hantera dina aktiva kryptolån</value>
+  </data>
+  <data name="NewLoan" xml:space="preserve">
+    <value>Nytt lån</value>
+  </data>
+  <data name="NoActiveLoans" xml:space="preserve">
+    <value>Du har inga aktiva lån. Ansök om ett nu.</value>
+  </data>
+  <data name="LoanNumber" xml:space="preserve">
+    <value>Lån #</value>
+  </data>
+  <data name="Principal" xml:space="preserve">
+    <value>Kapital</value>
+  </data>
+  <data name="Outstanding" xml:space="preserve">
+    <value>Utestående</value>
+  </data>
+  <data name="Rate" xml:space="preserve">
+    <value>Ränta</value>
+  </data>
+  <data name="LtvRatio" xml:space="preserve">
+    <value>Belåningsgrad (LTV)</value>
+  </data>
+  <data name="CollateralHeader" xml:space="preserve">
+    <value>Säkerhet:</value>
+  </data>
+  <data name="StartedHeader" xml:space="preserve">
+    <value>Startat:</value>
+  </data>
+  <data name="MakeRepayment" xml:space="preserve">
+    <value>Gör återbetalning</value>
+  </data>
+  <data name="AmountToRepay" xml:space="preserve">
+    <value>Belopp att återbetala</value>
+  </data>
+  <data name="Repay" xml:space="preserve">
+    <value>Återbetala</value>
+  </data>
+  <data name="PaidOffOn" xml:space="preserve">
+    <value>Slutbetalt</value>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>Logga in</value>
+  </data>
+  <data name="Register" xml:space="preserve">
+    <value>Registrera</value>
+  </data>
+  <data name="PasswordStrength" xml:space="preserve">
+    <value>Lösenordsstyrka</value>
+  </data>
+  <data name="StrengthWeak" xml:space="preserve">
+    <value>Svagt</value>
+  </data>
+  <data name="StrengthMedium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="StrengthStrong" xml:space="preserve">
+    <value>Starkt</value>
+  </data>
+  <data name="StrengthPremium" xml:space="preserve">
+    <value>Premium</value>
+  </data>
+  <data name="ForgotYourPassword" xml:space="preserve">
+    <value>Glömt ditt lösenord?</value>
+  </data>
+  <data name="ForgotPasswordTitle" xml:space="preserve">
+    <value>Glömt lösenord</value>
+  </data>
+  <data name="ForgotPasswordSubtitle" xml:space="preserve">
+    <value>Ange din e-post för att få en återställningslänk.</value>
+  </data>
+  <data name="ResetPasswordButton" xml:space="preserve">
+    <value>Återställ lösenord</value>
+  </data>
+  <data name="EmailAddressPlaceholder" xml:space="preserve">
+    <value>namn@exempel.se</value>
+  </data>
+</root>

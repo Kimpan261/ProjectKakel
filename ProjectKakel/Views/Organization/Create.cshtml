@@ -1,0 +1,36 @@
+@model ProjectKakel.Models.Organization
+@{
+    ViewData["Title"] = "Create Organization";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card-glass p-4 animate-fade-in">
+            <div class="mb-4">
+                <h2 class="theme-text mb-1">New Organization</h2>
+                <p class="text-muted small">Collaborate and manage capital together</p>
+            </div>
+
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label text-muted small fw-bold">Organization Name</label>
+                    <input asp-for="Name" class="form-control py-2" placeholder="e.g. Acme Family Office" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Description" class="form-label text-muted small fw-bold">Description (Optional)</label>
+                    <textarea asp-for="Description" class="form-control py-2" rows="3" placeholder="Shared portfolio for family investments..."></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary py-2 fw-bold" style="background: var(--accent); border: none;">Create Organization</button>
+                    <a asp-action="Index" class="btn btn-outline-theme py-2 fw-bold">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
