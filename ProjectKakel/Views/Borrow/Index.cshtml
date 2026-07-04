@@ -83,12 +83,12 @@
                             <label class="form-label text-muted">@SharedLocalizer["LoanAmount"]</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-transparent border-end-0">$</span>
-                                <input type="number" step="1" asp-for="LoanRequestAmount" id="loanAmount" class="form-control bg-transparent border-start-0" placeholder="0" required min="100" max="@Math.Floor(Model.BorrowingCapacity)" oninput="updateSlider(this.value)">
+                                <input type="number" step="100" asp-for="LoanRequestAmount" id="loanAmount" class="form-control bg-transparent border-start-0" placeholder="0" required min="100" max="@(Math.Max(100, Math.Floor(Model.BorrowingCapacity)))" oninput="updateSlider(this.value)" onchange="updateSlider(this.value)">
                             </div>
                             <span asp-validation-for="LoanRequestAmount" class="text-danger small"></span>
                         </div>
                         <div class="col-md-6 d-flex align-items-end">
-                            <input type="range" class="form-range w-100" id="loanSlider" min="100" max="@Math.Floor(Model.BorrowingCapacity)" step="100" value="1000" oninput="updateInput(this.value)">
+                            <input type="range" class="form-range w-100" id="loanSlider" min="100" max="@(Math.Max(100, Math.Floor(Model.BorrowingCapacity)))" step="100" value="1000" oninput="updateInput(this.value)" onchange="updateInput(this.value)">
                         </div>
                     </div>
 

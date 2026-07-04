@@ -180,13 +180,7 @@ namespace ProjectKakel
             builder.Services.AddScoped<IEmailNotificationService, EmailNotificationService>();
             builder.Services.AddScoped<INotificationService, NotificationService>();
             builder.Services.AddScoped<IDashboardService, DashboardService>();
-            builder.Services.AddScoped<RealPriceOracleService>();
-            builder.Services.AddScoped<IPriceOracleService>(sp => 
-                new CachedPriceOracleService(
-                    sp.GetRequiredService<RealPriceOracleService>(),
-                    sp.GetRequiredService<IDistributedCache>(),
-                    sp.GetRequiredService<ILogger<CachedPriceOracleService>>()
-                ));
+            builder.Services.AddScoped<IPriceOracleService, MockPriceOracleService>();
             builder.Services.AddScoped<LoanInterestAccrualJob>();
             builder.Services.AddScoped<LiquidationJob>();
             builder.Services.AddScoped<YieldDistributionJob>();
@@ -333,6 +327,7 @@ namespace ProjectKakel
             RecurringJob.AddOrUpdate<OutboxProcessorJob>("outbox-processor", job => job.ProcessAsync(), "*/30 * * * * *");
             RecurringJob.AddOrUpdate<LoanInterestAccrualJob>("loan-interest-accrual", job => job.AccrueInterestAsync(), Cron.Daily);
             RecurringJob.AddOrUpdate<LimitOrderJob>("limit-order-processor", job => job.ProcessAsync(), "*/30 * * * * *");
+            RecurringJob.AddOrUpdate<LiquidationJob>("liquidation-check", job => job.ProcessAsync(), Cron.Minutely);
 
             app.MapHealthChecks("/health", new HealthCheckOptions
             {

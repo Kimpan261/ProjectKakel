@@ -15,8 +15,8 @@ namespace ProjectKakel.BackgroundJobs
         private readonly IEmailNotificationService _email;
         private readonly ILogger<LiquidationJob> _logger;
 
-        // Liquidation Threshold: 80% (If debt > 80% of collateral value, liquidate)
-        private const decimal LiquidationThreshold = 0.80m;
+        // Liquidation Threshold: 90% (If debt >= 90% of collateral value, liquidate)
+        private const decimal LiquidationThreshold = 0.90m;
 
         public LiquidationJob(ApplicationDbContext context, UserManager<ApplicationUser> userManager, 
             IPriceOracleService oracle, IEmailNotificationService email, ILogger<LiquidationJob> logger)
@@ -34,43 +34,51 @@ namespace ProjectKakel.BackgroundJobs
             _logger.LogInformation("Liquidation Check started at {Time}", DateTime.UtcNow);
 
             var ethPrice = await _oracle.GetLatestEthPriceUsdAsync();
-            var usersWithDebt = await _userManager.Users
-                .Where(u => u.CurrentDebt > 0 && u.EthereumBalance > 0)
+            var activeLoans = await _context.LoanRecords
+                .Include(l => l.User)
+                .Where(l => l.Status == LoanStatus.Active && l.CollateralEthAmount > 0)
                 .ToListAsync();
 
             int liquidationsCount = 0;
 
-            foreach (var user in usersWithDebt)
+            foreach (var loan in activeLoans)
             {
-                decimal collateralValue = user.EthereumBalance * ethPrice;
-                decimal healthFactor = collateralValue > 0 ? user.CurrentDebt / collateralValue : decimal.MaxValue;
+                var user = loan.User;
+                if (user == null) continue;
+
+                decimal collateralValue = loan.CollateralEthAmount * ethPrice;
+                decimal healthFactor = collateralValue > 0 ? loan.OutstandingBalance / collateralValue : decimal.MaxValue;
 
                 if (healthFactor >= LiquidationThreshold)
                 {
-                    _logger.LogWarning("LIQUIDATION TRIGGERED: User {Email}, Debt: ${Debt}, Collateral: ${CollValue}, HF: {HF}", 
-                        user.Email, user.CurrentDebt, collateralValue, healthFactor);
+                    _logger.LogWarning("LIQUIDATION TRIGGERED: User {Email}, Loan #{Id}, Debt: ${Debt}, Collateral: ${CollValue}, HF: {HF}", 
+                        user.Email, loan.Id, loan.OutstandingBalance, collateralValue, healthFactor);
 
-                    // 1. Wipe debt
-                    decimal debtToWipe = user.CurrentDebt;
-                    user.CurrentDebt = 0;
+                    // 1. Mark loan as Defaulted
+                    loan.Status = LoanStatus.Defaulted;
 
-                    // 2. Seize collateral (In a real app, this would be sold or moved to a treasury)
-                    decimal seizedEth = user.EthereumBalance;
-                    user.EthereumBalance = 0;
+                    // 2. Wipe the specific debt from the user's global debt tracker
+                    decimal debtToWipe = loan.OutstandingBalance;
+                    user.CurrentDebt = Math.Max(0, user.CurrentDebt - debtToWipe);
+                    
+                    // The collateral (loan.CollateralEthAmount) is kept by the protocol. It is NOT returned to user.EthereumBalance.
+                    decimal seizedEth = loan.CollateralEthAmount;
 
                     await _userManager.UpdateAsync(user);
 
                     // 3. Notify user
-                    await _email.SendGeneralNotificationAsync(user.Email!, "URGENT: Your Position has been Liquidated", 
+                    await _email.SendGeneralNotificationAsync(user.Email!, "URGENT: Your Loan has been Liquidated", 
                         $"Due to market volatility (ETH Price: ${ethPrice:N2}), your collateral value dropped below the safety threshold. " +
-                        $"Your loan of ${debtToWipe:N2} has been settled by seizing {seizedEth:N4} ETH.");
+                        $"Your loan #{loan.Id} of ${debtToWipe:N2} has been settled by seizing {seizedEth:N4} ETH.");
 
                     liquidationsCount++;
                 }
             }
 
-            _logger.LogInformation("Liquidation Check finished. Processed {Count} users, {LiqCount} liquidations in {Elapsed}ms", 
-                usersWithDebt.Count, liquidationsCount, sw.ElapsedMilliseconds);
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Liquidation Check finished. Checked {Count} loans, {LiqCount} liquidations in {Elapsed}ms", 
+                activeLoans.Count, liquidationsCount, sw.ElapsedMilliseconds);
         }
     }
 }

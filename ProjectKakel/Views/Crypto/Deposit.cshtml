@@ -1,0 +1,59 @@
+@model dynamic
+@{
+    ViewData["Title"] = "Deposit Ethereum";
+}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12 mb-4">
+            <h1 class="page-title">Deposit Ethereum</h1>
+            <p class="page-subtitle">Add ETH to your wallet to use as collateral for loans or staking.</p>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(ViewBag.StatusMessage))
+    {
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="alert card-glass @(ViewBag.StatusMessage.StartsWith("Error") ? "border-danger-glow" : "border-success-glow") alert-dismissible fade show d-flex align-items-center gap-3 py-3" role="alert">
+                    <i class="fa @(ViewBag.StatusMessage.StartsWith("Error") ? "fa-circle-xmark text-danger" : "fa-check-circle text-success") fs-4"></i>
+                    <div>
+                        @ViewBag.StatusMessage
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close" style="top: 0; transform: translateY(50%); right: 1rem;"></button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 offset-md-3">
+            <div class="card-glass p-4 border-eth-glow">
+                <div class="text-center mb-4">
+                    <div class="icon-circle bg-eth-soft mx-auto mb-3" style="width: 80px; height: 80px; font-size: 2rem;">
+                        <i class="fab fa-ethereum text-eth"></i>
+                    </div>
+                    <h2 class="text-eth">Your Balance: @(ViewBag.EthereumBalance?.ToString("N4") ?? "0.0000") ETH</h2>
+                    <p class="text-muted">Use this simulation tool to deposit Ethereum into your account.</p>
+                </div>
+
+                <form asp-action="ProcessDeposit" asp-controller="Crypto" method="post">
+                    <div class="mb-4">
+                        <label class="form-label text-light">Deposit Amount (ETH)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark-glass text-light border-secondary"><i class="fab fa-ethereum"></i></span>
+                            <input type="number" name="depositAmount" class="form-control bg-dark-glass text-light border-secondary" step="0.0001" min="0.0001" required placeholder="0.00" />
+                        </div>
+                        <div class="form-text text-muted">Amount of Ethereum to deposit into your account.</div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg btn-glow d-flex justify-content-center align-items-center gap-2">
+                            <i class="fas fa-arrow-down"></i> Simulate Deposit
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

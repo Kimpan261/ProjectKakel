@@ -41,7 +41,7 @@ namespace ProjectKakel.Controllers
             if (user == null) return NotFound();
 
             decimal ethPrice = await _oracle.GetLatestEthPriceUsdAsync();
-            decimal maxBorrowingCapacity = _calc.CalculateLoanToValue(user.EthereumBalance, ethPrice);
+            decimal maxBorrowingCapacity = _calc.CalculateLoanToValue(user.EthereumBalance, ethPrice, 0.75m);
             decimal currentDebt = user.CurrentDebt;
 
             var viewModel = new BorrowViewModel
@@ -79,7 +79,7 @@ namespace ProjectKakel.Controllers
             if (user == null) return NotFound();
 
             decimal ethPrice = await _oracle.GetLatestEthPriceUsdAsync();
-            decimal maxBorrowingCapacity = _calc.CalculateLoanToValue(user.EthereumBalance, ethPrice);
+            decimal maxBorrowingCapacity = _calc.CalculateLoanToValue(user.EthereumBalance, ethPrice, 0.75m);
             decimal availableCapacity = Math.Max(0, maxBorrowingCapacity - user.CurrentDebt);
 
             if (model.LoanRequestAmount <= 0)
@@ -87,9 +87,12 @@ namespace ProjectKakel.Controllers
                 TempData["StatusMessage"] = "Error: Loan amount must be greater than zero.";
                 return RedirectToAction(nameof(Index));
             }
-            if (model.LoanRequestAmount > availableCapacity)
+            decimal originationFee = 25m; // Competitive fixed $25 fee
+            decimal totalDebt = model.LoanRequestAmount + originationFee;
+
+            if (totalDebt > availableCapacity)
             {
-                TempData["StatusMessage"] = "Error: Loan amount exceeds your borrowing capacity.";
+                TempData["StatusMessage"] = "Error: Loan amount plus $25 fee exceeds your borrowing capacity.";
                 return RedirectToAction(nameof(Index));
             }
             if (!model.HasAcceptedContract || string.IsNullOrWhiteSpace(model.Signature))
@@ -100,17 +103,17 @@ namespace ProjectKakel.Controllers
 
             ethPrice = await _oracle.GetLatestEthPriceUsdAsync();
             
-            // Lock 2× the loan value in ETH as collateral (50% LTV)
-            var collateralEth = (model.LoanRequestAmount / ethPrice) * 2m;
+            // Lock the required ETH as collateral (75% LTV)
+            var collateralEth = (totalDebt / ethPrice) / 0.75m;
             user.EthereumBalance -= collateralEth;
             user.AvailableBalance += model.LoanRequestAmount;
-            user.CurrentDebt += model.LoanRequestAmount;
+            user.CurrentDebt += totalDebt;
 
             var loanRecord = new LoanRecord
             {
                 UserId = user.Id,
-                Principal = model.LoanRequestAmount,
-                OutstandingBalance = model.LoanRequestAmount,
+                Principal = totalDebt,
+                OutstandingBalance = totalDebt,
                 CollateralEthAmount = collateralEth,
                 AnnualInterestRate = 8.5m,
                 TermMonths = 12,
@@ -133,7 +136,7 @@ namespace ProjectKakel.Controllers
                 Amount = model.LoanRequestAmount,
                 Date = DateTime.UtcNow,
                 Type = TransactionType.Credit,
-                Description = $"Crypto-Backed Loan: {model.LoanReason} | Signed: {model.Signature}",
+                Description = $"Crypto-Backed Loan: {model.LoanReason} | Signed: {model.Signature} | Fee: ${originationFee:N2}",
                 TransactionCategoryId = borrowCategory?.Id ?? 0,
                 TransactionStatusId = pendingStatus?.Id ?? 0,
                 IsAssetImpactingId = yesImpact?.Id ?? 0
