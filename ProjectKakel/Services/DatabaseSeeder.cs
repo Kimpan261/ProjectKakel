@@ -20,43 +20,51 @@ namespace ProjectKakel.Services
             var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
             var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
-            // Seed roles
-            await SeedRoles(roleManager);
+            context.SuppressAuditLogging = true;
+            try
+            {
+                // Seed roles
+                await SeedRoles(roleManager);
 
-            // Seed users
-            var adminId = await SeedUsers(userManager);
+                // Seed users
+                var adminId = await SeedUsers(userManager);
 
-            // Seed lookup tables (non-IDENTITY PKs — seed before anything that references them)
-            await SeedAreas(context);
-            await SeedRisks(context);
-            await SeedSecurities(context);
-            await SeedTermsOfConditions(context);
-            await SeedTranches(context);
+                // Seed lookup tables (non-IDENTITY PKs — seed before anything that references them)
+                await SeedAreas(context);
+                await SeedRisks(context);
+                await SeedSecurities(context);
+                await SeedTermsOfConditions(context);
+                await SeedTranches(context);
 
-            // Seed IDENTITY tables
-            await SeedCompanies(context);
-            await SeedInterests(context);
-            await SeedAttachments(context);
-            await SeedFinancials(context);
+                // Seed IDENTITY tables
+                await SeedCompanies(context);
+                await SeedInterests(context);
+                await SeedAttachments(context);
+                await SeedFinancials(context);
 
-            // Seed tables that reference the above
-            await SeedLoanInformations(context);
-            await SeedInvestmentConditions(context);
-            await SeedProjects(context);
+                // Seed tables that reference the above
+                await SeedLoanInformations(context);
+                await SeedInvestmentConditions(context);
+                await SeedProjects(context);
 
-            // Seed transaction lookup tables, then transactions
-            await SeedTransactionCategories(context);
-            await SeedTransactionStatuses(context);
-            await SeedAssetImpacts(context);
-            await SeedTransactions(context, adminId);
+                // Seed transaction lookup tables, then transactions
+                await SeedTransactionCategories(context);
+                await SeedTransactionStatuses(context);
+                await SeedAssetImpacts(context);
+                await SeedTransactions(context, adminId);
 
-            // Seed investment growth history
-            await SeedInvestmentGrowthAsync(context, adminId);
+                // Seed investment growth history
+                await SeedInvestmentGrowthAsync(context, adminId);
 
-            // Seed yield history for admin
-            await SeedYieldHistoryAsync(context, adminId);
+                // Seed yield history for admin
+                await SeedYieldHistoryAsync(context, adminId);
 
-            await context.SaveChangesAsync();
+                await context.SaveChangesAsync();
+            }
+            finally
+            {
+                context.SuppressAuditLogging = false;
+            }
         }
 
         // -------------------------------------------------------

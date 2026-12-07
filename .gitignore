@@ -1,8 +1,10 @@
 # .NET
+.dotnet/
 *.dotnet
+.vs/
 *.vs
-*.vscode
 .vscode/
+*.vscode
 **/bin/
 **/obj/
 project.lock.json
@@ -12,9 +14,15 @@ artifacts/
 # ASP.NET Scaffolding
 ScaffoldingReadMe.txt
 
+# Logs, archives, and debug artifacts
+*.log
+*.zip
+cookies.txt
+login.html
+recreate_database.sql
+
 # node_modules
-ProjectKakel/wwwroot/node_modules/*
-!ProjectKakel/wwwroot/node_modules/.package-lock.json
+**/node_modules/
 
 # User-specific files
 *.rsuser
@@ -26,58 +34,22 @@ ProjectKakel/wwwroot/node_modules/*
 # Mono Auto Generated Files
 mono_crash.*
 
-# Windows image file caches
+# Windows
 Thumbs.db
 ehthumbs.db
-
-# Folder config file
 Desktop.ini
-
-# Recycle Bin used on file shares
 $RECYCLE.BIN/
-
-# VS Code directories
-.vscode/
-
-# Local History for Visual Studio
-.localhistory/
-
-# Windows Installer files
 *.cab
 *.msi
 *.msm
 *.msp
-
-# Windows shortcuts
 *.lnk
 
-# JetBrains Rider
-.idea/
-*.sln.iml
-
-# Rider Large Indexes Directory
-.idea/.idea.Index/
-
-# User-specific files for Rider
-.idea/workspace.xml
-.idea/tasks.xml
-.idea/dictionaries
-.idea/vcs.xml
-.idea/jsLibraryMappings.xml
-
-# Rider auto imported modules
-.idea/modules.xml
-
-# OS generated files #
-######################
+# macOS
 .DS_Store
 .AppleDouble
 .LSOverride
-
-# Thumbnails
 ._*
-
-# Directories potentially created on remote AFP share
 .AppleDB
 .AppleDesktop
 Network Trash Folder
@@ -86,28 +58,16 @@ Temporary Items
 
 # JetBrains Rider
 .idea/
+*.sln.iml
 
-# Rider Large Indexes Directory
-.idea/.idea.Index/
-
-# User-specific files for Rider
-.idea/workspace.xml
-.idea/tasks.xml
-.idea/dictionaries
-.idea/vcs.xml
-.idea/jsLibraryMappings.xml
-
-# Rider auto imported modules
-.idea/modules.xml
+# Local History
+.localhistory/
 
 # SQL Server files
 *.mdf
 *.ldf
 
-# DotNetSdk user-specific files
-.dotnet/
-/.vs/ProjectEvaluation/projectkakel.projects.v7.bin
-/.vs/ProjectEvaluation/projectkakel.metadata.v7.bin
-/.vs/ProjectKakel/DesignTimeBuild/.dtbcache.v2
-/.vs/ProjectKakel/v17/.futdcache.v2
-/.vs/ProjectKakel/v17/.suo
+# Local secrets
+appsettings.Local.json
+.env
+.env.*

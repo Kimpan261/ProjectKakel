@@ -85,17 +85,18 @@
                             }
                         </td>
                         <td>
-                            @if (log.Action.Contains("Ban") || log.Action.Contains("Lockout"))
+                            @{ var actionText = log.Action ?? string.Empty; }
+                            @if (actionText.Contains("Ban") || actionText.Contains("Lockout"))
                             {
-                                <span class="badge-red rounded-pill px-2 py-1 small fw-bold">@SharedLocalizer[log.Action]</span>
+                                <span class="badge-red rounded-pill px-2 py-1 small fw-bold">@SharedLocalizer[actionText]</span>
                             }
-                            else if (log.Action.Contains("Approve") || log.Action.Contains("Clear") || log.Action.Contains("Verify"))
+                            else if (actionText.Contains("Approve") || actionText.Contains("Clear") || actionText.Contains("Verify"))
                             {
-                                <span class="badge-green rounded-pill px-2 py-1 small fw-bold">@SharedLocalizer[log.Action]</span>
+                                <span class="badge-green rounded-pill px-2 py-1 small fw-bold">@SharedLocalizer[actionText]</span>
                             }
                             else
                             {
-                                <span class="theme-text small fw-bold">@SharedLocalizer[log.Action]</span>
+                                <span class="theme-text small fw-bold">@SharedLocalizer[actionText]</span>
                             }
                         </td>
                         <td>

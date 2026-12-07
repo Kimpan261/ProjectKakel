@@ -11,7 +11,7 @@ namespace ProjectKakel.BackgroundJobs
 {
     /// <summary>
     /// Hangfire recurring job that polls the OutboxMessages table for unprocessed events
-    /// and dispatches them (in-app notifications, SignalR broadcasts, audit logs).
+    /// and dispatches them (in-app notifications, SignalR broadcasts, audit logs, and async emails).
     /// Runs every 30 seconds. Failed messages are retried up to 3 times.
     /// </summary>
     public class OutboxProcessorJob
@@ -20,19 +20,22 @@ namespace ProjectKakel.BackgroundJobs
 
         private readonly ApplicationDbContext _context;
         private readonly IHubContext<NotificationHub> _hubContext;
+        private readonly IEmailNotificationService _emailService;
         private readonly ILogger<OutboxProcessorJob> _logger;
 
         public OutboxProcessorJob(
             ApplicationDbContext context,
             IHubContext<NotificationHub> hubContext,
+            IEmailNotificationService emailService,
             ILogger<OutboxProcessorJob> logger)
         {
             _context = context;
             _hubContext = hubContext;
+            _emailService = emailService;
             _logger = logger;
         }
 
-        [AutomaticRetry(Attempts = 0)] // We implement our own retry via RetryCount
+        [AutomaticRetry(Attempts = 0)]
         public async Task ProcessAsync()
         {
             var pending = await _context.OutboxMessages
@@ -57,7 +60,7 @@ namespace ProjectKakel.BackgroundJobs
                     message.Error = ex.Message;
                     if (message.RetryCount >= MaxRetries)
                     {
-                        _logger.LogCritical(ex, "Outbox message {Id} ({Type}) reached max retries and will no longer be processed. Payload: {Payload}", 
+                        _logger.LogCritical(ex, "Outbox message {Id} ({Type}) reached max retries and will no longer be processed. Payload: {Payload}",
                             message.Id, message.Type, message.Payload);
                     }
                     else
@@ -93,7 +96,6 @@ namespace ProjectKakel.BackgroundJobs
                     var payload = JsonSerializer.Deserialize<BroadcastPayload>(message.Payload)
                         ?? throw new InvalidOperationException("Cannot deserialize BroadcastPayload.");
 
-                    // Push real-time notification to all connected clients
                     await _hubContext.Clients.All.SendAsync("ReceiveNotification", "System", payload.Message);
                     break;
                 }
@@ -109,6 +111,38 @@ namespace ProjectKakel.BackgroundJobs
                         Description = payload.Detail,
                         Timestamp = DateTime.UtcNow
                     });
+                    break;
+                }
+                case "Email:LoanApproved":
+                {
+                    var payload = JsonSerializer.Deserialize<LoanApprovedEmailPayload>(message.Payload)
+                        ?? throw new InvalidOperationException("Cannot deserialize LoanApprovedEmailPayload.");
+
+                    await _emailService.SendLoanApprovedAsync(payload.Email, payload.Amount, payload.CollateralEth);
+                    break;
+                }
+                case "Email:LoanRepaid":
+                {
+                    var payload = JsonSerializer.Deserialize<LoanRepaidEmailPayload>(message.Payload)
+                        ?? throw new InvalidOperationException("Cannot deserialize LoanRepaidEmailPayload.");
+
+                    await _emailService.SendLoanRepaidAsync(payload.Email, payload.Amount, payload.FullRepayment, payload.Remaining);
+                    break;
+                }
+                case "Email:KycStatusChanged":
+                {
+                    var payload = JsonSerializer.Deserialize<KycStatusEmailPayload>(message.Payload)
+                        ?? throw new InvalidOperationException("Cannot deserialize KycStatusEmailPayload.");
+
+                    await _emailService.SendKycStatusChangedAsync(payload.Email, payload.NewStatus, payload.RejectionReason);
+                    break;
+                }
+                case "Email:DepositConfirmed":
+                {
+                    var payload = JsonSerializer.Deserialize<DepositConfirmedEmailPayload>(message.Payload)
+                        ?? throw new InvalidOperationException("Cannot deserialize DepositConfirmedEmailPayload.");
+
+                    await _emailService.SendDepositConfirmedAsync(payload.Email, payload.Amount);
                     break;
                 }
                 default:

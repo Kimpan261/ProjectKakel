@@ -4,8 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProjectKakel.Data;
 using ProjectKakel.Models;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace ProjectKakel.Controllers
 {
@@ -23,48 +21,55 @@ namespace ProjectKakel.Controllers
 
         public async Task<IActionResult> Index(string? type, int? categoryId)
         {
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null) return RedirectToAction("Login", "Account");
+            var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId)) return RedirectToAction("Login", "Account");
 
             var query = _context.Transactions
-                .Where(t => t.UserId == user.Id)
-                .Include(t => t.TransactionCategory)
-                .Include(t => t.TransactionStatus)
-                .AsQueryable();
+                .AsNoTracking()
+                .Where(t => t.UserId == userId);
 
-            if (!string.IsNullOrEmpty(type) && type != "All")
+            if (!string.IsNullOrEmpty(type) && type != "All" &&
+                Enum.TryParse<TransactionType>(type, true, out var tType))
             {
-                if (System.Enum.TryParse<TransactionType>(type, true, out var tType))
-                {
-                    query = query.Where(t => t.Type == tType);
-                }
+                query = query.Where(t => t.Type == tType);
             }
 
             if (categoryId.HasValue && categoryId.Value > 0)
+            {
                 query = query.Where(t => t.TransactionCategoryId == categoryId.Value);
+            }
 
-            var transactions = await query
+            var projected = await query
                 .OrderByDescending(t => t.Date)
+                .Select(t => new
+                {
+                    t.Date,
+                    t.Type,
+                    Category = t.TransactionCategory != null ? (t.TransactionCategory.CategoryName ?? "Other") : "Other",
+                    Amount = t.Amount ?? 0m,
+                    Status = t.TransactionStatus != null ? (t.TransactionStatus.StatusName ?? "Unknown") : "Unknown",
+                    Description = t.Description ?? string.Empty
+                })
                 .ToListAsync();
 
-            var categories = await _context.TransactionCategories.ToListAsync();
+            var categories = await _context.TransactionCategories.AsNoTracking().ToListAsync();
 
             var vm = new TransactionsViewModel
             {
-                Transactions = transactions.Select(t => new RecentTransaction
+                Transactions = projected.Select(t => new RecentTransaction
                 {
                     Date        = t.Date,
                     Type        = t.Type.ToString(),
-                    Category    = t.TransactionCategory?.CategoryName ?? "Other",
-                    Amount      = t.Amount ?? 0,
-                    Status      = t.TransactionStatus?.StatusName ?? "Unknown",
-                    Description = t.Description ?? ""
+                    Category    = t.Category,
+                    Amount      = t.Amount,
+                    Status      = t.Status,
+                    Description = t.Description
                 }).ToList(),
                 Categories         = categories,
                 SelectedType       = type,
                 SelectedCategoryId = categoryId,
-                TotalCredit        = transactions.Where(t => t.Type == TransactionType.Credit).Sum(t => t.Amount ?? 0),
-                TotalDebit         = transactions.Where(t => t.Type == TransactionType.Debit).Sum(t => t.Amount ?? 0)
+                TotalCredit        = projected.Where(t => t.Type == TransactionType.Credit).Sum(t => t.Amount),
+                TotalDebit         = projected.Where(t => t.Type == TransactionType.Debit).Sum(t => t.Amount)
             };
 
             return View(vm);

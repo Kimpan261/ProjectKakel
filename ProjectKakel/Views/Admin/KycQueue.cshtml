@@ -85,7 +85,7 @@
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="userId" value="@user.Id" />
                                         <button type="submit" class="btn btn-hero-primary py-2 px-4 shadow-sm" style="font-size: 0.9rem;"
-                                                onclick="return confirm('@SharedLocalizer["ApproveIdentityFor", user.Email]')">
+                                                onclick="return confirm('@SharedLocalizer["ApproveIdentityFor", user.Email ?? string.Empty]')">
                                             <i class="fa-solid fa-user-check me-1"></i> @SharedLocalizer["Approve"]
                                         </button>
                                     </form>
@@ -110,7 +110,7 @@
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="userId" value="@user.Id" />
                                 <div class="modal-body py-4">
-                                    <p class="text-muted small mb-4">@SharedLocalizer["RejectKycReasonPrompt", user.Email]</p>
+                                    <p class="text-muted small mb-4">@SharedLocalizer["RejectKycReasonPrompt", user.Email ?? string.Empty]</p>
                                     <div class="form-floating">
                                         <textarea name="reason" class="form-control bg-transparent theme-text shadow-none" style="height: 120px;"
                                                   placeholder="@SharedLocalizer["ProvideReason"]" required></textarea>

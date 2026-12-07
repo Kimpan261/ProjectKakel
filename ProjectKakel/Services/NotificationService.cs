@@ -25,6 +25,7 @@ namespace ProjectKakel.Services
         public async Task<List<Notification>> GetAllForUserAsync(string userId)
         {
             return await _context.Notifications
+                .AsNoTracking()
                 .Where(n => n.UserId == userId)
                 .OrderByDescending(n => n.CreatedAt)
                 .ToListAsync();
@@ -32,7 +33,7 @@ namespace ProjectKakel.Services
 
         public async Task<List<Notification>> GetRecentForUserAsync(string userId, int count = 5, bool unreadOnly = false)
         {
-            var query = _context.Notifications.Where(n => n.UserId == userId);
+            var query = _context.Notifications.AsNoTracking().Where(n => n.UserId == userId);
             
             if (unreadOnly)
             {
@@ -48,6 +49,7 @@ namespace ProjectKakel.Services
         public async Task<int> GetUnreadCountAsync(string userId)
         {
             return await _context.Notifications
+                .AsNoTracking()
                 .CountAsync(n => n.UserId == userId && !n.IsRead);
         }
 

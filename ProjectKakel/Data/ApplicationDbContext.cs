@@ -7,6 +7,7 @@ namespace ProjectKakel.Data
     public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
         private readonly IHttpContextAccessor? _httpContextAccessor;
+        public bool SuppressAuditLogging { get; set; }
 
         public ApplicationDbContext(
             DbContextOptions<ApplicationDbContext> options,
@@ -24,6 +25,11 @@ namespace ProjectKakel.Data
 
         public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
+            if (SuppressAuditLogging)
+            {
+                return await base.SaveChangesAsync(cancellationToken);
+            }
+
             var auditEntries = OnBeforeSaveChanges();
             var result = await base.SaveChangesAsync(cancellationToken);
             await OnAfterSaveChanges(auditEntries);
@@ -315,6 +321,11 @@ namespace ProjectKakel.Data
             modelBuilder.Entity<OutboxMessage>()
                 .HasIndex(o => o.ProcessedAt)
                 .HasDatabaseName("IX_OutboxMessages_ProcessedAt");
+
+            modelBuilder.Entity<AuditLog>()
+                .HasIndex(a => a.Timestamp)
+                .IsDescending()
+                .HasDatabaseName("IX_AuditLogs_Timestamp");
 
             // ── LoanRecord ───────────────────────────────────────────────────
             modelBuilder.Entity<LoanRecord>(entity =>
