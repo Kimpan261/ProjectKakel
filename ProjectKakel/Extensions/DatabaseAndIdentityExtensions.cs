@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using ProjectKakel.Data;
 using ProjectKakel.Models;
 using ProjectKakel.Services;
@@ -13,6 +15,7 @@ namespace ProjectKakel.Extensions
             services.AddScoped<Data.Interceptors.SlowQueryInterceptor>();
             services.AddDbContext<ApplicationDbContext>((sp, options) =>
                 options.UseSqlServer(configuration.GetConnectionString("DefaultConnection"))
+                       .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
                        .AddInterceptors(sp.GetRequiredService<Data.Interceptors.SlowQueryInterceptor>()));
 
             services.AddDefaultIdentity<ApplicationUser>(options =>
@@ -42,10 +45,29 @@ namespace ProjectKakel.Extensions
 
             try
             {
+                var connStr = app.Configuration.GetConnectionString("DefaultConnection");
+                if (!string.IsNullOrWhiteSpace(connStr))
+                {
+                    var csb = new SqlConnectionStringBuilder(connStr);
+                    logger.LogInformation("Database target: DataSource={DataSource}, InitialCatalog={Database}", csb.DataSource, csb.InitialCatalog);
+                }
+
                 var dbContext = services.GetRequiredService<ApplicationDbContext>();
                 if (dbContext.Database.IsRelational())
                 {
-                    await dbContext.Database.MigrateAsync();
+                    for (var attempt = 1; attempt <= 3; attempt++)
+                    {
+                        try
+                        {
+                            await dbContext.Database.MigrateAsync();
+                            break;
+                        }
+                        catch (Exception ex) when (attempt < 3)
+                        {
+                            logger.LogWarning(ex, "Database migration attempt {Attempt}/3 failed (e.g. Azure SQL Serverless waking up); retrying in 5s...", attempt);
+                            await Task.Delay(TimeSpan.FromSeconds(5));
+                        }
+                    }
                 }
                 else
                 {

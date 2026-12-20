@@ -64,7 +64,14 @@ namespace ProjectKakel
                 Authorization = new[] { new HangfireAuthorizationFilter() }
             });
 
-            ApplicationServicesExtensions.RegisterRecurringJobs();
+            try
+            {
+                ApplicationServicesExtensions.RegisterRecurringJobs();
+            }
+            catch (Exception ex)
+            {
+                app.Logger.LogError(ex, "Failed to register Hangfire recurring jobs during startup.");
+            }
 
             app.MapHealthChecks("/health", new HealthCheckOptions
             {
