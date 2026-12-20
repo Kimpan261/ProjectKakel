@@ -1,8 +1,12 @@
 @model ProjectKakel.Models.ApplicationUser
+@using System.Globalization
+@using ProjectKakel.Models
 @{
-    ViewData["Title"] = "Deposit Funds";
+    ViewData["Title"] = "Payments & Collateral Hub";
     Layout = "~/Views/Shared/_Layout.cshtml";
-    var publishableKey = ViewBag.PublishableKey as string ?? "";
+    decimal ethPrice = ViewBag.EthPriceUsd != null ? (decimal)ViewBag.EthPriceUsd : 0m;
+    string custodyWallet = ViewBag.PlatformEthWallet as string ?? "0x71C7656EC7ab88b098defB751B7401B5f6d8976F";
+    var activeLoans = ViewBag.ActiveLoans as List<LoanRecord> ?? new List<LoanRecord>();
 }
 
 <style>
@@ -10,53 +14,83 @@
         background: var(--bg-card);
         border: 1px solid var(--border);
         border-radius: 20px;
-        padding: 2.5rem;
+        padding: 2.25rem;
         backdrop-filter: blur(12px);
-        max-width: 500px;
-        margin: 3rem auto;
+        max-width: 680px;
+        margin: 2rem auto;
     }
-    .amount-preset { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .payment-tabs {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.5rem;
+        margin-bottom: 1.75rem;
+    }
+    .payment-tab {
+        padding: 0.65rem 0.5rem;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--bg-card2);
+        color: var(--text-muted);
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: center;
+    }
+    .payment-tab.active, .payment-tab:hover {
+        border-color: var(--accent);
+        color: var(--text-primary);
+        background: rgba(var(--accent-rgb), 0.14);
+    }
+    .payment-pane { display: none; }
+    .payment-pane.active { display: block; }
+    .amount-preset { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
     .preset-btn {
-        flex: 1; min-width: 80px;
-        padding: 0.6rem 1rem;
+        flex: 1; min-width: 72px;
+        padding: 0.55rem 0.75rem;
         background: var(--bg-card2);
         border: 1px solid var(--border);
         border-radius: 10px;
         color: var(--text-primary);
         cursor: pointer;
-        transition: all 0.2s;
-        font-size: 0.9rem;
+        font-size: 0.88rem;
     }
-    .preset-btn:hover {
-        background: rgba(var(--accent-rgb), 0.1);
-        border-color: var(--accent);
-        color: var(--accent);
-    }
-    .preset-btn.active {
+    .preset-btn.active, .preset-btn:hover {
         background: var(--accent);
         border-color: var(--accent);
         color: var(--text-on-accent) !important;
-        box-shadow: 0 4px 12px rgba(var(--accent-rgb), 0.2);
     }
-    .stripe-badge {
-        display: flex; align-items: center; gap: 0.5rem;
-        color: var(--text-muted);
-        font-size: 0.8rem;
-        margin-top: 1.25rem;
-        justify-content: center;
+    .wallet-box {
+        background: var(--bg-card2);
+        border: 1px dashed var(--accent);
+        border-radius: 12px;
+        padding: 1rem;
+        word-break: break-all;
+        font-family: monospace;
+        font-size: 0.86rem;
     }
-    .stripe-badge svg { width: 40px; opacity: 0.6; }
 </style>
 
 <div class="deposit-card">
     <div class="text-center mb-4">
-        <div style="width:56px;height:56px;background:var(--bg-accent-gradient);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem; box-shadow: 0 8px 20px rgba(var(--accent-rgb), 0.3);">
+        <div style="width:56px;height:56px;background:var(--bg-accent-gradient);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
             <i class="fa-solid fa-credit-card fs-3 text-on-accent"></i>
         </div>
-        <h4 class="fw-bold theme-text mb-1">Deposit Funds</h4>
-        <p class="theme-text-muted small">Secure card payment via Stripe</p>
-        <div class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-3 py-2">
-            Balance: $@ViewBag.AvailableBalance?.ToString("N2")
+        <h4 class="fw-bold theme-text mb-1">Payments &amp; Collateral Hub</h4>
+        <p class="theme-text-muted small mb-3">Stripe card payments (Fiat, Crypto, Lending) &amp; ETH security deposits</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-3 py-2">
+                Fiat: $@Model.AvailableBalance.ToString("N2")
+            </span>
+            <span class="badge bg-primary bg-opacity-25 text-primary border border-primary border-opacity-25 px-3 py-2">
+                ETH Collateral: @Model.EthereumBalance.ToString("N4") ETH (~$@((Model.EthereumBalance * ethPrice).ToString("N2")))
+            </span>
+            @if (Model.CurrentDebt > 0)
+            {
+                <span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25 px-3 py-2">
+                    Active Debt: $@Model.CurrentDebt.ToString("N2")
+                </span>
+            }
         </div>
     </div>
 
@@ -64,49 +98,174 @@
     {
         <div class="alert alert-danger small">@TempData["ErrorMessage"]</div>
     }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success small">@TempData["SuccessMessage"]</div>
+    }
 
-    <form asp-action="CreateSession" asp-controller="Payment" method="post">
-        @Html.AntiForgeryToken()
+    <div class="payment-tabs" role="tablist">
+        <button type="button" class="payment-tab active" data-pane="pane-fiat"><i class="fa-solid fa-dollar-sign d-block mb-1"></i>Fiat Deposit</button>
+        <button type="button" class="payment-tab" data-pane="pane-crypto"><i class="fab fa-ethereum d-block mb-1"></i>Buy ETH</button>
+        <button type="button" class="payment-tab" data-pane="pane-lending"><i class="fa-solid fa-landmark d-block mb-1"></i>Lending</button>
+        <button type="button" class="payment-tab" data-pane="pane-collateral"><i class="fa-solid fa-shield-halved d-block mb-1"></i>ETH Security</button>
+    </div>
 
-        <label class="form-label theme-text-muted small fw-semibold mb-2">Quick Amount</label>
-        <div class="amount-preset" id="presets">
-            <button type="button" class="preset-btn" data-amount="50">$50</button>
-            <button type="button" class="preset-btn" data-amount="100">$100</button>
-            <button type="button" class="preset-btn" data-amount="250">$250</button>
-            <button type="button" class="preset-btn" data-amount="500">$500</button>
-            <button type="button" class="preset-btn" data-amount="1000">$1,000</button>
+    <!-- 1. Fiat Deposit -->
+    <div id="pane-fiat" class="payment-pane active">
+        <form asp-action="CreateSession" asp-controller="Payment" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="purpose" value="@PaymentPurpose.FiatDeposit" />
+
+            <label class="form-label theme-text-muted small fw-semibold mb-2">Quick Amount (USD)</label>
+            <div class="amount-preset">
+                <button type="button" class="preset-btn" data-target="fiatAmount" data-amount="50">$50</button>
+                <button type="button" class="preset-btn" data-target="fiatAmount" data-amount="100">$100</button>
+                <button type="button" class="preset-btn" data-target="fiatAmount" data-amount="250">$250</button>
+                <button type="button" class="preset-btn" data-target="fiatAmount" data-amount="500">$500</button>
+            </div>
+
+            <label class="form-label theme-text-muted small fw-semibold">Custom Deposit Amount (USD)</label>
+            <div class="input-group mb-3">
+                <span class="input-group-text">$</span>
+                <input type="number" name="amount" id="fiatAmount" class="form-control" min="10" max="50000" step="0.01" placeholder="100.00" required />
+            </div>
+
+            <button type="submit" class="btn btn-hero-primary w-100 fw-semibold py-3 border-0" style="border-radius:12px;">
+                <i class="fa-solid fa-lock me-2"></i>Deposit USD with Stripe
+            </button>
+        </form>
+    </div>
+
+    <!-- 2. Buy Crypto (ETH) via Stripe -->
+    <div id="pane-crypto" class="payment-pane">
+        <form asp-action="CreateSession" asp-controller="Payment" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="purpose" value="@PaymentPurpose.BuyEthereum" />
+
+            <div class="alert alert-info bg-opacity-10 border-0 small mb-3">
+                <i class="fab fa-ethereum me-1"></i> Live Rate: <strong>1 ETH = $@ethPrice.ToString("N2") USD</strong>. Purchased ETH is credited directly to your wallet and counts toward 50% LTV loan collateral.
+            </div>
+
+            <div class="amount-preset">
+                <button type="button" class="preset-btn" data-target="cryptoAmount" data-amount="50">$50</button>
+                <button type="button" class="preset-btn" data-target="cryptoAmount" data-amount="100">$100</button>
+                <button type="button" class="preset-btn" data-target="cryptoAmount" data-amount="250">$250</button>
+                <button type="button" class="preset-btn" data-target="cryptoAmount" data-amount="1000">$1,000</button>
+            </div>
+
+            <label class="form-label theme-text-muted small fw-semibold">USD Spend Amount</label>
+            <div class="input-group mb-2">
+                <span class="input-group-text">$</span>
+                <input type="number" name="amount" id="cryptoAmount" class="form-control" min="10" max="50000" step="0.01" placeholder="100.00" required />
+            </div>
+            <div class="small text-muted mb-3">Estimated receive: <strong id="ethEstimate">0.0000 ETH</strong></div>
+
+            <button type="submit" class="btn btn-hero-primary w-100 fw-semibold py-3 border-0" style="border-radius:12px;">
+                <i class="fab fa-ethereum me-2"></i>Buy ETH via Stripe Card
+            </button>
+        </form>
+    </div>
+
+    <!-- 3. Lending Payments (Origination Fee / Loan Repayment) -->
+    <div id="pane-lending" class="payment-pane">
+        <form asp-action="CreateSession" asp-controller="Payment" method="post">
+            @Html.AntiForgeryToken()
+
+            <label class="form-label theme-text-muted small fw-semibold">Lending Charge Type</label>
+            <select name="purpose" id="lendingPurpose" class="form-select mb-3">
+                <option value="@PaymentPurpose.LoanRepayment">Repay Active Loan (Card Payment)</option>
+                <option value="@PaymentPurpose.LendingFee">Pay Lending Origination / Service Fee</option>
+            </select>
+
+            @if (activeLoans.Any())
+            {
+                <div id="loanSelectWrap" class="mb-3">
+                    <label class="form-label theme-text-muted small fw-semibold">Select Active Loan</label>
+                    <select name="loanId" class="form-select">
+                        @foreach (var loan in activeLoans)
+                        {
+                            <option value="@loan.Id">Loan #@loan.Id — Outstanding $@loan.OutstandingBalance.ToString("N2") (@loan.CollateralEthAmount.ToString("F4") ETH locked)</option>
+                        }
+                    </select>
+                </div>
+            }
+
+            <label class="form-label theme-text-muted small fw-semibold">Payment Amount (USD)</label>
+            <div class="input-group mb-3">
+                <span class="input-group-text">$</span>
+                <input type="number" name="amount" id="lendingAmount" class="form-control" min="1" max="50000" step="0.01" placeholder="25.00" required />
+            </div>
+
+            <button type="submit" class="btn btn-hero-primary w-100 fw-semibold py-3 border-0" style="border-radius:12px;">
+                <i class="fa-solid fa-landmark me-2"></i>Pay Lending Charge via Stripe
+            </button>
+        </form>
+    </div>
+
+    <!-- 4. Deposit ETH into Platform Wallet as Security Collateral -->
+    <div id="pane-collateral" class="payment-pane">
+        <p class="small theme-text-muted mb-2">
+            Send ETH from your external wallet to ProjectKakel's custody wallet below, then submit your transaction hash to credit your collateral balance (unlocks 50% LTV borrowing power):
+        </p>
+        <div class="wallet-box mb-3 d-flex justify-content-between align-items-center gap-2">
+            <span id="custodyWalletAddr">@custodyWallet</span>
+            <button type="button" class="btn btn-sm btn-outline-primary" onclick="navigator.clipboard.writeText('@custodyWallet'); showToast('Custody wallet address copied!', 'success');">Copy</button>
         </div>
 
-        <label class="form-label theme-text-muted small fw-semibold">Custom Amount (USD)</label>
-        <div class="input-group mb-3">
-            <span class="input-group-text">$</span>
-            <input type="number" name="amount" id="depositAmount"
-                   class="form-control"
-                   min="10" max="50000" step="0.01" placeholder="Enter amount"
-                   required />
-        </div>
+        <form asp-action="DepositEthCollateral" asp-controller="Payment" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="idempotencyKey" value="@Guid.NewGuid()" />
 
-        <button type="submit" class="btn btn-hero-primary w-100 fw-semibold py-3 border-0" style="border-radius:12px;">
-            <i class="fa-solid fa-lock me-2"></i>Proceed to Checkout
-        </button>
+            <label class="form-label theme-text-muted small fw-semibold">ETH Amount Sent</label>
+            <div class="input-group mb-3">
+                <span class="input-group-text"><i class="fab fa-ethereum"></i></span>
+                <input type="number" name="ethAmount" class="form-control" min="0.0001" max="1000" step="0.0001" placeholder="0.5000" required />
+            </div>
 
-        <div class="stripe-badge">
-            <svg viewBox="0 0 60 25" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
-                <path d="M59.6 14.2c0-4.7-2.3-8.4-6.7-8.4-4.4 0-7.1 3.7-7.1 8.3 0 5.5 3.1 8.3 7.6 8.3 2.2 0 3.8-.5 5.1-1.2v-3.7c-1.3.7-2.8 1.1-4.7 1.1-1.9 0-3.5-.7-3.7-3h9.4c.1-.3.1-.9.1-1.4zm-9.5-1.7c0-2.2 1.4-3.1 2.7-3.1 1.3 0 2.6.9 2.6 3.1h-5.3zm-10.2-6.7c-1.9 0-3.1.9-3.7 1.5l-.3-1.2H32v21.6l4.3-1 .1-5.2c.7.5 1.7 1.2 3.4 1.2 3.5 0 6.6-2.8 6.6-8.5-.1-5.3-3.3-8.4-6.5-8.4z"/>
-            </svg>
-            Payments secured by Stripe · Test mode
-        </div>
-    </form>
+            <label class="form-label theme-text-muted small fw-semibold">Ethereum Transaction Hash</label>
+            <input type="text" name="txHash" class="form-control mb-3" placeholder="0x..." required />
+
+            <label class="form-label theme-text-muted small fw-semibold">Your Sender Wallet Address (optional)</label>
+            <input type="text" name="fromWalletAddress" class="form-control mb-3" placeholder="0xYourWallet..." />
+
+            <button type="submit" class="btn btn-hero-primary w-100 fw-semibold py-3 border-0" style="border-radius:12px;">
+                <i class="fa-solid fa-shield-halved me-2"></i>Verify &amp; Deposit ETH as Security
+            </button>
+        </form>
+    </div>
 </div>
 
 @section Scripts {
     <script>
-        document.querySelectorAll('.preset-btn').forEach(btn => {
-            btn.addEventListener('click', function () {
-                document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        const liveEthPrice = parseFloat('@ethPrice.ToString(CultureInfo.InvariantCulture)') || 0;
+
+        document.querySelectorAll('.payment-tab').forEach(tab => {
+            tab.addEventListener('click', function () {
+                document.querySelectorAll('.payment-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.payment-pane').forEach(p => p.classList.remove('active'));
                 this.classList.add('active');
-                document.getElementById('depositAmount').value = this.dataset.amount;
+                document.getElementById(this.dataset.pane).classList.add('active');
             });
         });
+
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const target = document.getElementById(this.dataset.target);
+                if (target) {
+                    target.value = this.dataset.amount;
+                    target.dispatchEvent(new Event('input'));
+                }
+            });
+        });
+
+        const cryptoInput = document.getElementById('cryptoAmount');
+        const ethEst = document.getElementById('ethEstimate');
+        if (cryptoInput && ethEst) {
+            cryptoInput.addEventListener('input', function () {
+                const usd = parseFloat(this.value) || 0;
+                const eth = liveEthPrice > 0 ? usd / liveEthPrice : 0;
+                ethEst.textContent = eth.toFixed(6) + ' ETH';
+            });
+        }
     </script>
 }

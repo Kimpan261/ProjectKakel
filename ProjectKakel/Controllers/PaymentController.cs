@@ -1,11 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using ProjectKakel.Data;
+using Microsoft.AspNetCore.RateLimiting;
+using ProjectKakel.Filters;
 using ProjectKakel.Models;
 using ProjectKakel.Services;
-using Stripe.Checkout;
-using Microsoft.AspNetCore.RateLimiting;
 
 namespace ProjectKakel.Controllers
 {
@@ -13,19 +12,22 @@ namespace ProjectKakel.Controllers
     public class PaymentController : Controller
     {
         private readonly IPaymentService _payment;
+        private readonly ILoanService _loanService;
+        private readonly IPriceOracleService _oracle;
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly ILogger<PaymentController> _logger;
         private readonly IConfiguration _config;
 
         public PaymentController(
             IPaymentService payment,
+            ILoanService loanService,
+            IPriceOracleService oracle,
             UserManager<ApplicationUser> userManager,
-            ILogger<PaymentController> logger,
             IConfiguration config)
         {
             _payment = payment;
+            _loanService = loanService;
+            _oracle = oracle;
             _userManager = userManager;
-            _logger = logger;
             _config = config;
         }
 
@@ -35,22 +37,34 @@ namespace ProjectKakel.Controllers
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return NotFound();
 
+            var ethPrice = await _oracle.GetLatestEthPriceUsdAsync();
+            var loans = await _loanService.GetUserLoansAsync(user.Id);
+
             ViewBag.AvailableBalance = user.AvailableBalance;
+            ViewBag.EthereumBalance = user.EthereumBalance;
+            ViewBag.CurrentDebt = user.CurrentDebt;
+            ViewBag.EthPriceUsd = ethPrice;
+            ViewBag.PlatformEthWallet = _payment.PlatformEthCustodyAddress;
+            ViewBag.ActiveLoans = loans.Where(l => l.Status == LoanStatus.Active).ToList();
             ViewBag.PublishableKey = _config["Stripe:PublishableKey"];
-            return View();
+            return View(user);
         }
 
         // POST /Payment/CreateSession
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> CreateSession(decimal amount)
+        public async Task<IActionResult> CreateSession(
+            decimal amount,
+            PaymentPurpose purpose = PaymentPurpose.FiatDeposit,
+            int? loanId = null)
         {
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null) return NotFound();
+            var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId)) return Unauthorized();
 
-            if (amount < 10 || amount > 50000)
+            decimal minAmount = purpose == PaymentPurpose.LendingFee ? 1m : 10m;
+            if (amount < minAmount || amount > 50000m)
             {
-                TempData["ErrorMessage"] = "Deposit amount must be between $10 and $50,000.";
+                TempData["ErrorMessage"] = $"Amount must be between ${minAmount:N0} and $50,000.";
                 return RedirectToAction(nameof(Deposit));
             }
 
@@ -58,8 +72,22 @@ namespace ProjectKakel.Controllers
             var successUrl = $"{baseUrl}/Payment/Success";
             var cancelUrl = $"{baseUrl}/Payment/Deposit";
 
-            var checkoutUrl = await _payment.CreateDepositSessionAsync(user.Id, amount, successUrl, cancelUrl);
+            var checkoutUrl = await _payment.CreateCheckoutSessionAsync(userId, amount, purpose, successUrl, cancelUrl, loanId);
             return Redirect(checkoutUrl);
+        }
+
+        // POST /Payment/DepositEthCollateral
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [ServiceFilter(typeof(IdempotencyActionFilter))]
+        public async Task<IActionResult> DepositEthCollateral(decimal ethAmount, string txHash, string? fromWalletAddress)
+        {
+            var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId)) return Unauthorized();
+
+            var result = await _payment.DepositEthereumCollateralAsync(userId, ethAmount, txHash, fromWalletAddress ?? string.Empty);
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Message;
+            return RedirectToAction(nameof(Deposit));
         }
 
         // GET /Payment/Success?session_id=...
@@ -76,7 +104,7 @@ namespace ProjectKakel.Controllers
             return View();
         }
 
-        // POST /Payment/Webhook  — Stripe posts here, no CSRF/auth
+        // POST /Payment/Webhook — Stripe posts here, no CSRF/auth
         [HttpPost]
         [AllowAnonymous]
         [IgnoreAntiforgeryToken]
