@@ -9,6 +9,7 @@ using ProjectKakel.Models;
 using Hangfire;
 using Hangfire.MemoryStorage;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Options;
 
 namespace ProjectKakel.Tests.Integration;
 
@@ -39,17 +40,20 @@ public class IntegrationTestBase : IClassFixture<WebApplicationFactory<Program>>
             });
             builder.ConfigureServices(services =>
             {
-                // Remove existing DB and Hangfire services completely
-                var toRemove = services.Where(d => 
+                // Remove existing DB and Hangfire services (including Hangfire IHostedService)
+                var toRemove = services.Where(d =>
                     d.ServiceType == typeof(DbContextOptions<ApplicationDbContext>) ||
                     d.ServiceType == typeof(ApplicationDbContext) ||
-                    (d.ServiceType.Namespace != null && d.ServiceType.Namespace.StartsWith("Hangfire"))).ToList();
-                
+                    (d.ServiceType.Namespace != null && d.ServiceType.Namespace.StartsWith("Hangfire")) ||
+                    (d.ImplementationType?.Namespace != null && d.ImplementationType.Namespace.StartsWith("Hangfire"))).ToList();
+
                 foreach (var d in toRemove) services.Remove(d);
-                
-                // Remove health checks to avoid 503 from missing Redis/SQL in tests
-                var healthCheckServices = services.Where(d => 
-                    d.ServiceType == typeof(HealthCheckService) || 
+
+                // Remove all production health check registrations (SQL Server, Hangfire, Redis)
+                var healthCheckServices = services.Where(d =>
+                    d.ServiceType == typeof(HealthCheckService) ||
+                    d.ServiceType == typeof(IConfigureOptions<HealthCheckServiceOptions>) ||
+                    d.ServiceType == typeof(IPostConfigureOptions<HealthCheckServiceOptions>) ||
                     d.ServiceType.Name.Contains("HealthCheck")).ToList();
                 foreach (var d in healthCheckServices) services.Remove(d);
 
@@ -64,8 +68,8 @@ public class IntegrationTestBase : IClassFixture<WebApplicationFactory<Program>>
 
                 // Re-add Hangfire in memory
                 services.AddHangfire(config => config.UseMemoryStorage());
-                
-                // Add simple health check
+
+                // Add simple in-memory health check
                 services.AddHealthChecks().AddCheck("Test", () => HealthCheckResult.Healthy());
             });
         });
