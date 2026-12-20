@@ -12,6 +12,7 @@ namespace ProjectKakel.Controllers
     public class PaymentController : Controller
     {
         private readonly IPaymentService _payment;
+        private readonly IWithdrawalService _withdrawals;
         private readonly ILoanService _loanService;
         private readonly IPriceOracleService _oracle;
         private readonly UserManager<ApplicationUser> _userManager;
@@ -19,12 +20,14 @@ namespace ProjectKakel.Controllers
 
         public PaymentController(
             IPaymentService payment,
+            IWithdrawalService withdrawals,
             ILoanService loanService,
             IPriceOracleService oracle,
             UserManager<ApplicationUser> userManager,
             IConfiguration config)
         {
             _payment = payment;
+            _withdrawals = withdrawals;
             _loanService = loanService;
             _oracle = oracle;
             _userManager = userManager;
@@ -86,6 +89,34 @@ namespace ProjectKakel.Controllers
             if (string.IsNullOrEmpty(userId)) return Unauthorized();
 
             var result = await _payment.DepositEthereumCollateralAsync(userId, ethAmount, txHash, fromWalletAddress ?? string.Empty);
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Message;
+            return RedirectToAction(nameof(Deposit));
+        }
+
+        // POST /Payment/WithdrawFiat
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [ServiceFilter(typeof(IdempotencyActionFilter))]
+        public async Task<IActionResult> WithdrawFiat(decimal amount, string destinationAccount)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return Unauthorized();
+
+            var result = await _withdrawals.RequestFiatWithdrawalAsync(user, amount, destinationAccount);
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Message;
+            return RedirectToAction(nameof(Deposit));
+        }
+
+        // POST /Payment/WithdrawEth
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [ServiceFilter(typeof(IdempotencyActionFilter))]
+        public async Task<IActionResult> WithdrawEth(decimal ethAmount, string destinationWalletAddress)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return Unauthorized();
+
+            var result = await _withdrawals.WithdrawEthCollateralAsync(user, ethAmount, destinationWalletAddress);
             TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Message;
             return RedirectToAction(nameof(Deposit));
         }

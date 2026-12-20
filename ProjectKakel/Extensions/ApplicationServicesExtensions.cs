@@ -46,6 +46,12 @@ namespace ProjectKakel.Extensions
                 client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
             });
 
+            services.AddHttpClient("EthereumRpc", client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(8);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("ProjectKakel/1.0");
+            });
+
             var stripeRetryPolicy = Policy
                 .Handle<Stripe.StripeException>()
                 .WaitAndRetryAsync(3, retryAttempt => TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)));
@@ -75,6 +81,8 @@ namespace ProjectKakel.Extensions
             services.AddScoped<IAdminUserService, AdminUserService>();
             services.AddScoped<IKycReviewService, KycReviewService>();
             services.AddScoped<ILiquidationService, LiquidationService>();
+            services.AddScoped<IEthereumVerificationService, EthereumVerificationService>();
+            services.AddScoped<IWithdrawalService, WithdrawalService>();
 
             // Price Oracle (Real + Distributed Cache Decorator)
             services.AddScoped<RealPriceOracleService>();

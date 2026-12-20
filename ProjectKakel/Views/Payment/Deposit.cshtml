@@ -21,7 +21,7 @@
     }
     .payment-tabs {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
         gap: 0.5rem;
         margin-bottom: 1.75rem;
     }
@@ -108,6 +108,7 @@
         <button type="button" class="payment-tab" data-pane="pane-crypto"><i class="fab fa-ethereum d-block mb-1"></i>Buy ETH</button>
         <button type="button" class="payment-tab" data-pane="pane-lending"><i class="fa-solid fa-landmark d-block mb-1"></i>Lending</button>
         <button type="button" class="payment-tab" data-pane="pane-collateral"><i class="fa-solid fa-shield-halved d-block mb-1"></i>ETH Security</button>
+        <button type="button" class="payment-tab" data-pane="pane-withdraw"><i class="fa-solid fa-arrow-up-right-from-square d-block mb-1"></i>Withdraw</button>
     </div>
 
     <!-- 1. Fiat Deposit -->
@@ -232,6 +233,60 @@
                 <i class="fa-solid fa-shield-halved me-2"></i>Verify &amp; Deposit ETH as Security
             </button>
         </form>
+    </div>
+
+    <!-- 5. Withdrawals (Fiat Bank Payout + Unlocked ETH Collateral) -->
+    <div id="pane-withdraw" class="payment-pane">
+        @if (!Model.IdentityVerified)
+        {
+            <div class="alert alert-warning small mb-3">
+                <i class="fa-solid fa-triangle-exclamation me-1"></i> Complete <a asp-controller="Verification" asp-action="Index" class="fw-bold">KYC Identity Verification</a> before requesting withdrawals.
+            </div>
+        }
+
+        <div class="mb-4 pb-3 border-bottom theme-border">
+            <h6 class="fw-bold theme-text mb-2"><i class="fa-solid fa-building-columns me-2 text-primary"></i>Fiat Withdrawal (USD)</h6>
+            <p class="small theme-text-muted mb-3">Available: <strong>$@Model.AvailableBalance.ToString("N2")</strong>. Funds are escrowed immediately and reviewed by our team.</p>
+            <form asp-action="WithdrawFiat" asp-controller="Payment" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="idempotencyKey" value="@Guid.NewGuid()" />
+
+                <label class="form-label theme-text-muted small fw-semibold">Withdrawal Amount (USD)</label>
+                <div class="input-group mb-2">
+                    <span class="input-group-text">$</span>
+                    <input type="number" name="amount" class="form-control" min="10" max="@Model.AvailableBalance.ToString("F2", CultureInfo.InvariantCulture)" step="0.01" placeholder="50.00" required />
+                </div>
+
+                <label class="form-label theme-text-muted small fw-semibold">Bank Account / IBAN</label>
+                <input type="text" name="destinationAccount" class="form-control mb-3" placeholder="SE45 5000 0000 0583 9825 7466" required />
+
+                <button type="submit" class="btn btn-outline-primary w-100 fw-semibold py-2" style="border-radius:10px;">
+                    <i class="fa-solid fa-paper-plane me-2"></i>Request Fiat Withdrawal
+                </button>
+            </form>
+        </div>
+
+        <div>
+            <h6 class="fw-bold theme-text mb-2"><i class="fab fa-ethereum me-2 text-info"></i>Withdraw Unlocked ETH Collateral</h6>
+            <p class="small theme-text-muted mb-3">Unlocked ETH: <strong>@Model.EthereumBalance.ToString("N4") ETH</strong>. Collateral securing active loans cannot be withdrawn.</p>
+            <form asp-action="WithdrawEth" asp-controller="Payment" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="idempotencyKey" value="@Guid.NewGuid()" />
+
+                <label class="form-label theme-text-muted small fw-semibold">ETH Amount</label>
+                <div class="input-group mb-2">
+                    <span class="input-group-text"><i class="fab fa-ethereum"></i></span>
+                    <input type="number" name="ethAmount" class="form-control" min="0.001" max="@Model.EthereumBalance.ToString("F6", CultureInfo.InvariantCulture)" step="0.0001" placeholder="0.1000" required />
+                </div>
+
+                <label class="form-label theme-text-muted small fw-semibold">Destination Ethereum Address (0x...)</label>
+                <input type="text" name="destinationWalletAddress" class="form-control mb-3" placeholder="0x742d35Cc6634C0532925a3b844Bc454e4438f44e" required />
+
+                <button type="submit" class="btn btn-outline-info w-100 fw-semibold py-2" style="border-radius:10px;">
+                    <i class="fab fa-ethereum me-2"></i>Withdraw ETH to External Wallet
+                </button>
+            </form>
+        </div>
     </div>
 </div>
 

@@ -238,11 +238,32 @@ namespace ProjectKakel.Services
             var idempotency = scope.ServiceProvider.GetRequiredService<IIdempotencyService>();
             var oracle = scope.ServiceProvider.GetRequiredService<IPriceOracleService>();
             var calc = scope.ServiceProvider.GetRequiredService<IFinancialCalculationService>();
+            var ethVerifier = scope.ServiceProvider.GetService<IEthereumVerificationService>();
 
             var idempotencyKey = $"eth:collateral:{txHash.ToLowerInvariant()}";
             if (await idempotency.GetExistingResultAsync(userId, idempotencyKey) != null)
             {
                 return ServiceResult.Fail($"Transaction hash {txHash} has already been credited.");
+            }
+
+            string verificationNote = "Verified";
+            if (ethVerifier != null)
+            {
+                var verify = await ethVerifier.VerifyDepositTransactionAsync(txHash, PlatformEthCustodyAddress, ethAmount);
+                if (verify.Rejected)
+                {
+                    return ServiceResult.Fail(verify.Message);
+                }
+
+                verificationNote = verify.Message;
+                if (verify.IsVerifiedOnChain && verify.ConfirmedEthAmount.HasValue)
+                {
+                    ethAmount = verify.ConfirmedEthAmount.Value;
+                }
+                if (verify.IsVerifiedOnChain && !string.IsNullOrEmpty(verify.ConfirmedSender))
+                {
+                    fromWalletAddress = verify.ConfirmedSender;
+                }
             }
 
             var user = await userManager.FindByIdAsync(userId);
@@ -266,21 +287,21 @@ namespace ProjectKakel.Services
                     userId,
                     usdValue,
                     TransactionType.Credit,
-                    $"ETH Security Deposit: +{ethAmount:F4} ETH (${usdValue:N2} @ ${ethPrice:N2}) | From: {fromWalletAddress} | Tx: {txHash}",
+                    $"ETH Security Deposit [{verificationNote}]: +{ethAmount:F4} ETH (${usdValue:N2} @ ${ethPrice:N2}) | From: {fromWalletAddress} | Tx: {txHash}",
                     categoryName: "Deposit",
                     statusName: "Completed",
                     impactStatus: "Yes");
 
                 await outbox.PublishAsync("Notification", new NotificationPayload(
                     userId,
-                    $"Received {ethAmount:F4} ETH (${usdValue:N2}) as security collateral. Borrowing capacity increased by +${addedBorrowCapacity:N2}.",
+                    $"Received {ethAmount:F4} ETH (${usdValue:N2}) as security collateral ({verificationNote}). Borrowing capacity increased by +${addedBorrowCapacity:N2}.",
                     "Success"));
 
                 await db.SaveChangesAsync();
                 await idempotency.RecordAsync(userId, idempotencyKey, StatusCodes.Status200OK, txHash);
 
                 if (tx != null) await tx.CommitAsync();
-                return ServiceResult.Ok($"Deposited {ethAmount:F4} ETH (${usdValue:N2}) into security collateral. Borrowing capacity +${addedBorrowCapacity:N2}!");
+                return ServiceResult.Ok($"Deposited {ethAmount:F4} ETH (${usdValue:N2}) into security collateral ({verificationNote}). Borrowing capacity +${addedBorrowCapacity:N2}!");
             }
             catch (DbUpdateConcurrencyException)
             {

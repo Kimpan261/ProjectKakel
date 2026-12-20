@@ -23,4 +23,5 @@ namespace ProjectKakel.Services
     public sealed record LoanRepaidEmailPayload(string Email, decimal Amount, bool FullRepayment, decimal Remaining);
     public sealed record KycStatusEmailPayload(string Email, KycStatus NewStatus, string? RejectionReason = null);
     public sealed record DepositConfirmedEmailPayload(string Email, decimal Amount);
+    public sealed record WithdrawalRequestedEmailPayload(string Email, decimal Amount, string Destination);
 }

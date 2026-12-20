@@ -145,6 +145,17 @@ namespace ProjectKakel.BackgroundJobs
                     await _emailService.SendDepositConfirmedAsync(payload.Email, payload.Amount);
                     break;
                 }
+                case "Email:WithdrawalRequested":
+                {
+                    var payload = JsonSerializer.Deserialize<WithdrawalRequestedEmailPayload>(message.Payload)
+                        ?? throw new InvalidOperationException("Cannot deserialize WithdrawalRequestedEmailPayload.");
+
+                    await _emailService.SendGeneralNotificationAsync(
+                        payload.Email,
+                        $"Withdrawal Request of ${payload.Amount:N2} Submitted — ProjectKakel",
+                        $"Your withdrawal request of <strong>${payload.Amount:N2}</strong> to <strong>{payload.Destination}</strong> has been received and queued for review.");
+                    break;
+                }
                 default:
                     _logger.LogWarning("Unknown outbox message type: {Type}", message.Type);
                     break;

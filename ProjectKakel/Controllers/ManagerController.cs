@@ -101,6 +101,20 @@ namespace ProjectKakel.Controllers
                         user.AvailableBalance -= tx.Amount ?? 0m;
                     }
                 }
+                else if (tx.Description != null && tx.Description.Contains("Fiat Withdrawal Request"))
+                {
+                    var user = await _context.Users.FindAsync(tx.UserId);
+                    if (user != null)
+                    {
+                        user.AvailableBalance += tx.Amount ?? 0m;
+                        _context.Notifications.Add(new Notification
+                        {
+                            UserId = user.Id,
+                            Message = $"Withdrawal request #{id} (${tx.Amount ?? 0m:N2}) was rejected and refunded to your Available Balance.",
+                            Type = "Warning"
+                        });
+                    }
+                }
 
                 await _context.SaveChangesAsync();
                 TempData["StatusMessage"] = $"Transaction #{id} rejected.";
