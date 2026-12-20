@@ -69,6 +69,7 @@ Temporary Items
 
 # Local secrets & encrypted KYC vault
 appsettings.Local.json
+*.local.txt
 .env
 .env.*
 **/App_Data/KycVault/
