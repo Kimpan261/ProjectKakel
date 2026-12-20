@@ -63,8 +63,15 @@ namespace ProjectKakel.Controllers
         }
 
         // GET /Payment/Success?session_id=...
-        public IActionResult Success(string? session_id)
+        public async Task<IActionResult> Success(string? session_id)
         {
+            var userId = _userManager.GetUserId(User);
+            if (!string.IsNullOrEmpty(session_id) && !string.IsNullOrEmpty(userId))
+            {
+                var confirmed = await _payment.ConfirmCheckoutSessionAsync(session_id, userId);
+                ViewBag.PaymentConfirmed = confirmed;
+            }
+
             ViewBag.SessionId = session_id;
             return View();
         }

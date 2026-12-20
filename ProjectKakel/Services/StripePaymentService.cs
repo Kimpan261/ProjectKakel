@@ -13,6 +13,9 @@ namespace ProjectKakel.Services
         /// <summary>Creates a Stripe Checkout session for depositing fiat into the platform.</summary>
         Task<string> CreateDepositSessionAsync(string userId, decimal amount, string successUrl, string cancelUrl);
 
+        /// <summary>Verifies a completed Stripe Checkout session directly via Stripe API and credits the user idempotently.</summary>
+        Task<bool> ConfirmCheckoutSessionAsync(string sessionId, string expectedUserId);
+
         /// <summary>Processes an incoming Stripe webhook event.</summary>
         Task<bool> HandleWebhookAsync(string json, string stripeSignature);
     }
@@ -78,6 +81,34 @@ namespace ProjectKakel.Services
             return session.Url;
         }
 
+        public async Task<bool> ConfirmCheckoutSessionAsync(string sessionId, string expectedUserId)
+        {
+            if (string.IsNullOrWhiteSpace(sessionId)) return false;
+
+            try
+            {
+                var service = new SessionService();
+                var session = await _resiliencePolicy.ExecuteAsync(() => service.GetAsync(sessionId));
+                if (session == null || !string.Equals(session.PaymentStatus, "paid", StringComparison.OrdinalIgnoreCase))
+                    return false;
+
+                var userId = session.Metadata.GetValueOrDefault("userId") ?? session.ClientReferenceId;
+                if (!string.Equals(userId, expectedUserId, StringComparison.Ordinal))
+                    return false;
+
+                if (!TryResolveAmount(session.Metadata, session.AmountTotal, out var amount))
+                    return false;
+
+                await CreditUserAccountAsync(userId!, amount, $"session:{session.Id}", $"Stripe Deposit — Session {session.Id}");
+                return true;
+            }
+            catch (StripeException ex)
+            {
+                _logger.LogError(ex, "Failed to verify Stripe Checkout session {SessionId}", sessionId);
+                return false;
+            }
+        }
+
         public async Task<bool> HandleWebhookAsync(string json, string stripeSignature)
         {
             var webhookSecret = _config["Stripe:WebhookSecret"];
@@ -89,28 +120,40 @@ namespace ProjectKakel.Services
 
             try
             {
-                var stripeEvent = EventUtility.ConstructEvent(json, stripeSignature, webhookSecret);
+                var stripeEvent = EventUtility.ConstructEvent(
+                    json, stripeSignature, webhookSecret, throwOnApiVersionMismatch: false);
 
                 if (stripeEvent.Type == "checkout.session.completed")
                 {
                     var session = stripeEvent.Data.Object as Session;
                     if (session == null) return false;
 
-                    var userId = session.Metadata.GetValueOrDefault("userId");
+                    var userId = session.Metadata.GetValueOrDefault("userId") ?? session.ClientReferenceId;
                     if (string.IsNullOrEmpty(userId)) return false;
 
-                    if (!decimal.TryParse(
-                        session.Metadata.GetValueOrDefault("amount"),
-                        NumberStyles.Number,
-                        CultureInfo.InvariantCulture,
-                        out var amount) || amount <= 0)
+                    if (!TryResolveAmount(session.Metadata, session.AmountTotal, out var amount))
                     {
                         _logger.LogWarning("Invalid Stripe deposit amount metadata for event {EventId}", stripeEvent.Id);
                         return false;
                     }
 
-                    await CreditUserAccountAsync(userId, amount, stripeEvent.Id);
-                    _logger.LogInformation("Stripe deposit of ${Amount} processed for user {UserId} (event {EventId})", amount, userId, stripeEvent.Id);
+                    // Shared key with ConfirmCheckoutSessionAsync prevents double-credit if both Success redirect and webhook fire
+                    await CreditUserAccountAsync(userId, amount, $"session:{session.Id}", $"Stripe Deposit — Session {session.Id}");
+                    _logger.LogInformation("Stripe checkout deposit of ${Amount} processed for user {UserId}", amount, userId);
+                }
+                else if (stripeEvent.Type == "payment_intent.succeeded")
+                {
+                    var intent = stripeEvent.Data.Object as PaymentIntent;
+                    if (intent == null) return false;
+
+                    var userId = intent.Metadata.GetValueOrDefault("userId");
+                    if (string.IsNullOrEmpty(userId)) return true; // Ignore intents without ProjectKakel user metadata
+
+                    if (!TryResolveAmount(intent.Metadata, intent.AmountReceived > 0 ? intent.AmountReceived : intent.Amount, out var amount))
+                        return false;
+
+                    await CreditUserAccountAsync(userId, amount, $"pi:{intent.Id}", $"Stripe Deposit — Payment {intent.Id}");
+                    _logger.LogInformation("Stripe PaymentIntent deposit of ${Amount} processed for user {UserId} ({IntentId})", amount, userId, intent.Id);
                 }
 
                 return true;
@@ -122,7 +165,27 @@ namespace ProjectKakel.Services
             }
         }
 
-        private async Task CreditUserAccountAsync(string userId, decimal amount, string stripeEventId)
+        private static bool TryResolveAmount(Dictionary<string, string>? metadata, long? amountInCents, out decimal amount)
+        {
+            if (metadata != null &&
+                metadata.TryGetValue("amount", out var raw) &&
+                decimal.TryParse(raw, NumberStyles.Number, CultureInfo.InvariantCulture, out amount) &&
+                amount > 0)
+            {
+                return true;
+            }
+
+            if (amountInCents.HasValue && amountInCents.Value > 0)
+            {
+                amount = amountInCents.Value / 100m;
+                return true;
+            }
+
+            amount = 0m;
+            return false;
+        }
+
+        private async Task CreditUserAccountAsync(string userId, decimal amount, string referenceKey, string description)
         {
             using var scope = _scopeFactory.CreateScope();
             var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
@@ -131,11 +194,10 @@ namespace ProjectKakel.Services
             var outbox = scope.ServiceProvider.GetRequiredService<IOutboxService>();
             var idempotency = scope.ServiceProvider.GetRequiredService<IIdempotencyService>();
 
-            // Deduplicate retried Stripe webhook deliveries
-            var idempotencyKey = $"stripe:webhook:{stripeEventId}";
+            var idempotencyKey = $"stripe:{referenceKey}";
             if (await idempotency.GetExistingResultAsync(userId, idempotencyKey) != null)
             {
-                _logger.LogInformation("Duplicate Stripe webhook {EventId} ignored for user {UserId}", stripeEventId, userId);
+                _logger.LogInformation("Duplicate Stripe credit {Ref} ignored for user {UserId}", referenceKey, userId);
                 return;
             }
 
@@ -155,7 +217,7 @@ namespace ProjectKakel.Services
                     userId,
                     amount,
                     TransactionType.Credit,
-                    $"Stripe Deposit — Event {stripeEventId}",
+                    description,
                     categoryName: "Deposit",
                     statusName: "Completed",
                     impactStatus: "No");
@@ -172,7 +234,7 @@ namespace ProjectKakel.Services
                 }
 
                 await db.SaveChangesAsync();
-                await idempotency.RecordAsync(userId, idempotencyKey, StatusCodes.Status200OK, stripeEventId);
+                await idempotency.RecordAsync(userId, idempotencyKey, StatusCodes.Status200OK, referenceKey);
 
                 if (tx != null) await tx.CommitAsync();
             }
