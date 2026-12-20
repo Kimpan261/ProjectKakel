@@ -1,6 +1,7 @@
 using Hangfire;
 using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
 using ProjectKakel.BackgroundJobs;
 using ProjectKakel.Extensions;
 using ProjectKakel.Hubs;
@@ -23,6 +24,14 @@ namespace ProjectKakel
             var app = builder.Build();
 
             await app.InitializeAndSeedDatabaseAsync();
+
+            var forwardedHeadersOptions = new ForwardedHeadersOptions
+            {
+                ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+            };
+            forwardedHeadersOptions.KnownNetworks.Clear();
+            forwardedHeadersOptions.KnownProxies.Clear();
+            app.UseForwardedHeaders(forwardedHeadersOptions);
 
             // Middleware Pipeline
             app.UseMiddleware<SecurityHeadersMiddleware>();
