@@ -1,3 +1,8 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using ProjectKakel.Data;
+using ProjectKakel.Models;
 using Stripe;
 using Stripe.Checkout;
 
@@ -18,7 +23,7 @@ namespace ProjectKakel.Services
         private readonly ILogger<StripePaymentService> _logger;
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly Polly.IAsyncPolicy _resiliencePolicy;
- 
+
         public StripePaymentService(
             IConfiguration config,
             ILogger<StripePaymentService> logger,
@@ -64,7 +69,7 @@ namespace ProjectKakel.Services
                 Metadata = new Dictionary<string, string>
                 {
                     ["userId"] = userId,
-                    ["amount"] = amount.ToString("F2")
+                    ["amount"] = amount.ToString("F2", CultureInfo.InvariantCulture)
                 }
             };
 
@@ -94,10 +99,18 @@ namespace ProjectKakel.Services
                     var userId = session.Metadata.GetValueOrDefault("userId");
                     if (string.IsNullOrEmpty(userId)) return false;
 
-                    var amount = decimal.Parse(session.Metadata.GetValueOrDefault("amount") ?? "0");
+                    if (!decimal.TryParse(
+                        session.Metadata.GetValueOrDefault("amount"),
+                        NumberStyles.Number,
+                        CultureInfo.InvariantCulture,
+                        out var amount) || amount <= 0)
+                    {
+                        _logger.LogWarning("Invalid Stripe deposit amount metadata for event {EventId}", stripeEvent.Id);
+                        return false;
+                    }
 
-                    await CreditUserAccountAsync(userId, amount);
-                    _logger.LogInformation("Stripe deposit of ${Amount} credited to user {UserId}", amount, userId);
+                    await CreditUserAccountAsync(userId, amount, stripeEvent.Id);
+                    _logger.LogInformation("Stripe deposit of ${Amount} processed for user {UserId} (event {EventId})", amount, userId, stripeEvent.Id);
                 }
 
                 return true;
@@ -109,42 +122,65 @@ namespace ProjectKakel.Services
             }
         }
 
-        private async Task CreditUserAccountAsync(string userId, decimal amount)
+        private async Task CreditUserAccountAsync(string userId, decimal amount, string stripeEventId)
         {
             using var scope = _scopeFactory.CreateScope();
-            var userManager = scope.ServiceProvider
-                .GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<ProjectKakel.Models.ApplicationUser>>();
-            var db = scope.ServiceProvider.GetRequiredService<ProjectKakel.Data.ApplicationDbContext>();
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var ledger = scope.ServiceProvider.GetRequiredService<ITransactionLedgerService>();
             var outbox = scope.ServiceProvider.GetRequiredService<IOutboxService>();
-            var email = scope.ServiceProvider.GetRequiredService<IEmailNotificationService>();
+            var idempotency = scope.ServiceProvider.GetRequiredService<IIdempotencyService>();
+
+            // Deduplicate retried Stripe webhook deliveries
+            var idempotencyKey = $"stripe:webhook:{stripeEventId}";
+            if (await idempotency.GetExistingResultAsync(userId, idempotencyKey) != null)
+            {
+                _logger.LogInformation("Duplicate Stripe webhook {EventId} ignored for user {UserId}", stripeEventId, userId);
+                return;
+            }
 
             var user = await userManager.FindByIdAsync(userId);
             if (user == null) return;
 
-            user.AvailableBalance += amount;
-            await userManager.UpdateAsync(user);
+            await using var tx = db.Database.IsRelational()
+                ? await db.Database.BeginTransactionAsync()
+                : null;
 
-            // Transactions is in global namespace (no namespace declaration in Transactions.cs)
-            db.Transactions.Add(new Transactions
+            try
             {
-                UserId = userId,
-                Amount = amount,
-                Date = DateTime.UtcNow,
-                Type = TransactionType.Credit,
-                Description = "Stripe Deposit — Session confirmed",
-                TransactionCategoryId = 1,
-                TransactionStatusId = 2,
-                IsAssetImpactingId = 1
-            });
+                user.AvailableBalance += amount;
+                await userManager.UpdateAsync(user);
 
-            await outbox.PublishAsync("Notification", new NotificationPayload(
-                userId,
-                $"Your deposit of ${amount:N2} has been received and credited to your account.",
-                "Success"));
+                await ledger.AddTransactionAsync(
+                    userId,
+                    amount,
+                    TransactionType.Credit,
+                    $"Stripe Deposit — Event {stripeEventId}",
+                    categoryName: "Deposit",
+                    statusName: "Completed",
+                    impactStatus: "No");
 
-            await email.SendDepositConfirmedAsync(user.Email!, amount);
+                await outbox.PublishAsync("Notification", new NotificationPayload(
+                    userId,
+                    $"Your deposit of ${amount:N2} has been received and credited to your account.",
+                    "Success"));
 
-            await db.SaveChangesAsync();
+                if (!string.IsNullOrEmpty(user.Email))
+                {
+                    await outbox.PublishAsync("Email:DepositConfirmed", new DepositConfirmedEmailPayload(
+                        user.Email, amount));
+                }
+
+                await db.SaveChangesAsync();
+                await idempotency.RecordAsync(userId, idempotencyKey, StatusCodes.Status200OK, stripeEventId);
+
+                if (tx != null) await tx.CommitAsync();
+            }
+            catch
+            {
+                if (tx != null) await tx.RollbackAsync();
+                throw;
+            }
         }
     }
 }

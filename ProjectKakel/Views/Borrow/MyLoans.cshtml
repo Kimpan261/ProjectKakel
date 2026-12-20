@@ -114,6 +114,7 @@
                                 <div class="fw-semibold text-white mb-2 small">@SharedLocalizer["MakeRepayment"]</div>
                                 <form asp-action="RepayLoan" asp-controller="Borrow" method="post">
                                     @Html.AntiForgeryToken()
+                                    <input type="hidden" name="idempotencyKey" value="@Guid.NewGuid()" />
                                     <input type="hidden" name="loanId" value="@loan.Id" />
                                     <div class="input-group mb-2">
                                         <span class="input-group-text bg-transparent border-secondary text-muted">$</span>

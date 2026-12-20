@@ -138,6 +138,18 @@ namespace ProjectKakel.Data
                 .HasIndex(ou => new { ou.OrganizationId, ou.UserId })
                 .IsUnique();
 
+            modelBuilder.Entity<Organization>(entity =>
+            {
+                entity.Property(e => e.SharedBalance).HasColumnType("decimal(18,2)");
+            });
+
+            modelBuilder.Entity<LiquidationRequest>(entity =>
+            {
+                entity.Property(e => e.CollateralEthAmount).HasColumnType("decimal(28,18)");
+                entity.Property(e => e.DebtAmount).HasColumnType("decimal(18,2)");
+                entity.Property(e => e.EthPriceAtRequest).HasColumnType("decimal(18,2)");
+            });
+
             // Configure ApplicationUser properties
             modelBuilder.Entity<ApplicationUser>(entity =>
             {
@@ -157,6 +169,12 @@ namespace ProjectKakel.Data
                       .HasColumnType("decimal(18,2)")
                       .IsRequired();
                 entity.Property(e => e.CurrentDebt)
+                      .HasColumnType("decimal(18,2)")
+                      .IsRequired();
+                entity.Property(e => e.StakedVaultBalance)
+                      .HasColumnType("decimal(18,2)")
+                      .IsRequired();
+                entity.Property(e => e.StakingYieldEarned)
                       .HasColumnType("decimal(18,2)")
                       .IsRequired();
 

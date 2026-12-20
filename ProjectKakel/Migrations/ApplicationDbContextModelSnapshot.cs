@@ -652,7 +652,7 @@ namespace ProjectKakel.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("CollateralEthAmount")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(28,18)");
 
                     b.Property<decimal>("DebtAmount")
                         .HasColumnType("decimal(18,2)");
