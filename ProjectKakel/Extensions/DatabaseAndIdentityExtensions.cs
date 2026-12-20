@@ -17,7 +17,7 @@ namespace ProjectKakel.Extensions
 
             services.AddDefaultIdentity<ApplicationUser>(options =>
             {
-                options.SignIn.RequireConfirmedAccount = true;
+                options.SignIn.RequireConfirmedAccount = configuration.GetValue<bool>("Identity:RequireConfirmedAccount", true);
                 options.Password.RequireDigit = true;
                 options.Password.RequiredLength = 8;
                 options.Password.RequireLowercase = true;
@@ -43,7 +43,14 @@ namespace ProjectKakel.Extensions
             try
             {
                 var dbContext = services.GetRequiredService<ApplicationDbContext>();
-                await dbContext.Database.EnsureCreatedAsync();
+                if (dbContext.Database.IsRelational())
+                {
+                    await dbContext.Database.MigrateAsync();
+                }
+                else
+                {
+                    await dbContext.Database.EnsureCreatedAsync();
+                }
                 await DatabaseSeeder.SeedDatabase(services);
 
                 var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();

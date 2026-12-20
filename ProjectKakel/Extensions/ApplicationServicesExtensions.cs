@@ -52,6 +52,12 @@ namespace ProjectKakel.Extensions
                 client.DefaultRequestHeaders.UserAgent.ParseAdd("ProjectKakel/1.0");
             });
 
+            services.AddHttpClient("CustodySigner", client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(15);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("ProjectKakel/1.0");
+            });
+
             var stripeRetryPolicy = Policy
                 .Handle<Stripe.StripeException>()
                 .WaitAndRetryAsync(3, retryAttempt => TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)));
@@ -82,7 +88,9 @@ namespace ProjectKakel.Extensions
             services.AddScoped<IKycReviewService, KycReviewService>();
             services.AddScoped<ILiquidationService, LiquidationService>();
             services.AddScoped<IEthereumVerificationService, EthereumVerificationService>();
+            services.AddScoped<IPayoutProviderService, StripeAndCustodyPayoutService>();
             services.AddScoped<IWithdrawalService, WithdrawalService>();
+            services.AddSingleton<IKycDocumentStorageService, EncryptedLocalKycDocumentStorageService>();
 
             // Price Oracle (Real + Distributed Cache Decorator)
             services.AddScoped<RealPriceOracleService>();

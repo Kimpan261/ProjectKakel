@@ -22,6 +22,7 @@ namespace ProjectKakel.Services
         private readonly IOutboxService _outbox;
         private readonly IPriceOracleService _oracle;
         private readonly IFinancialCalculationService _calc;
+        private readonly IPayoutProviderService _payoutProvider;
 
         public WithdrawalService(
             ApplicationDbContext context,
@@ -29,7 +30,8 @@ namespace ProjectKakel.Services
             ITransactionLedgerService ledger,
             IOutboxService outbox,
             IPriceOracleService oracle,
-            IFinancialCalculationService calc)
+            IFinancialCalculationService calc,
+            IPayoutProviderService payoutProvider)
         {
             _context = context;
             _userManager = userManager;
@@ -37,6 +39,7 @@ namespace ProjectKakel.Services
             _outbox = outbox;
             _oracle = oracle;
             _calc = calc;
+            _payoutProvider = payoutProvider;
         }
 
         public async Task<ServiceResult> RequestFiatWithdrawalAsync(
@@ -135,6 +138,12 @@ namespace ProjectKakel.Services
 
             var usdValue = Math.Round(ethAmount * ethPrice, 2);
 
+            var payout = await _payoutProvider.BroadcastEthWithdrawalAsync(user.Id, ethAmount, destination);
+            if (!payout.Succeeded)
+            {
+                return ServiceResult.Fail(payout.Message);
+            }
+
             await using var tx = _context.Database.IsRelational()
                 ? await _context.Database.BeginTransactionAsync()
                 : null;
@@ -149,7 +158,7 @@ namespace ProjectKakel.Services
                     user.Id,
                     usdValue,
                     TransactionType.Debit,
-                    $"ETH Collateral Withdrawal: -{ethAmount:F4} ETH (${usdValue:N2}) → {destination}",
+                    $"ETH Collateral Withdrawal [{payout.Mode}]: -{ethAmount:F4} ETH (${usdValue:N2}) → {destination} | Tx: {payout.ReferenceId}",
                     categoryName: "Withdrawal",
                     statusName: "Completed",
                     impactStatus: "Yes",
@@ -157,13 +166,13 @@ namespace ProjectKakel.Services
 
                 await _outbox.PublishAsync("Notification", new NotificationPayload(
                     user.Id,
-                    $"Withdrew {ethAmount:F4} ETH (${usdValue:N2}) to {destination}.",
+                    $"Withdrew {ethAmount:F4} ETH (${usdValue:N2}) to {destination} [{payout.Mode}] (Tx: {payout.ReferenceId}).",
                     "Success"));
 
                 await _context.SaveChangesAsync();
                 if (tx != null) await tx.CommitAsync();
 
-                return ServiceResult.Ok($"Successfully withdrew {ethAmount:F4} ETH (${usdValue:N2}) to {destination}.");
+                return ServiceResult.Ok($"Successfully withdrew {ethAmount:F4} ETH (${usdValue:N2}) to {destination} ({payout.Mode}, Tx: {payout.ReferenceId}).");
             }
             catch (DbUpdateConcurrencyException)
             {

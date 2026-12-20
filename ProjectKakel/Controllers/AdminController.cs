@@ -106,6 +106,19 @@ namespace ProjectKakel.Controllers
             return View(pending);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> DownloadKycDocument(string userId)
+        {
+            if (string.IsNullOrWhiteSpace(userId)) return NotFound();
+
+            var doc = await _kycReviewService.GetKycDocumentForAdminAsync(userId, CurrentAdminId, ClientIp);
+            if (doc == null) return NotFound();
+
+            Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            return File(doc.Content, doc.ContentType, doc.DownloadFileName);
+        }
+
         [HttpPost, ValidateAntiForgeryToken]
         [ServiceFilter(typeof(AuditActionFilter))]
         public async Task<IActionResult> ApproveKyc(string userId)

@@ -67,7 +67,9 @@ Temporary Items
 *.mdf
 *.ldf
 
-# Local secrets
+# Local secrets & encrypted KYC vault
 appsettings.Local.json
 .env
 .env.*
+**/App_Data/KycVault/
+**/wwwroot/uploads/kyc/

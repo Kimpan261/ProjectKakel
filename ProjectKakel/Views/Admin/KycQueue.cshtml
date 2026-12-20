@@ -69,8 +69,8 @@
                                     <div class="stat-label mb-1">@SharedLocalizer["Documents"]</div>
                                     @if (!string.IsNullOrEmpty(user.KycDocumentPath))
                                     {
-                                        <a href="@user.KycDocumentPath" target="_blank" class="text-accent text-decoration-none small fw-bold hover-underline">
-                                            <i class="fa-solid fa-file-image me-1"></i> @SharedLocalizer["ViewDoc"]
+                                        <a asp-controller="Admin" asp-action="DownloadKycDocument" asp-route-userId="@user.Id" target="_blank" class="text-accent text-decoration-none small fw-bold hover-underline">
+                                            <i class="fa-solid fa-file-shield me-1"></i> @SharedLocalizer["ViewDoc"]
                                         </a>
                                     }
                                     else

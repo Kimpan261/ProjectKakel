@@ -156,6 +156,17 @@ namespace ProjectKakel.BackgroundJobs
                         $"Your withdrawal request of <strong>${payload.Amount:N2}</strong> to <strong>{payload.Destination}</strong> has been received and queued for review.");
                     break;
                 }
+                case "Email:WithdrawalApproved":
+                {
+                    var payload = JsonSerializer.Deserialize<WithdrawalApprovedEmailPayload>(message.Payload)
+                        ?? throw new InvalidOperationException("Cannot deserialize WithdrawalApprovedEmailPayload.");
+
+                    await _emailService.SendGeneralNotificationAsync(
+                        payload.Email,
+                        $"Withdrawal of ${payload.Amount:N2} Approved — ProjectKakel",
+                        $"Your fiat withdrawal of <strong>${payload.Amount:N2}</strong> has been approved and dispatched ({payload.Mode}, Ref: <code>{payload.ReferenceId}</code>).");
+                    break;
+                }
                 default:
                     _logger.LogWarning("Unknown outbox message type: {Type}", message.Type);
                     break;

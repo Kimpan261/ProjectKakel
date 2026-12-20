@@ -12,11 +12,19 @@ namespace ProjectKakel.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly INexoTradeService _nexoTradeService;
+        private readonly IPayoutProviderService _payoutProvider;
+        private readonly IOutboxService _outbox;
 
-        public ManagerController(ApplicationDbContext context, INexoTradeService nexoTradeService)
+        public ManagerController(
+            ApplicationDbContext context,
+            INexoTradeService nexoTradeService,
+            IPayoutProviderService payoutProvider,
+            IOutboxService outbox)
         {
             _context = context;
             _nexoTradeService = nexoTradeService;
+            _payoutProvider = payoutProvider;
+            _outbox = outbox;
         }
 
         public async Task<IActionResult> Index()
@@ -71,9 +79,44 @@ namespace ProjectKakel.Controllers
 
             if (completedStatus != null)
             {
+                if (tx.Description != null && tx.Description.Contains("Fiat Withdrawal Request"))
+                {
+                    var user = await _context.Users.FindAsync(tx.UserId);
+                    var amount = tx.Amount ?? 0m;
+                    var destIdx = tx.Description.IndexOf('→');
+                    var destination = destIdx >= 0 ? tx.Description[(destIdx + 1)..].Trim() : "Bank Account";
+
+                    var payout = await _payoutProvider.ExecuteFiatPayoutAsync(id, amount, destination, user?.Email);
+                    if (!payout.Succeeded)
+                    {
+                        TempData["ErrorMessage"] = $"Approval aborted — {payout.Message}";
+                        return RedirectToAction(nameof(Index));
+                    }
+
+                    tx.Description = $"{tx.Description} | Payout Ref: {payout.ReferenceId} ({payout.Mode})";
+                    if (user != null)
+                    {
+                        await _outbox.PublishAsync("Notification", new NotificationPayload(
+                            user.Id,
+                            $"Withdrawal #{id} (${amount:N2}) approved & dispatched ({payout.Mode}, Ref: {payout.ReferenceId}).",
+                            "Success"));
+
+                        if (!string.IsNullOrEmpty(user.Email))
+                        {
+                            await _outbox.PublishAsync("Email:WithdrawalApproved", new WithdrawalApprovedEmailPayload(
+                                user.Email, amount, payout.ReferenceId, payout.Mode));
+                        }
+                    }
+
+                    TempData["StatusMessage"] = $"Withdrawal #{id} approved & dispatched ({payout.Mode}, Ref: {payout.ReferenceId}).";
+                }
+                else
+                {
+                    TempData["StatusMessage"] = $"Transaction #{id} approved.";
+                }
+
                 tx.TransactionStatusId = completedStatus.Id;
                 await _context.SaveChangesAsync();
-                TempData["StatusMessage"] = $"Transaction #{id} approved.";
             }
             return RedirectToAction(nameof(Index));
         }

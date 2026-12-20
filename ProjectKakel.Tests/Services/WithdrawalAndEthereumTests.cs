@@ -50,9 +50,12 @@ namespace ProjectKakel.Tests.Services
             var ledger = new TransactionLedgerService(_db, new MemoryCache(new MemoryCacheOptions()));
             var outbox = new OutboxService(_db);
             var calc = new FinancialCalculationService();
+            var payoutMock = new Mock<IPayoutProviderService>();
+            payoutMock.Setup(p => p.BroadcastEthWithdrawalAsync(It.IsAny<string>(), It.IsAny<decimal>(), It.IsAny<string>()))
+                .ReturnsAsync(new PayoutResult(true, "0xsandbox_test_tx_hash", "Sandbox", "Sandbox ETH broadcast"));
 
             _withdrawalService = new WithdrawalService(
-                _db, _userManagerMock.Object, ledger, outbox, _oracleMock.Object, calc);
+                _db, _userManagerMock.Object, ledger, outbox, _oracleMock.Object, calc, payoutMock.Object);
         }
 
         public void Dispose() => _db.Dispose();

@@ -24,4 +24,5 @@ namespace ProjectKakel.Services
     public sealed record KycStatusEmailPayload(string Email, KycStatus NewStatus, string? RejectionReason = null);
     public sealed record DepositConfirmedEmailPayload(string Email, decimal Amount);
     public sealed record WithdrawalRequestedEmailPayload(string Email, decimal Amount, string Destination);
+    public sealed record WithdrawalApprovedEmailPayload(string Email, decimal Amount, string ReferenceId, string Mode);
 }

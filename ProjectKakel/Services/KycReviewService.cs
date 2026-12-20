@@ -12,6 +12,7 @@ namespace ProjectKakel.Services
         Task<List<ApplicationUser>> GetPendingKycQueueAsync();
         Task<ServiceResult> ApproveKycAsync(string userId);
         Task<ServiceResult> RejectKycAsync(string userId, string reason);
+        Task<KycDocumentData?> GetKycDocumentForAdminAsync(string userId, string adminUserId, string? ipAddress);
     }
 
     public class KycReviewService : IKycReviewService
@@ -20,17 +21,20 @@ namespace ProjectKakel.Services
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IOutboxService _outbox;
         private readonly IAdminUserService _adminUserService;
+        private readonly IKycDocumentStorageService _kycStorage;
 
         public KycReviewService(
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
             IOutboxService outbox,
-            IAdminUserService adminUserService)
+            IAdminUserService adminUserService,
+            IKycDocumentStorageService kycStorage)
         {
             _context = context;
             _userManager = userManager;
             _outbox = outbox;
             _adminUserService = adminUserService;
+            _kycStorage = kycStorage;
         }
 
         public async Task<List<ApplicationUser>> GetComplianceQueueAsync(string? searchQuery)
@@ -131,6 +135,24 @@ namespace ProjectKakel.Services
 
             await _context.SaveChangesAsync();
             return ServiceResult.Ok($"KYC rejected for {user.Email}");
+        }
+
+        public async Task<KycDocumentData?> GetKycDocumentForAdminAsync(string userId, string adminUserId, string? ipAddress)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || string.IsNullOrWhiteSpace(user.KycDocumentPath)) return null;
+
+            var doc = await _kycStorage.ReadAsync(user.KycDocumentPath);
+            if (doc != null)
+            {
+                await _adminUserService.LogActionAsync(
+                    adminUserId,
+                    "KYC Document Accessed",
+                    $"Admin accessed encrypted KYC document for {user.Email}",
+                    ipAddress);
+            }
+
+            return doc;
         }
     }
 }
