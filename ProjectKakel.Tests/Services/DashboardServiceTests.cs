@@ -113,5 +113,57 @@ namespace ProjectKakel.Tests.Services
                 c => c.SetAsync("DashboardGraphData", It.IsAny<byte[]>(), It.IsAny<DistributedCacheEntryOptions>(), It.IsAny<CancellationToken>()),
                 Times.Once);
         }
+
+        [Fact]
+        public async Task CreateUserAsync_ShouldAddUser()
+        {
+            var user = new ApplicationUser { UserName = "testuser", Email = "testuser@example.com" };
+
+            var result = await _dashboardService.CreateUserAsync(user);
+
+            Assert.NotNull(result);
+            Assert.Equal("testuser", result.UserName);
+            Assert.Equal(1, await _dbContext.Users.CountAsync());
+        }
+
+        [Fact]
+        public async Task GetDetailsAsync_ShouldReturnUser()
+        {
+            var user = new ApplicationUser { UserName = "testuser", Email = "testuser@example.com" };
+            _dbContext.Users.Add(user);
+            await _dbContext.SaveChangesAsync();
+
+            var result = await _dashboardService.GetDetailsAsync(user.Id);
+
+            Assert.NotNull(result);
+            Assert.Equal("testuser", result.UserName);
+        }
+
+        [Fact]
+        public async Task UpdateUserAsync_ShouldModifyUser()
+        {
+            var user = new ApplicationUser { UserName = "testuser", Email = "testuser@example.com" };
+            _dbContext.Users.Add(user);
+            await _dbContext.SaveChangesAsync();
+
+            user.UserName = "updateduser";
+            var result = await _dashboardService.UpdateUserAsync(user);
+
+            Assert.NotNull(result);
+            Assert.Equal("updateduser", result.UserName);
+        }
+
+        [Fact]
+        public async Task DeleteUserAsync_ShouldRemoveUser()
+        {
+            var user = new ApplicationUser { UserName = "testuser", Email = "testuser@example.com" };
+            _dbContext.Users.Add(user);
+            await _dbContext.SaveChangesAsync();
+
+            var deleteResult = await _dashboardService.DeleteUserAsync(user.Id);
+
+            Assert.True(deleteResult);
+            Assert.Equal(0, await _dbContext.Users.CountAsync());
+        }
     }
 }

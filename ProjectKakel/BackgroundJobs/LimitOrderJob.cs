@@ -45,7 +45,7 @@ namespace ProjectKakel.BackgroundJobs
             {
                 bool shouldExecute = false;
 
-                if (order.OrderType == LimitOrderType.BuyEmail && currentPrice <= order.TargetPrice)
+                if (order.OrderType == LimitOrderType.BuyEth && currentPrice <= order.TargetPrice)
                 {
                     shouldExecute = true;
                 }
@@ -80,7 +80,7 @@ namespace ProjectKakel.BackgroundJobs
             var user = order.User;
             if (user == null) return;
 
-            if (order.OrderType == LimitOrderType.BuyEmail)
+            if (order.OrderType == LimitOrderType.BuyEth)
             {
                 decimal usdCost = order.Amount * currentPrice;
                 if (user.AvailableBalance < usdCost)

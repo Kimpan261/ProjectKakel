@@ -20,30 +20,30 @@ namespace ProjectKakel.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null) return NotFound();
+            var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId)) return Unauthorized();
 
-            var notifications = await _notificationService.GetAllForUserAsync(user.Id);
+            var notifications = await _notificationService.GetAllForUserAsync(userId);
             return View(notifications);
         }
 
         [HttpPost]
         public async Task<IActionResult> MarkAsRead(int id)
         {
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null) return Unauthorized();
+            var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId)) return Unauthorized();
 
-            await _notificationService.MarkAsReadAsync(user.Id, id);
+            await _notificationService.MarkAsReadAsync(userId, id);
             return RedirectToAction(nameof(Index));
         }
 
         [HttpPost]
         public async Task<IActionResult> MarkAllAsRead()
         {
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null) return Unauthorized();
+            var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId)) return Unauthorized();
 
-            await _notificationService.MarkAllAsReadAsync(user.Id);
+            await _notificationService.MarkAllAsReadAsync(userId);
             return RedirectToAction(nameof(Index));
         }
     }

@@ -1,8 +1,5 @@
-using System;
-using System.Net.Http;
+using System.Globalization;
 using System.Text.Json;
-using System.Threading.Tasks;
-using Microsoft.Extensions.Logging;
 using Polly;
 
 namespace ProjectKakel.Services
@@ -18,13 +15,12 @@ namespace ProjectKakel.Services
             _httpClientFactory = httpClientFactory;
             _logger = logger;
 
-            // Define a fallback policy: if the primary source fails, use the secondary source
             _fallbackPolicy = Policy<decimal>
                 .Handle<Exception>()
-                .FallbackAsync(async (ct) => 
+                .FallbackAsync(async (_) =>
                 {
-                    _logger.LogWarning("Primary price source (CoinGecko) failed. Switching to backup.");
-                    return await GetPriceFromCryptoCompareAsync();
+                    _logger.LogWarning("Primary price source (Coinbase) failed. Switching to backup (CoinGecko).");
+                    return await GetPriceFromCoinGeckoAsync();
                 });
         }
 
@@ -32,54 +28,51 @@ namespace ProjectKakel.Services
         {
             try
             {
-                return await _fallbackPolicy.ExecuteAsync(() => GetPriceFromCoinGeckoAsync());
+                return await _fallbackPolicy.ExecuteAsync(GetPriceFromCoinbaseAsync);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Both primary and backup price sources failed.");
-                // Absolute safety fallback - returning a "stale" but safe value if everything is offline
-                return 3000.00m; 
+                _logger.LogError(ex, "Both primary and backup ETH price sources failed. Using stale safety fallback.");
+                return 3000.00m;
             }
+        }
+
+        private async Task<decimal> GetPriceFromCoinbaseAsync()
+        {
+            var client = _httpClientFactory.CreateClient("PriceOracle");
+            var response = await client.GetAsync("https://api.coinbase.com/v2/prices/ETH-USD/spot");
+            response.EnsureSuccessStatusCode();
+
+            var json = await response.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(json);
+
+            if (doc.RootElement.TryGetProperty("data", out var data) &&
+                data.TryGetProperty("amount", out var amountEl) &&
+                decimal.TryParse(amountEl.GetString(), NumberStyles.Any, CultureInfo.InvariantCulture, out var price) &&
+                price > 0)
+            {
+                return price;
+            }
+
+            throw new InvalidOperationException("Invalid response format from Coinbase.");
         }
 
         private async Task<decimal> GetPriceFromCoinGeckoAsync()
         {
-            _logger.LogInformation("Fetching ETH price from CoinGecko...");
-            var client = _httpClientFactory.CreateClient();
-            client.Timeout = TimeSpan.FromSeconds(5);
-            // CoinGecko public API: No key required for small volumes
+            var client = _httpClientFactory.CreateClient("PriceOracle");
             var response = await client.GetAsync("https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd");
             response.EnsureSuccessStatusCode();
 
             var json = await response.Content.ReadAsStringAsync();
             using var doc = JsonDocument.Parse(json);
-            
-            if (doc.RootElement.TryGetProperty("ethereum", out var eth) && eth.TryGetProperty("usd", out var price))
+
+            if (doc.RootElement.TryGetProperty("ethereum", out var eth) &&
+                eth.TryGetProperty("usd", out var price))
             {
                 return price.GetDecimal();
             }
 
-            throw new Exception("Invalid response format from CoinGecko.");
-        }
-
-        private async Task<decimal> GetPriceFromCryptoCompareAsync()
-        {
-            _logger.LogInformation("Fetching ETH price from CryptoCompare (Backup)...");
-            var client = _httpClientFactory.CreateClient();
-            client.Timeout = TimeSpan.FromSeconds(5);
-            // CryptoCompare public API (Single price fetch)
-            var response = await client.GetAsync("https://min-api.cryptocompare.com/data/price?fsym=ETH&tsyms=USD");
-            response.EnsureSuccessStatusCode();
-
-            var json = await response.Content.ReadAsStringAsync();
-            using var doc = JsonDocument.Parse(json);
-            
-            if (doc.RootElement.TryGetProperty("USD", out var usd))
-            {
-                return usd.GetDecimal();
-            }
-
-            throw new Exception("Invalid response format from CryptoCompare.");
+            throw new InvalidOperationException("Invalid response format from CoinGecko.");
         }
     }
 }

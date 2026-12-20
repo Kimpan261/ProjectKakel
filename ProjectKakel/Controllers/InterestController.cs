@@ -21,6 +21,7 @@ namespace ProjectKakel.Controllers
         public async Task<IActionResult> Index()
         {
             var interests = await _context.Interests
+                .AsNoTracking()
                 .OrderByDescending(i => i.EffectiveDate)
                 .ToListAsync();
             return View(interests);

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ProjectKakel;
 using ProjectKakel.Data;
@@ -26,6 +27,16 @@ public class IntegrationTestBase : IClassFixture<WebApplicationFactory<Program>>
     {
         Factory = factory.WithWebHostBuilder(builder =>
         {
+            builder.ConfigureAppConfiguration((_, config) =>
+            {
+                config.AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["Jwt:Key"] = "IntegrationTestSecretKey_AtLeast32BytesLong!",
+                    ["Jwt:Issuer"] = "ProjectKakelIssuer",
+                    ["Jwt:Audience"] = "ProjectKakelAudience",
+                    ["Jwt:ExpireMinutes"] = "60"
+                });
+            });
             builder.ConfigureServices(services =>
             {
                 // Remove existing DB and Hangfire services completely

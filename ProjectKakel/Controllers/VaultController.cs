@@ -1,8 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using ProjectKakel.Data;
+using ProjectKakel.Filters;
 using ProjectKakel.Models;
 using ProjectKakel.Services;
 
@@ -11,15 +10,13 @@ namespace ProjectKakel.Controllers
     [Authorize]
     public class VaultController : Controller
     {
-        private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IOutboxService _outbox;
+        private readonly IVaultService _vaultService;
 
-        public VaultController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, IOutboxService outbox)
+        public VaultController(UserManager<ApplicationUser> userManager, IVaultService vaultService)
         {
-            _context = context;
             _userManager = userManager;
-            _outbox = outbox;
+            _vaultService = vaultService;
         }
 
         public async Task<IActionResult> Index()
@@ -32,77 +29,27 @@ namespace ProjectKakel.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [ServiceFilter(typeof(IdempotencyActionFilter))]
         public async Task<IActionResult> Stake(decimal amount)
         {
-            if (amount <= 0)
-            {
-                TempData["ErrorMessage"] = "Amount must be greater than zero.";
-                return RedirectToAction(nameof(Index));
-            }
-
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Challenge();
 
-            if (user.AvailableBalance < amount)
-            {
-                TempData["ErrorMessage"] = "Insufficient balance.";
-                return RedirectToAction(nameof(Index));
-            }
-
-            user.AvailableBalance -= amount;
-            user.StakedVaultBalance += amount;
-
-            var result = await _userManager.UpdateAsync(user);
-            if (!result.Succeeded)
-            {
-                TempData["ErrorMessage"] = "An error occurred while staking.";
-                return RedirectToAction(nameof(Index));
-            }
-
-            await _outbox.PublishAsync("Notification", new NotificationPayload(
-                user.Id,
-                $"Successfully staked ${amount:N2} in the Savings Vault.",
-                "Success"));
-
-            TempData["StatusMessage"] = $"Successfully staked ${amount:N2}!";
+            var result = await _vaultService.StakeAsync(user, amount);
+            TempData[result.Succeeded ? "StatusMessage" : "ErrorMessage"] = result.Message;
             return RedirectToAction(nameof(Index));
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [ServiceFilter(typeof(IdempotencyActionFilter))]
         public async Task<IActionResult> Unstake(decimal amount)
         {
-            if (amount <= 0)
-            {
-                TempData["ErrorMessage"] = "Amount must be greater than zero.";
-                return RedirectToAction(nameof(Index));
-            }
-
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Challenge();
 
-            if (user.StakedVaultBalance < amount)
-            {
-                TempData["ErrorMessage"] = "Insufficient staked balance.";
-                return RedirectToAction(nameof(Index));
-            }
-
-            user.StakedVaultBalance -= amount;
-            user.AvailableBalance += amount;
-
-            var result = await _userManager.UpdateAsync(user);
-            if (!result.Succeeded)
-            {
-                TempData["ErrorMessage"] = "An error occurred while unstaking.";
-                return RedirectToAction(nameof(Index));
-            }
-
-            await _outbox.PublishAsync("Notification", new NotificationPayload(
-                user.Id,
-                $"Successfully unstaked ${amount:N2} from the Savings Vault.",
-                "Success"));
-
-            TempData["StatusMessage"] = $"Successfully unstaked ${amount:N2}!";
+            var result = await _vaultService.UnstakeAsync(user, amount);
+            TempData[result.Succeeded ? "StatusMessage" : "ErrorMessage"] = result.Message;
             return RedirectToAction(nameof(Index));
         }
     }

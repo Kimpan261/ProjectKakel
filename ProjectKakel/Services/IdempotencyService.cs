@@ -20,6 +20,7 @@ namespace ProjectKakel.Services
         {
             var keyHash = HashKey(idempotencyKey);
             var record = await _context.IdempotencyRecords
+                .AsNoTracking()
                 .FirstOrDefaultAsync(r => r.UserId == userId && r.KeyHash == keyHash && r.ExpiresAt > DateTime.UtcNow);
 
             if (record == null) return null;

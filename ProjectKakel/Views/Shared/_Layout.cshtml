@@ -529,12 +529,28 @@ else
                 .build();
 
             connection.on("ReceiveNotification", function (user, message) {
-                // Instantly show the live toast when the server pushes an event
+                // Instantly show the live toast and refresh the notification bell
                 showToast(message, "info");
+                if (typeof fetchNotifications === 'function') {
+                    fetchNotifications();
+                }
             });
 
             connection.start().catch(function (err) {
                 return console.error(err.toString());
+            });
+
+            // Double-click submit guard for idempotent financial forms
+            document.querySelectorAll('form').forEach(function (form) {
+                if (!form.querySelector('input[name="idempotencyKey"]')) return;
+                form.addEventListener('submit', function () {
+                    if (form.dataset.submitting === 'true') return false;
+                    form.dataset.submitting = 'true';
+                    form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach(function (btn) {
+                        btn.disabled = true;
+                        btn.classList.add('disabled');
+                    });
+                });
             });
         });
     </script>

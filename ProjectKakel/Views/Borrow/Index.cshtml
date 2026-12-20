@@ -78,6 +78,7 @@
                 <h3 class="card-title mb-4">@SharedLocalizer["RequestLoanCollateral"]</h3>
                 <form asp-action="RequestLoan" method="post">
                     @Html.AntiForgeryToken()
+                    <input type="hidden" name="idempotencyKey" value="@Guid.NewGuid()" />
                     <div class="row mb-4">
                         <div class="col-md-6">
                             <label class="form-label text-muted">@SharedLocalizer["LoanAmount"]</label>

@@ -7,6 +7,7 @@ namespace ProjectKakel.Data
     public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
         private readonly IHttpContextAccessor? _httpContextAccessor;
+        public bool SuppressAuditLogging { get; set; }
 
         public ApplicationDbContext(
             DbContextOptions<ApplicationDbContext> options,
@@ -24,6 +25,11 @@ namespace ProjectKakel.Data
 
         public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
+            if (SuppressAuditLogging)
+            {
+                return await base.SaveChangesAsync(cancellationToken);
+            }
+
             var auditEntries = OnBeforeSaveChanges();
             var result = await base.SaveChangesAsync(cancellationToken);
             await OnAfterSaveChanges(auditEntries);
@@ -132,6 +138,18 @@ namespace ProjectKakel.Data
                 .HasIndex(ou => new { ou.OrganizationId, ou.UserId })
                 .IsUnique();
 
+            modelBuilder.Entity<Organization>(entity =>
+            {
+                entity.Property(e => e.SharedBalance).HasColumnType("decimal(18,2)");
+            });
+
+            modelBuilder.Entity<LiquidationRequest>(entity =>
+            {
+                entity.Property(e => e.CollateralEthAmount).HasColumnType("decimal(28,18)");
+                entity.Property(e => e.DebtAmount).HasColumnType("decimal(18,2)");
+                entity.Property(e => e.EthPriceAtRequest).HasColumnType("decimal(18,2)");
+            });
+
             // Configure ApplicationUser properties
             modelBuilder.Entity<ApplicationUser>(entity =>
             {
@@ -151,6 +169,12 @@ namespace ProjectKakel.Data
                       .HasColumnType("decimal(18,2)")
                       .IsRequired();
                 entity.Property(e => e.CurrentDebt)
+                      .HasColumnType("decimal(18,2)")
+                      .IsRequired();
+                entity.Property(e => e.StakedVaultBalance)
+                      .HasColumnType("decimal(18,2)")
+                      .IsRequired();
+                entity.Property(e => e.StakingYieldEarned)
                       .HasColumnType("decimal(18,2)")
                       .IsRequired();
 
@@ -315,6 +339,11 @@ namespace ProjectKakel.Data
             modelBuilder.Entity<OutboxMessage>()
                 .HasIndex(o => o.ProcessedAt)
                 .HasDatabaseName("IX_OutboxMessages_ProcessedAt");
+
+            modelBuilder.Entity<AuditLog>()
+                .HasIndex(a => a.Timestamp)
+                .IsDescending()
+                .HasDatabaseName("IX_AuditLogs_Timestamp");
 
             // ── LoanRecord ───────────────────────────────────────────────────
             modelBuilder.Entity<LoanRecord>(entity =>

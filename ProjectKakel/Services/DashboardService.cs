@@ -57,14 +57,15 @@ namespace ProjectKakel.Services
 
         public async Task<DashboardViewModel> GetDashboardViewModelAsync(ApplicationUser user)
         {
-            _logger.LogCritical("DASHBOARD_SERVICE_ENTERED: User {UserId}", user.Id);
-            _logger.LogInformation("Dashboard indexing started for user {UserId}", user.Id);
+            _logger.LogDebug("Building dashboard view model for user {UserId}", user.Id);
 
             // Growth chart
             var rawGrowthData = await _context.InvestmentGrowths
+                .AsNoTracking()
                 .Where(g => g.ApplicationUserId == user.Id)
                 .OrderByDescending(g => g.Date)
                 .Take(30)
+                .Select(g => new { g.Date, g.InvestedBalance })
                 .ToListAsync();
             
             var growthData = rawGrowthData
@@ -77,8 +78,8 @@ namespace ProjectKakel.Services
 
             // Category breakdown
             var categoryBreakdown = await _context.Transactions
+                .AsNoTracking()
                 .Where(t => t.UserId == user.Id && t.Amount.HasValue)
-                .Include(t => t.TransactionCategory)
                 .GroupBy(t => t.TransactionCategory != null ? t.TransactionCategory.CategoryName : "Other")
                 .Select(g => new { 
                     Label = g.Key ?? "Other", 
@@ -89,6 +90,7 @@ namespace ProjectKakel.Services
 
             // Recent Transactions
             var recentTransactions = await _context.Transactions
+                .AsNoTracking()
                 .Where(t => t.UserId == user.Id)
                 .OrderByDescending(t => t.Date)
                 .Take(8)
@@ -103,25 +105,30 @@ namespace ProjectKakel.Services
                 })
                 .ToListAsync();
 
-            // Stats
-            var totalEarned = await _context.Transactions
-                .Where(t => t.UserId == user.Id && t.Type == TransactionType.Credit)
-                .SumAsync(t => t.Amount ?? 0);
-                
-            var totalSpent = await _context.Transactions
-                .Where(t => t.UserId == user.Id && t.Type == TransactionType.Debit)
-                .SumAsync(t => t.Amount ?? 0);
-
-            var activeProjectsCount = await _context.Projects.CountAsync();
-
-            // Yield History
-            var allYieldHistory = await _context.YieldHistories
-                .Where(y => y.UserId == user.Id)
-                .OrderBy(y => y.Timestamp)
+            // Stats (single grouped query for Credit & Debit totals)
+            var typeTotals = await _context.Transactions
+                .AsNoTracking()
+                .Where(t => t.UserId == user.Id)
+                .GroupBy(t => t.Type)
+                .Select(g => new { Type = g.Key, Total = g.Sum(t => t.Amount ?? 0) })
                 .ToListAsync();
 
-            var yieldHistory = allYieldHistory
+            var totalEarned = typeTotals.FirstOrDefault(x => x.Type == TransactionType.Credit)?.Total ?? 0m;
+            var totalSpent  = typeTotals.FirstOrDefault(x => x.Type == TransactionType.Debit)?.Total ?? 0m;
+
+            var activeProjectsCount = await _context.Projects.AsNoTracking().CountAsync();
+
+            // Yield History (bounded to last 90 entries for risk analytics)
+            var recentYieldRows = await _context.YieldHistories
+                .AsNoTracking()
+                .Where(y => y.UserId == user.Id)
                 .OrderByDescending(y => y.Timestamp)
+                .Take(90)
+                .ToListAsync();
+
+            var allYieldHistory = recentYieldRows.OrderBy(y => y.Timestamp).ToList();
+
+            var yieldHistory = recentYieldRows
                 .Take(10)
                 .Select(y => new YieldRecord
                 {
@@ -169,10 +176,10 @@ namespace ProjectKakel.Services
         // LEGACY / CRUD IMPLEMENTATION
         // ==========================================
         
-        public async Task<IEnumerable<ApplicationUser>> GetDashboardDataAsync() => await _context.Users.Include(u => u.Transactions).ToListAsync();
-        public async Task<ApplicationUser?> GetDetailsAsync(string id) => await _context.Users.Include(u => u.Transactions).FirstOrDefaultAsync(u => u.Id == id);
-        public async Task<IEnumerable<Transactions>> GetTransactionHistoryAsync(string userId) => await _context.Transactions.Where(t => t.UserId == userId).OrderBy(t => t.Date).ToListAsync();
-        public async Task<IEnumerable<Financials>> GetFinancialsAsync() => await _context.Financials.OrderBy(f => f.ReportDate).ToListAsync();
+        public async Task<IEnumerable<ApplicationUser>> GetDashboardDataAsync() => await _context.Users.AsNoTracking().Include(u => u.Transactions).ToListAsync();
+        public async Task<ApplicationUser?> GetDetailsAsync(string id) => await _context.Users.AsNoTracking().Include(u => u.Transactions).FirstOrDefaultAsync(u => u.Id == id);
+        public async Task<IEnumerable<Transactions>> GetTransactionHistoryAsync(string userId) => await _context.Transactions.AsNoTracking().Where(t => t.UserId == userId).OrderBy(t => t.Date).ToListAsync();
+        public async Task<IEnumerable<Financials>> GetFinancialsAsync() => await _context.Financials.AsNoTracking().OrderBy(f => f.ReportDate).ToListAsync();
 
         public async Task<IEnumerable<GraphDataDto>> GetGraphDataAsync()
         {
@@ -186,6 +193,7 @@ namespace ProjectKakel.Services
             }
 
             var graphData = await _context.Transactions
+                .AsNoTracking()
                 .GroupBy(t => t.TransactionCategory != null ? (t.TransactionCategory.CategoryName ?? "Unknown Category") : "Unknown Category")
                 .Select(g => new GraphDataDto
                 {

@@ -1,3 +1,5 @@
+using ProjectKakel.Models;
+
 namespace ProjectKakel.Services
 {
     /// <summary>
@@ -6,23 +8,21 @@ namespace ProjectKakel.Services
     /// </summary>
     public interface IOutboxService
     {
-        /// <summary>
-        /// Queues a domain event for async processing. The event is written to the
-        /// OutboxMessages table — not dispatched immediately.
-        /// </summary>
-        /// <param name="type">Event type (e.g. "Notification", "AuditLog").</param>
-        /// <param name="payload">Serialisable object that describes the event.</param>
         Task PublishAsync(string type, object payload);
     }
 
     // ── Well-known payload types ──────────────────────────────────────────────
 
-    /// <summary>Payload for queuing an in-app notification to a user.</summary>
     public sealed record NotificationPayload(string UserId, string Message, string Type);
-
-    /// <summary>Payload for queuing a broadcast notification to all users.</summary>
     public sealed record BroadcastPayload(string Message, string Type);
-
-    /// <summary>Payload for queuing an audit log entry.</summary>
     public sealed record AuditPayload(string UserId, string Action, string Detail);
+
+    // ── Async Email Outbox payloads ───────────────────────────────────────────
+
+    public sealed record LoanApprovedEmailPayload(string Email, decimal Amount, decimal CollateralEth);
+    public sealed record LoanRepaidEmailPayload(string Email, decimal Amount, bool FullRepayment, decimal Remaining);
+    public sealed record KycStatusEmailPayload(string Email, KycStatus NewStatus, string? RejectionReason = null);
+    public sealed record DepositConfirmedEmailPayload(string Email, decimal Amount);
+    public sealed record WithdrawalRequestedEmailPayload(string Email, decimal Amount, string Destination);
+    public sealed record WithdrawalApprovedEmailPayload(string Email, decimal Amount, string ReferenceId, string Mode);
 }

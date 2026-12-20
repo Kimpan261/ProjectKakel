@@ -108,6 +108,7 @@
             </div>
 
             <form asp-action="ExecuteSwap" method="post" id="swapForm" class="p-4">
+                <input type="hidden" name="idempotencyKey" value="@Guid.NewGuid()" />
                 <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
                 <input type="hidden" id="hdnExchangeRate" value="@Model.CurrentExchangeRate.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
                 <input type="hidden" id="hdnFiatBal" value="@Model.CurrentFiatBalance.ToString(System.Globalization.CultureInfo.InvariantCulture)" />

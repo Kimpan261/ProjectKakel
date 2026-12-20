@@ -105,7 +105,7 @@ namespace ProjectKakel.Areas.Identity.Pages.Account
         /// <returns>A task that represents the asynchronous operation.</returns>
         public async Task<IActionResult> OnGetAsync(string? returnUrl = null)
         {
-            if (User.Identity.IsAuthenticated)
+            if (User.Identity?.IsAuthenticated == true)
             {
                 return LocalRedirect(returnUrl ?? Url.Content("~/"));
             }

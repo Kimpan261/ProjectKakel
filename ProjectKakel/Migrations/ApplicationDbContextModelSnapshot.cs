@@ -17,7 +17,7 @@ namespace ProjectKakel.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.0")
+                .HasAnnotation("ProductVersion", "9.0.0")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -269,6 +269,12 @@ namespace ProjectKakel.Migrations
                     b.Property<DateTime?>("RegulatoryTermsAcceptedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
 
@@ -394,6 +400,10 @@ namespace ProjectKakel.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Timestamp")
+                        .IsDescending()
+                        .HasDatabaseName("IX_AuditLogs_Timestamp");
 
                     b.HasIndex("UserId");
 
@@ -642,7 +652,7 @@ namespace ProjectKakel.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("CollateralEthAmount")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(28,18)");
 
                     b.Property<decimal>("DebtAmount")
                         .HasColumnType("decimal(18,2)");

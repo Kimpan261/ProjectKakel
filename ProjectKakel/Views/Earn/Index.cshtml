@@ -148,15 +148,16 @@
                 <h3 class="card-title mb-4 theme-text">@SharedLocalizer["FiatStaking"]</h3>
                 <form asp-action="Stake" method="post">
                     @Html.AntiForgeryToken()
+                    <input type="hidden" name="idempotencyKey" value="@Guid.NewGuid()" />
                     <div class="mb-4">
                         <label class="form-label text-muted">@SharedLocalizer["AmountToStake"] ($)</label>
                         <div class="input-group">
                             <span class="input-group-text">$</span>
-                            <input type="number" step="0.01" name="stakeAmount" class="form-control" placeholder="0.00" required min="0.01" max="@Model.AvailableBalance">
+                            <input type="number" step="0.01" name="stakeAmount" class="form-control" placeholder="0.00" required min="0.01" max="@Model.AvailableBalance.ToString(System.Globalization.CultureInfo.InvariantCulture)">
                         </div>
                         <div class="d-flex justify-content-between mt-2">
                             <small class="text-muted">Max: $@Model.AvailableBalance.ToString("N2")</small>
-                            <a href="#" class="text-primary small" onclick="document.getElementsByName('stakeAmount')[0].value = '@Model.AvailableBalance'; return false;">@SharedLocalizer["UseMax"]</a>
+                            <a href="#" class="text-primary small" onclick="document.getElementsByName('stakeAmount')[0].value = '@Model.AvailableBalance.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)'; return false;">@SharedLocalizer["UseMax"]</a>
                         </div>
                     </div>
                     <button type="submit" class="btn btn-primary w-100 py-3 font-weight-bold">
@@ -175,17 +176,18 @@
                 </div>
                 <form asp-action="StakeEth" method="post">
                     @Html.AntiForgeryToken()
+                    <input type="hidden" name="idempotencyKey" value="@Guid.NewGuid()" />
                     <div class="mb-4">
                         <label class="form-label text-muted">@SharedLocalizer["AmountToStake"] (ETH)</label>
                         <div class="input-group">
                             <span class="input-group-text">
                                 <i class="fab fa-ethereum"></i>
                             </span>
-                            <input type="number" step="0.0001" name="stakeEthAmount" class="form-control" placeholder="0.0000" required min="0.0001" max="@Model.EthereumBalance">
+                            <input type="number" step="0.0001" name="stakeEthAmount" class="form-control" placeholder="0.0000" required min="0.0001" max="@Model.EthereumBalance.ToString(System.Globalization.CultureInfo.InvariantCulture)">
                         </div>
                         <div class="d-flex justify-content-between mt-2">
                             <small class="text-muted">@SharedLocalizer["Balance"]: @Model.EthereumBalance.ToString("N4") ETH</small>
-                            <a href="#" class="text-eth small" onclick="document.getElementsByName('stakeEthAmount')[0].value = '@Model.EthereumBalance'; return false;">@SharedLocalizer["UseMax"]</a>
+                            <a href="#" class="text-eth small" onclick="document.getElementsByName('stakeEthAmount')[0].value = '@Model.EthereumBalance.ToString("F4", System.Globalization.CultureInfo.InvariantCulture)'; return false;">@SharedLocalizer["UseMax"]</a>
                         </div>
                     </div>
                     <div class="card-glass p-3 mb-4 bg-transparent border-dashed" style="border: 1px dashed var(--border) !important;">
@@ -217,6 +219,7 @@
                 <h3 class="card-title mb-4 theme-text">@SharedLocalizer["AddLiquidity"]</h3>
                 <form asp-action="Deposit" method="post">
                     @Html.AntiForgeryToken()
+                    <input type="hidden" name="idempotencyKey" value="@Guid.NewGuid()" />
                     <div class="mb-4">
                         <label class="form-label text-muted">@SharedLocalizer["DepositAmount"] ($)</label>
                         <div class="input-group">

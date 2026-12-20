@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using ProjectKakel.Models;
-using System.Threading.Tasks;
+using ProjectKakel.Services;
 
 namespace ProjectKakel.Controllers
 {
@@ -10,12 +10,14 @@ namespace ProjectKakel.Controllers
     public class VerificationController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IWebHostEnvironment _env;
+        private readonly IKycDocumentStorageService _kycStorage;
 
-        public VerificationController(UserManager<ApplicationUser> userManager, IWebHostEnvironment env)
+        public VerificationController(
+            UserManager<ApplicationUser> userManager,
+            IKycDocumentStorageService kycStorage)
         {
             _userManager = userManager;
-            _env = env;
+            _kycStorage = kycStorage;
         }
 
         public async Task<IActionResult> Index()
@@ -35,26 +37,19 @@ namespace ProjectKakel.Controllers
 
             if (documentUpload != null && documentUpload.Length > 0)
             {
-                var uploadsFolder = Path.Combine(_env.WebRootPath, "uploads", "kyc");
-                if (!Directory.Exists(uploadsFolder))
+                var (succeeded, storageKey, errorMessage) = await _kycStorage.SaveAsync(user.Id, documentUpload);
+                if (!succeeded)
                 {
-                    Directory.CreateDirectory(uploadsFolder);
+                    TempData["ErrorMessage"] = errorMessage;
+                    return RedirectToAction(nameof(Index));
                 }
 
-                var uniqueFileName = Guid.NewGuid().ToString() + "_" + documentUpload.FileName;
-                var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-                using (var fileStream = new FileStream(filePath, FileMode.Create))
-                {
-                    await documentUpload.CopyToAsync(fileStream);
-                }
-
-                user.KycDocumentPath = $"/uploads/kyc/{uniqueFileName}";
+                user.KycDocumentPath = storageKey;
                 user.KycStatus = KycStatus.PendingReview;
-                
+
                 await _userManager.UpdateAsync(user);
 
-                TempData["StatusMessage"] = "Document uploaded successfully. Our team will review your submission shortly.";
+                TempData["StatusMessage"] = "Document encrypted and uploaded securely. Our compliance team will review your submission shortly.";
             }
             else if (user.KycStatus == KycStatus.NotSubmitted && !user.IdentityVerified)
             {

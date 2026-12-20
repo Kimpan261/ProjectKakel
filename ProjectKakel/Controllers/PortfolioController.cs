@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProjectKakel.Data;
 using ProjectKakel.Models;
+using ProjectKakel.Services;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -15,11 +16,16 @@ namespace ProjectKakel.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IPriceOracleService _oracle;
 
-        public PortfolioController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+        public PortfolioController(
+            ApplicationDbContext context,
+            UserManager<ApplicationUser> userManager,
+            IPriceOracleService oracle)
         {
             _context = context;
             _userManager = userManager;
+            _oracle = oracle;
         }
 
         public async Task<IActionResult> Index(string period = "1m")
@@ -40,6 +46,7 @@ namespace ProjectKakel.Controllers
             };
 
             var query = _context.InvestmentGrowths
+                .AsNoTracking()
                 .Where(g => g.ApplicationUserId == user.Id);
 
             if (cutoff.HasValue)
@@ -80,8 +87,8 @@ namespace ProjectKakel.Controllers
                 DataPoints    = data.Count
             };
 
-            // Calculate Asset Allocation
-            const decimal ethPrice = 2850.0m; // Mock price for UI
+            // Calculate Asset Allocation using live ETH price oracle
+            var ethPrice = await _oracle.GetLatestEthPriceUsdAsync();
             var ethUsd = (user.EthereumBalance + user.StakedEthereum) * ethPrice;
             var totalAssets = user.AvailableBalance + user.InvestedBalance + ethUsd;
             

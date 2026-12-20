@@ -30,7 +30,7 @@ namespace ProjectKakel.Controllers
         [HttpPost]
         public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
         {
-            if (ModelState.IsValid)
+            if (ModelState.IsValid && !string.IsNullOrWhiteSpace(model.Email))
             {
                 var user = await _userManager.FindByEmailAsync(model.Email);
                 if (user == null)

@@ -125,7 +125,7 @@
                         <div class="alert alert-warning bg-opacity-10 border-0 small mb-4" style="background: rgba(245, 158, 11, 0.05); color: var(--accent3);">
                             @SharedLocalizer["SuspendUserWarnMsg"]
                         </div>
-                        <button type="submit" class="btn btn-danger w-100 py-3 fw-bold" style="border-radius: 12px; box-shadow: 0 8px 20px rgba(239, 68, 68, 0.2);" onclick="return confirm('@SharedLocalizer["SuspendUserConfirm", Model.Email]');">
+                        <button type="submit" class="btn btn-danger w-100 py-3 fw-bold" style="border-radius: 12px; box-shadow: 0 8px 20px rgba(239, 68, 68, 0.2);" onclick="return confirm('@SharedLocalizer["SuspendUserConfirm", Model.Email ?? string.Empty]');">
                             <i class="fa-solid fa-user-slash me-2"></i> @SharedLocalizer["SuspendUser"]
                         </button>
                     }
@@ -189,7 +189,7 @@
                         
                         <div class="d-flex justify-content-between align-items-center pt-3 border-top border-light border-opacity-10">
                             <span class="text-muted small"><i class="fa-solid fa-circle-info me-1"></i> @SharedLocalizer["AccountingVerifyMsg"]</span>
-                            <button type="submit" class="btn btn-hero-primary px-5" onclick="return confirm('@SharedLocalizer["ConfirmLedgerAdjustment", Model.Email]');">
+                            <button type="submit" class="btn btn-hero-primary px-5" onclick="return confirm('@SharedLocalizer["ConfirmLedgerAdjustment", Model.Email ?? string.Empty]');">
                                 <i class="fa-solid fa-floppy-disk me-2"></i> @SharedLocalizer["UpdateBalanceSheets"]
                             </button>
                         </div>

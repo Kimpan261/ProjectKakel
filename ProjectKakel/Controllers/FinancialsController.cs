@@ -19,8 +19,8 @@ namespace ProjectKakel.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var financials = await _context.Financials.ToListAsync();
-            var conditions = await _context.InvestmentConditions.ToListAsync();
+            var financials = await _context.Financials.AsNoTracking().ToListAsync();
+            var conditions = await _context.InvestmentConditions.AsNoTracking().ToListAsync();
 
             var vm = new FinancialsViewModel
             {

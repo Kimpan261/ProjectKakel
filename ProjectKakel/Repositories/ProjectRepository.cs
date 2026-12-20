@@ -1,8 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProjectKakel.Data;
 using ProjectKakel.Models;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace ProjectKakel.Repositories
 {
@@ -15,12 +13,25 @@ namespace ProjectKakel.Repositories
         public async Task<IEnumerable<Project>> GetAllProjectsWithDetailsAsync()
         {
             return await _context.Projects
+                .AsNoTracking()
                 .Include(p => p.Company)
                 .Include(p => p.LoanInformation)
                 .Include(p => p.Interest)
                 .Include(p => p.Risk)
                 .Include(p => p.Area)
                 .ToListAsync();
+        }
+
+        public async Task<Project?> GetProjectWithDetailsByIdAsync(int id)
+        {
+            return await _context.Projects
+                .AsNoTracking()
+                .Include(p => p.Company)
+                .Include(p => p.LoanInformation)
+                .Include(p => p.Interest)
+                .Include(p => p.Risk)
+                .Include(p => p.Area)
+                .FirstOrDefaultAsync(p => p.id == id);
         }
     }
 }

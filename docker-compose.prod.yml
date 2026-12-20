@@ -1,0 +1,52 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=${DB_CONNECTION_STRING:?Set DB_CONNECTION_STRING}
+      - ConnectionStrings__RedisConnection=${REDIS_CONNECTION:-redis:6379}
+      - Jwt__Key=${JWT_KEY:?Set JWT_KEY (>=32 chars)}
+      - Storage__EncryptionKey=${KYC_ENCRYPTION_KEY:?Set KYC_ENCRYPTION_KEY (>=32 chars)}
+      - Storage__KycRootPath=/var/projectkakel/kyc-vault
+      - Stripe__SecretKey=${STRIPE_SECRET_KEY:?Set STRIPE_SECRET_KEY}
+      - Stripe__PublishableKey=${STRIPE_PUBLISHABLE_KEY:?Set STRIPE_PUBLISHABLE_KEY}
+      - Stripe__WebhookSecret=${STRIPE_WEBHOOK_SECRET:?Set STRIPE_WEBHOOK_SECRET}
+      - Payouts__EnableLiveStripePayouts=${ENABLE_LIVE_STRIPE_PAYOUTS:-false}
+      - Crypto__Network=${CRYPTO_NETWORK:-sepolia}
+      - Crypto__EthereumRpcUrl=${ETH_RPC_URL:-https://ethereum-sepolia-rpc.publicnode.com}
+      - Crypto__PlatformEthDepositAddress=${PLATFORM_ETH_DEPOSIT_ADDRESS:?Set PLATFORM_ETH_DEPOSIT_ADDRESS}
+      - Crypto__RequireOnChainVerification=true
+      - Crypto__EnableLiveEthBroadcast=${ENABLE_LIVE_ETH_BROADCAST:-false}
+      - Crypto__CustodySignerUrl=${CUSTODY_SIGNER_URL:-}
+      - Crypto__CustodyApiKey=${CUSTODY_API_KEY:-}
+      - Smtp__Host=${SMTP_HOST:?Set SMTP_HOST}
+      - Smtp__Port=${SMTP_PORT:-587}
+      - Smtp__Username=${SMTP_USERNAME:?Set SMTP_USERNAME}
+      - Smtp__Password=${SMTP_PASSWORD:?Set SMTP_PASSWORD}
+    volumes:
+      - kyc_vault_data:/var/projectkakel/kyc-vault
+    depends_on:
+      redis:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_prod_data:/data
+
+volumes:
+  kyc_vault_data:
+  redis_prod_data:

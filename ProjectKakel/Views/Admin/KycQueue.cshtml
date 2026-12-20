@@ -69,8 +69,8 @@
                                     <div class="stat-label mb-1">@SharedLocalizer["Documents"]</div>
                                     @if (!string.IsNullOrEmpty(user.KycDocumentPath))
                                     {
-                                        <a href="@user.KycDocumentPath" target="_blank" class="text-accent text-decoration-none small fw-bold hover-underline">
-                                            <i class="fa-solid fa-file-image me-1"></i> @SharedLocalizer["ViewDoc"]
+                                        <a asp-controller="Admin" asp-action="DownloadKycDocument" asp-route-userId="@user.Id" target="_blank" class="text-accent text-decoration-none small fw-bold hover-underline">
+                                            <i class="fa-solid fa-file-shield me-1"></i> @SharedLocalizer["ViewDoc"]
                                         </a>
                                     }
                                     else
@@ -85,7 +85,7 @@
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="userId" value="@user.Id" />
                                         <button type="submit" class="btn btn-hero-primary py-2 px-4 shadow-sm" style="font-size: 0.9rem;"
-                                                onclick="return confirm('@SharedLocalizer["ApproveIdentityFor", user.Email]')">
+                                                onclick="return confirm('@SharedLocalizer["ApproveIdentityFor", user.Email ?? string.Empty]')">
                                             <i class="fa-solid fa-user-check me-1"></i> @SharedLocalizer["Approve"]
                                         </button>
                                     </form>
@@ -110,7 +110,7 @@
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="userId" value="@user.Id" />
                                 <div class="modal-body py-4">
-                                    <p class="text-muted small mb-4">@SharedLocalizer["RejectKycReasonPrompt", user.Email]</p>
+                                    <p class="text-muted small mb-4">@SharedLocalizer["RejectKycReasonPrompt", user.Email ?? string.Empty]</p>
                                     <div class="form-floating">
                                         <textarea name="reason" class="form-control bg-transparent theme-text shadow-none" style="height: 120px;"
                                                   placeholder="@SharedLocalizer["ProvideReason"]" required></textarea>
