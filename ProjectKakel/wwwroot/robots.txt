@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /Admin/
+Disallow: /Manager/
+Disallow: /Employee/
+Disallow: /Identity/
+Disallow: /hangfire/
+Disallow: /api/

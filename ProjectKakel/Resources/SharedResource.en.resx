@@ -148,7 +148,7 @@
     <value>Ready to upgrade your wealth management?</value>
   </data>
   <data name="HomeCTASubtitle" xml:space="preserve">
-    <value>Join thousands of users maximizing their portfolio potential with Kakel.</value>
+    <value>Join thousands of users maximizing their portfolio potential with BlockLend.</value>
   </data>
   <data name="HomeCTABtn" xml:space="preserve">
     <value>Create Free Account</value>
@@ -235,7 +235,7 @@
     <value>All rights reserved</value>
   </data>
   <data name="WelcomeTitle" xml:space="preserve">
-    <value>Welcome to ProjectKakel</value>
+    <value>Welcome to BlockLend</value>
   </data>
   <data name="WelcomeSubtitle" xml:space="preserve">
     <value>Get started by depositing assets or exploring projects.</value>
@@ -574,7 +574,7 @@
     <value>Confirm ledger adjustment for {0}?</value>
   </data>
   <data name="SystemAuditTitle" xml:space="preserve">
-    <value>System Audit | ProjectKakel</value>
+    <value>System Audit | BlockLend</value>
   </data>
   <data name="AuditLogsDesc" xml:space="preserve">
     <value>Traceable platform operations and administrator telemetry.</value>
@@ -1023,7 +1023,7 @@
     <value>Repayment: Missed payments may result in partial liquidation or credit score impact.</value>
   </data>
   <data name="BorrowTermsBinding" xml:space="preserve">
-    <value>This constitutes a legally binding agreement between you and Kakel Financial Services.</value>
+    <value>This constitutes a legally binding agreement between you and BlockLend Financial Services.</value>
   </data>
   <data name="BorrowTermsAccept" xml:space="preserve">
     <value>I have read, understood, and agree to the Liquidation Clause and terms.</value>

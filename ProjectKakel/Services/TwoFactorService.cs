@@ -41,7 +41,7 @@ namespace ProjectKakel.Services
 
             return string.Format(
                 AuthenticatorUriFormat,
-                _urlEncoder.Encode("ProjectKakel"),
+                _urlEncoder.Encode("BlockLend"),
                 _urlEncoder.Encode(email!),
                 unformattedKey);
         }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'projectkakel-v1';
+const CACHE_NAME = 'blocklend-v1';
 const ASSETS = [
     '/css/stylesheet.css',
     '/lib/bootstrap/dist/css/bootstrap.min.css',
@@ -22,7 +22,7 @@ self.addEventListener('fetch', event => {
 });
 
 self.addEventListener('push', event => {
-    const data = event.data ? event.data.json() : { title: 'Notification', body: 'New update from ProjectKakel' };
+    const data = event.data ? event.data.json() : { title: 'BlockLend', body: 'New update from BlockLend' };
     const options = {
         body: data.body,
         icon: '/favicon.ico',

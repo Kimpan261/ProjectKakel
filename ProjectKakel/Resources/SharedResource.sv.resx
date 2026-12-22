@@ -148,7 +148,7 @@
     <value>Redo att uppgradera din förmögenhetsförvaltning?</value>
   </data>
   <data name="HomeCTASubtitle" xml:space="preserve">
-    <value>Gå med tusentals användare som maximerar sin portföljpotential med Kakel.</value>
+    <value>Gå med tusentals användare som maximerar sin portföljpotential med BlockLend.</value>
   </data>
   <data name="HomeCTABtn" xml:space="preserve">
     <value>Skapa Gratis Konto</value>
@@ -235,7 +235,7 @@
     <value>Med ensamrätt</value>
   </data>
   <data name="WelcomeTitle" xml:space="preserve">
-    <value>Välkommen till ProjectKakel</value>
+    <value>Välkommen till BlockLend</value>
   </data>
   <data name="WelcomeSubtitle" xml:space="preserve">
     <value>Kom igång genom att sätta in tillgångar eller utforska projekt.</value>
@@ -574,7 +574,7 @@
     <value>Bekräfta kontojustering för {0}?</value>
   </data>
   <data name="SystemAuditTitle" xml:space="preserve">
-    <value>Systemgranskning | ProjectKakel</value>
+    <value>Systemgranskning | BlockLend</value>
   </data>
   <data name="AuditLogsDesc" xml:space="preserve">
     <value>Spårbara plattformsåtgärder och administratörstelemetri.</value>
@@ -1023,7 +1023,7 @@
     <value>Återbetalning: Missade betalningar kan leda till delvis likvidation eller påverka ditt kreditbetyg.</value>
   </data>
   <data name="BorrowTermsBinding" xml:space="preserve">
-    <value>Detta utgör ett juridiskt bindande avtal mellan dig och Kakel Financial Services.</value>
+    <value>Detta utgör ett juridiskt bindande avtal mellan dig och BlockLend Financial Services.</value>
   </data>
   <data name="BorrowTermsAccept" xml:space="preserve">
     <value>Jag har läst, förstått och godkänner likvidationsklausulen och villkoren.</value>

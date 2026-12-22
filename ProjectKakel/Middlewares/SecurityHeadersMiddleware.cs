@@ -28,7 +28,7 @@ namespace ProjectKakel.Middlewares
                 "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; " +
                 "img-src 'self' data: https:; " +
                 "frame-src 'self' https://js.stripe.com; " +
-                "connect-src 'self' ws: wss: https://api.stripe.com https://api.coingecko.com http://127.0.0.1:5293;";
+                "connect-src 'self' ws: wss: https://api.stripe.com https://api.coingecko.com;";
 
             await _next(context);
         }

@@ -77,10 +77,10 @@ namespace ProjectKakel.Services
 
             var (productName, productDesc) = purpose switch
             {
-                PaymentPurpose.BuyEthereum   => ("Buy Ethereum (ETH) — ProjectKakel", $"Instant card purchase of ${amount:N2} worth of ETH at live market rate"),
-                PaymentPurpose.LendingFee    => ("Lending Origination Fee — ProjectKakel", $"Platform lending service fee (${amount:N2})"),
-                PaymentPurpose.LoanRepayment => ($"Loan Repayment{(loanId.HasValue ? $" #{loanId}" : "")} — ProjectKakel", $"Card repayment of ${amount:N2} toward active crypto-backed loan"),
-                _                            => ("Account Deposit — ProjectKakel", $"Deposit ${amount:N2} to your investment account")
+                PaymentPurpose.BuyEthereum   => ("Buy Ethereum (ETH) — BlockLend", $"Instant card purchase of ${amount:N2} worth of ETH at live market rate"),
+                PaymentPurpose.LendingFee    => ("Lending Origination Fee — BlockLend", $"Platform lending service fee (${amount:N2})"),
+                PaymentPurpose.LoanRepayment => ($"Loan Repayment{(loanId.HasValue ? $" #{loanId}" : "")} — BlockLend", $"Card repayment of ${amount:N2} toward active crypto-backed loan"),
+                _                            => ("Account Deposit — BlockLend", $"Deposit ${amount:N2} to your BlockLend account")
             };
 
             var metadata = new Dictionary<string, string>

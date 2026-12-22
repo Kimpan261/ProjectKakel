@@ -21,7 +21,7 @@ public class EmailNotificationService : IEmailNotificationService
     private readonly IEmailSender _emailSender;
     private readonly ILogger<EmailNotificationService> _logger;
 
-    private const string From = "ProjectKakel";
+    private const string From = "BlockLend";
     private const string PrimaryColor = "#6c63ff";
     private const string SuccessColor = "#28dc8c";
     private const string DangerColor = "#ff5f5f";
@@ -34,23 +34,23 @@ public class EmailNotificationService : IEmailNotificationService
 
     public async Task SendDepositConfirmedAsync(string toEmail, decimal amount)
     {
-        var subject = $"✅ Deposit of ${amount:N2} Confirmed — ProjectKakel";
+        var subject = $"✅ Deposit of ${amount:N2} Confirmed — BlockLend";
         var body = BuildTemplate(
             iconEmoji: "💳",
             title: "Deposit Confirmed",
             color: SuccessColor,
             body: $"""
-                Your deposit of <strong>${amount:N2}</strong> has been received and credited to your ProjectKakel account.
+                Your deposit of <strong>${amount:N2}</strong> has been received and credited to your BlockLend account.
                 <br/><br/>
                 Your new balance is ready to invest, borrow against, or swap to Ethereum.
             """,
-            cta: ("Go to Dashboard", "https://projectkakel.com/Dashboard"));
+            cta: ("Go to Dashboard", "/Dashboard"));
         await TrySendAsync(toEmail, subject, body);
     }
 
     public async Task SendLoanApprovedAsync(string toEmail, decimal amount, decimal collateralEth)
     {
-        var subject = $"🏦 Loan of ${amount:N2} Disbursed — ProjectKakel";
+        var subject = $"🏦 Loan of ${amount:N2} Disbursed — BlockLend";
         var body = BuildTemplate(
             iconEmoji: "🏦",
             title: "Loan Disbursed",
@@ -61,15 +61,15 @@ public class EmailNotificationService : IEmailNotificationService
                 <strong>{collateralEth:F4} ETH</strong> has been locked as collateral at a 50% LTV ratio.
                 You can track and repay your loan from the <em>My Loans</em> page.
             """,
-            cta: ("View My Loans", "https://projectkakel.com/Borrow/MyLoans"));
+            cta: ("View My Loans", "/Borrow/MyLoans"));
         await TrySendAsync(toEmail, subject, body);
     }
 
     public async Task SendLoanRepaidAsync(string toEmail, decimal amount, bool fullRepayment, decimal remaining)
     {
         var subject = fullRepayment
-            ? "🎉 Loan Fully Repaid — ProjectKakel"
-            : $"✅ Repayment of ${amount:N2} Applied — ProjectKakel";
+            ? "🎉 Loan Fully Repaid — BlockLend"
+            : $"✅ Repayment of ${amount:N2} Applied — BlockLend";
         var body = BuildTemplate(
             iconEmoji: fullRepayment ? "🎉" : "✅",
             title: fullRepayment ? "Loan Fully Repaid!" : "Repayment Applied",
@@ -80,7 +80,7 @@ public class EmailNotificationService : IEmailNotificationService
                     Your repayment of <strong>${amount:N2}</strong> has been applied.
                     <br/>Remaining balance: <strong>${remaining:N2}</strong>
                   """,
-            cta: ("View My Loans", "https://projectkakel.com/Borrow/MyLoans"));
+            cta: ("View My Loans", "/Borrow/MyLoans"));
         await TrySendAsync(toEmail, subject, body);
     }
 
@@ -95,8 +95,8 @@ public class EmailNotificationService : IEmailNotificationService
             _ => ("📋", "KYC Submission Received", PrimaryColor,
                 "We've received your KYC documents. Our compliance team will review your submission within 1-2 business days.")
         };
-        var body = BuildTemplate(emoji, title, color, message, ("Verification Center", "https://projectkakel.com/Verification"));
-        await TrySendAsync(toEmail, $"{emoji} {title} — ProjectKakel", body);
+        var body = BuildTemplate(emoji, title, color, message, ("Verification Center", "/Verification"));
+        await TrySendAsync(toEmail, $"{emoji} {title} — BlockLend", body);
     }
 
     public async Task SendGeneralNotificationAsync(string toEmail, string subject, string message)
@@ -128,7 +128,7 @@ public class EmailNotificationService : IEmailNotificationService
                     {body}
                 </div>
                 {ctaHtml}
-                <p style="text-align:center;color:rgba(255,255,255,0.3);font-size:0.75rem;margin-top:32px">⬡ ProjectKakel · Premium Investment Platform</p>
+                <p style="text-align:center;color:rgba(255,255,255,0.3);font-size:0.75rem;margin-top:32px">⬡ BlockLend · Crypto-Backed Liquidity Platform</p>
             </div>
             """;
     }

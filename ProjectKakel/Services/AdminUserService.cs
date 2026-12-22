@@ -223,7 +223,7 @@ namespace ProjectKakel.Services
                 new() { Key = "MaintenanceMode", Value = "False", Type = "Boolean", Description = "Put platform into maintenance mode" },
                 new() { Key = "StakingYieldRate", Value = "8.5", Type = "Number", Description = "Annual percentage yield for ETH staking" },
                 new() { Key = "PlatformFeePercent", Value = "1.5", Type = "Number", Description = "Fee taken from borrowing operations" },
-                new() { Key = "ContactEmail", Value = "support@projectkakel.com", Type = "Text", Description = "Main support email address" }
+                new() { Key = "ContactEmail", Value = "support@blocklend.io", Type = "Text", Description = "Main support email address" }
             };
 
             _context.SystemSettings.AddRange(defaults);

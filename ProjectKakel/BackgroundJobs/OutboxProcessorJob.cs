@@ -152,7 +152,7 @@ namespace ProjectKakel.BackgroundJobs
 
                     await _emailService.SendGeneralNotificationAsync(
                         payload.Email,
-                        $"Withdrawal Request of ${payload.Amount:N2} Submitted — ProjectKakel",
+                        $"Withdrawal Request of ${payload.Amount:N2} Submitted — BlockLend",
                         $"Your withdrawal request of <strong>${payload.Amount:N2}</strong> to <strong>{payload.Destination}</strong> has been received and queued for review.");
                     break;
                 }
@@ -163,7 +163,7 @@ namespace ProjectKakel.BackgroundJobs
 
                     await _emailService.SendGeneralNotificationAsync(
                         payload.Email,
-                        $"Withdrawal of ${payload.Amount:N2} Approved — ProjectKakel",
+                        $"Withdrawal of ${payload.Amount:N2} Approved — BlockLend",
                         $"Your fiat withdrawal of <strong>${payload.Amount:N2}</strong> has been approved and dispatched ({payload.Mode}, Ref: <code>{payload.ReferenceId}</code>).");
                     break;
                 }

@@ -42,20 +42,20 @@ namespace ProjectKakel.Extensions
             services.AddHttpClient("PriceOracle", client =>
             {
                 client.Timeout = TimeSpan.FromSeconds(5);
-                client.DefaultRequestHeaders.UserAgent.ParseAdd("ProjectKakel/1.0");
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("BlockLend/1.0");
                 client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
             });
 
             services.AddHttpClient("EthereumRpc", client =>
             {
                 client.Timeout = TimeSpan.FromSeconds(8);
-                client.DefaultRequestHeaders.UserAgent.ParseAdd("ProjectKakel/1.0");
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("BlockLend/1.0");
             });
 
             services.AddHttpClient("CustodySigner", client =>
             {
                 client.Timeout = TimeSpan.FromSeconds(15);
-                client.DefaultRequestHeaders.UserAgent.ParseAdd("ProjectKakel/1.0");
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("BlockLend/1.0");
             });
 
             var stripeRetryPolicy = Policy

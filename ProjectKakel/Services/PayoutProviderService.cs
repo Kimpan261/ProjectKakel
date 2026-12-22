@@ -72,7 +72,7 @@ namespace ProjectKakel.Services
                 {
                     Amount = (long)Math.Round(amountUsd * 100m, MidpointRounding.AwayFromZero),
                     Currency = "usd",
-                    Description = $"ProjectKakel Fiat Withdrawal #{transactionId} -> {destinationAccount}",
+                    Description = $"BlockLend Fiat Withdrawal #{transactionId} -> {destinationAccount}",
                     Metadata = new Dictionary<string, string>
                     {
                         ["transactionId"] = transactionId.ToString(),

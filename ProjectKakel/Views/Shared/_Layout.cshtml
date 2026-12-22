@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="ProjectKakel – Premium Investment Platform" />
-    <title>@ViewData["Title"] - ProjectKakel</title>
+    <meta name="description" content="BlockLend – Crypto-Backed Liquidity & Investment Platform" />
+    <title>@ViewData["Title"] - BlockLend</title>
     <script>
         // Prevent FOUC by setting theme early
         const savedTheme = localStorage.getItem('theme') || 'dark';
@@ -42,7 +42,7 @@
 {
     <!-- Authenticated: sidebar layout -->
     <aside class="sidebar">
-        <div class="sidebar-brand">⬡ <span class="brand-text">Kakel</span></div>
+        <div class="sidebar-brand">⬡ <span class="brand-text">BlockLend</span></div>
         <nav class="sidebar-nav">
             @if (User.IsInRole("Admin"))
             {
@@ -282,7 +282,7 @@ else
 {
     <!-- Public: full-width layout -->
     <header style="position:sticky;top:0;z-index:900;background:var(--bg-primary-trans);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:16px 32px;display:flex;align-items:center;justify-content:space-between;">
-        <a href="@Url.Action("Index","Home")" style="font-size:1.3rem;font-weight:800;text-decoration:none;" class="gradient-text">⬡ Kakel</a>
+        <a href="@Url.Action("Index","Home")" style="font-size:1.3rem;font-weight:800;text-decoration:none;" class="gradient-text">⬡ BlockLend</a>
         <div style="display:flex;align-items:center;gap:24px;">
             <div class="dropdown">
                 @{
@@ -323,7 +323,7 @@ else
         @RenderBody()
     </div>
     <footer style="border-top:1px solid var(--border);padding:32px;text-align:center;color:var(--text-muted);font-size:.8rem;margin-top:80px;">
-        &copy; 2025 Kakel &mdash; @SharedLocalizer["RightsReserved"]
+        &copy; 2026 BlockLend &mdash; @SharedLocalizer["RightsReserved"]
     </footer>
 }
 

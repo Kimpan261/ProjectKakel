@@ -28,9 +28,12 @@ namespace ProjectKakel.Services
                 EnableSsl = true
             };
 
+            var fromAddress = _configuration["Smtp:FromAddress"];
+            if (string.IsNullOrWhiteSpace(fromAddress)) fromAddress = "hello@demomailtrap.com";
+
             var mailMessage = new MailMessage()
             {
-                From = new MailAddress("hello@demomailtrap.com"),
+                From = new MailAddress(fromAddress, "BlockLend"),
                 Subject = subject,
                 Body = htmlMessage,
                 IsBodyHtml = true

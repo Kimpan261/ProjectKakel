@@ -1,7 +1,7 @@
 {
-  "name": "ProjectKakel",
-  "short_name": "ProjectKakel",
-  "description": "Premium Decentralized Finance & Wealth Management Platform",
+  "name": "BlockLend",
+  "short_name": "BlockLend",
+  "description": "BlockLend — Crypto-Backed Liquidity & Wealth Management Platform",
   "start_url": "/Dashboard",
   "display": "standalone",
   "background_color": "#0a0e1a",
