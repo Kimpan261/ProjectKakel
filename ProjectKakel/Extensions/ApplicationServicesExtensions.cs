@@ -58,6 +58,12 @@ namespace ProjectKakel.Extensions
                 client.DefaultRequestHeaders.UserAgent.ParseAdd("BlockLend/1.0");
             });
 
+            services.AddHttpClient("Resend", client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(15);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("BlockLend/1.0");
+            });
+
             var stripeRetryPolicy = Policy
                 .Handle<Stripe.StripeException>()
                 .WaitAndRetryAsync(3, retryAttempt => TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)));

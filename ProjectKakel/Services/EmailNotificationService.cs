@@ -20,16 +20,21 @@ public class EmailNotificationService : IEmailNotificationService
 {
     private readonly IEmailSender _emailSender;
     private readonly ILogger<EmailNotificationService> _logger;
+    private readonly string _baseUrl;
 
     private const string From = "BlockLend";
     private const string PrimaryColor = "#6c63ff";
     private const string SuccessColor = "#28dc8c";
     private const string DangerColor = "#ff5f5f";
 
-    public EmailNotificationService(IEmailSender emailSender, ILogger<EmailNotificationService> logger)
+    public EmailNotificationService(
+        IEmailSender emailSender,
+        ILogger<EmailNotificationService> logger,
+        IConfiguration? configuration = null)
     {
         _emailSender = emailSender;
         _logger = logger;
+        _baseUrl = (configuration?["App:BaseUrl"] ?? "https://projektliquidity-web-fjfnfjaugdggffbr.swedencentral-01.azurewebsites.net").TrimEnd('/');
     }
 
     public async Task SendDepositConfirmedAsync(string toEmail, decimal amount)
@@ -44,7 +49,7 @@ public class EmailNotificationService : IEmailNotificationService
                 <br/><br/>
                 Your new balance is ready to invest, borrow against, or swap to Ethereum.
             """,
-            cta: ("Go to Dashboard", "/Dashboard"));
+            cta: ("Go to Dashboard", $"{_baseUrl}/Dashboard"));
         await TrySendAsync(toEmail, subject, body);
     }
 
@@ -61,7 +66,7 @@ public class EmailNotificationService : IEmailNotificationService
                 <strong>{collateralEth:F4} ETH</strong> has been locked as collateral at a 50% LTV ratio.
                 You can track and repay your loan from the <em>My Loans</em> page.
             """,
-            cta: ("View My Loans", "/Borrow/MyLoans"));
+            cta: ("View My Loans", $"{_baseUrl}/Borrow/MyLoans"));
         await TrySendAsync(toEmail, subject, body);
     }
 
@@ -80,7 +85,7 @@ public class EmailNotificationService : IEmailNotificationService
                     Your repayment of <strong>${amount:N2}</strong> has been applied.
                     <br/>Remaining balance: <strong>${remaining:N2}</strong>
                   """,
-            cta: ("View My Loans", "/Borrow/MyLoans"));
+            cta: ("View My Loans", $"{_baseUrl}/Borrow/MyLoans"));
         await TrySendAsync(toEmail, subject, body);
     }
 
@@ -95,7 +100,7 @@ public class EmailNotificationService : IEmailNotificationService
             _ => ("📋", "KYC Submission Received", PrimaryColor,
                 "We've received your KYC documents. Our compliance team will review your submission within 1-2 business days.")
         };
-        var body = BuildTemplate(emoji, title, color, message, ("Verification Center", "/Verification"));
+        var body = BuildTemplate(emoji, title, color, message, ("Verification Center", $"{_baseUrl}/Verification"));
         await TrySendAsync(toEmail, $"{emoji} {title} — BlockLend", body);
     }
 
